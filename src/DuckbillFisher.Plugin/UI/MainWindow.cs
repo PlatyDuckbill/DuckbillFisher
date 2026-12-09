@@ -332,6 +332,11 @@ internal sealed class MainWindow : Window
         UiWidgets.Tooltip(UiText.Get(T.PreventMovementCancelHint));
         if (preventMovement && movementGuard.State is not (FishingMovementGuardState.Disabled or FishingMovementGuardState.Waiting or FishingMovementGuardState.Ready))
             ImGui.TextWrapped(UiText.Get(T.MovementGuardUnavailable, movementGuard.State));
+        var currentSpot = settings.CurrentSpotAlertsEnabled;
+        if (ImGui.Checkbox(UiText.Label(T.SpotAlertsEnable, "CurrentSpotAlertsEnabled"), ref currentSpot))
+            preferences.SetSpawnAlerts(settings.SpawnAlertsEnabled, settings.SpawnAlertLeadMinutes, settings.SpawnAlertChannel,
+                settings.SpawnAlertSound, settings.SpawnAlertAudience, settings.RemoveFavoriteOnRegistration, currentSpot);
+        UiWidgets.Tooltip(UiText.Get(T.SpotAlertsHelp));
         ImGui.EndDisabled();
         if (changed) preferences.SetInterface((UiLanguage)language, developer);
         if (settings.Error is { } error) ImGui.TextWrapped(error.Display);

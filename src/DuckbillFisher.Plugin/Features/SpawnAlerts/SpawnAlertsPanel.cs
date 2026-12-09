@@ -88,7 +88,6 @@ internal sealed class SpawnAlertsPanel(FishPreferences preferences, SpawnAlerts 
     private void DrawSettings(FishPreferencesView settings)
     {
         var enabled = settings.SpawnAlertsEnabled;
-        var currentSpot = settings.CurrentSpotAlertsEnabled;
         var minutes = settings.SpawnAlertLeadMinutes;
         var channel = Math.Max(0, Array.IndexOf(ChatChannelChoices.All, settings.SpawnAlertChannel));
         var sound = settings.SpawnAlertSound;
@@ -108,10 +107,6 @@ internal sealed class SpawnAlertsPanel(FishPreferences preferences, SpawnAlerts 
         ImGui.EndChild();
         ImGui.PopStyleVar();
         ImGui.PopStyleColor();
-        changed |= ImGui.Checkbox(UiText.Label(T.SpotAlertsEnable, "CurrentSpotAlertsEnabled"), ref currentSpot);
-        UiWidgets.Tooltip(UiText.Get(T.SpotAlertsHelp));
-        ImGui.TextWrapped(UiText.Get(T.SpotAlertsHint));
-        UiWidgets.Tooltip(UiText.Get(T.SpotAlertsHelp));
         ImGui.Spacing();
         ImGui.Separator();
         ImGui.Spacing();
@@ -201,7 +196,7 @@ internal sealed class SpawnAlertsPanel(FishPreferences preferences, SpawnAlerts 
             ImGui.TextWrapped(UiText.Get(T.AlertSoundUnavailable));
         if (changed)
             preferences.SetSpawnAlerts(enabled, minutes, ChatChannelChoices.All[channel], sound,
-                uncaughtOnly ? SpawnAlertAudience.UncaughtOnly : SpawnAlertAudience.AllFavorites, removeOnRegistration, currentSpot);
+                uncaughtOnly ? SpawnAlertAudience.UncaughtOnly : SpawnAlertAudience.AllFavorites, removeOnRegistration, settings.CurrentSpotAlertsEnabled);
 
         if (UiWidgets.Disclosure(UiText.Label(T.AlertsRulesHeading, "SpawnAlertRules")))
         {

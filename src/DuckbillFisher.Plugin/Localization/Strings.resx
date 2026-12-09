@@ -1077,7 +1077,8 @@ Equal counts share a rank and are ordered by appearance time. A named prerequisi
   <data name="SpotAlertAdvance" xml:space="preserve"><value>{0} upcoming · {1} · Starts in {2}</value></data>
   <data name="SpotAlertsHelp" xml:space="preserve"><value>Once a cast identifies the current hole, notify fish already available and those that appear later.
 Repeated casts or return visits do not repeat an alert for the same occurrence. Future occurrences notify again.
-Shares duplicate prevention with zero-minute favorite alerts and uses the channel and sound below. Does not check whether Intuition is active.</value></data>
+Shares duplicate prevention with zero-minute favorite alerts. Does not check whether Intuition is active.
+Change the shared notification channel and sound under Favorites management → Spawn alert settings.</value></data>
   <data name="RecommendationBaitAlways" xml:space="preserve"><value>Mooch bait · no time/weather restrictions</value></data>
   <data name="RecommendationBaitExpired" xml:space="preserve"><value>Mooch bait appearance ended · refresh needed</value></data>
   <data name="RecommendationBaitUpcoming" xml:space="preserve"><value>Mooch bait · appears {0}</value></data>
