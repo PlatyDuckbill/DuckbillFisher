@@ -15,6 +15,15 @@ internal sealed class ChangelogWindow : Window
     // Keep the confirmed candidate unchanged when it is published.
     private static readonly ReleaseNotes[] PublishedReleases =
     [
+        new(new(0, 10, 6, 0),
+        [
+            (FontAwesomeIcon.BookOpen, T.ChangelogGuideAutoSync),
+            (FontAwesomeIcon.ShieldAlt, T.ChangelogMovementProtectionModes),
+            (FontAwesomeIcon.History, T.ChangelogCastEffectsRecords),
+            (FontAwesomeIcon.List, T.ChangelogHistoryCompactRows),
+            (FontAwesomeIcon.Link, T.ChangelogFishDoubleClickLinks),
+            (FontAwesomeIcon.Bell, T.ChangelogSpotAlertConvenience),
+        ], new DateTimeOffset(2026, 12, 9, 16, 36, 15, TimeSpan.Zero), FeatureTitle: T.ChangelogGuideRecordsTitle, FeatureIcon: FontAwesomeIcon.BookOpen),
         new(new(0, 10, 5, 2), [(FontAwesomeIcon.ShieldAlt, T.ChangelogMovementGuardStartup)],
             new DateTimeOffset(2026, 11, 25, 12, 17, 18, TimeSpan.Zero)),
         new(new(0, 10, 5, 1),

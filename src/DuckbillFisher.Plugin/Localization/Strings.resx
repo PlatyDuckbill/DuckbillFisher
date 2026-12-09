@@ -1304,4 +1304,11 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="GuideSyncTimedOut" xml:space="preserve"><value>Collection sync timed out. Check the Fishing tab in the Fish Guide, then retry.</value></data>
   <data name="GuideSyncCancelled" xml:space="preserve"><value>Collection sync stopped because the Fish Guide was closed or changed. You can retry.</value></data>
   <data name="GuideSyncCloseUnavailable" xml:space="preserve"><value>Collection synced, but the Fish Guide could not close automatically. Please close it yourself.</value></data>
+  <data name="ChangelogGuideRecordsTitle" xml:space="preserve"><value>Fish Guide sync and fishing records</value></data>
+  <data name="ChangelogGuideAutoSync" xml:space="preserve"><value>Opening /dbfs automatically syncs collection progress and closes any Fish Guide opened for the sync.</value></data>
+  <data name="ChangelogMovementProtectionModes" xml:space="preserve"><value>Choose movement protection while your rod is out or only during a cast.</value></data>
+  <data name="ChangelogCastEffectsRecords" xml:space="preserve"><value>Fishing records show the lures and chum used, along with time since the last lure use.</value></data>
+  <data name="ChangelogHistoryCompactRows" xml:space="preserve"><value>Fishing records use a compact single-line table, with shorter timer and history tooltips.</value></data>
+  <data name="ChangelogFishDoubleClickLinks" xml:space="preserve"><value>Double-click a fish in a list to display its item link in local chat.</value></data>
+  <data name="ChangelogSpotAlertConvenience" xml:space="preserve"><value>Find alerts for uncaught big fish at your current fishing hole under Settings → Fishing convenience.</value></data>
 </root>

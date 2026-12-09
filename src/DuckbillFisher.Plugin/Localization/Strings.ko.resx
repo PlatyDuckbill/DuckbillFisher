@@ -1304,4 +1304,11 @@
   <data name="GuideSyncTimedOut" xml:space="preserve"><value>수집 상태 동기화 시간이 초과되었습니다. 어류도감의 낚시 탭을 확인한 뒤 다시 시도해 주세요.</value></data>
   <data name="GuideSyncCancelled" xml:space="preserve"><value>어류도감이 닫히거나 변경되어 동기화를 중단했습니다. 다시 시도할 수 있습니다.</value></data>
   <data name="GuideSyncCloseUnavailable" xml:space="preserve"><value>수집 상태는 동기화했지만 어류도감을 자동으로 닫을 수 없습니다. 직접 닫아 주세요.</value></data>
+  <data name="ChangelogGuideRecordsTitle" xml:space="preserve"><value>도감 동기화와 낚시 기록 개선</value></data>
+  <data name="ChangelogGuideAutoSync" xml:space="preserve"><value>/dbfs를 열면 수집 상태를 자동 동기화하고 동기화용으로 연 어류도감은 완료 후 닫습니다.</value></data>
+  <data name="ChangelogMovementProtectionModes" xml:space="preserve"><value>이동 취소 방지를 낚싯대를 편 동안 또는 캐스팅 중에만 적용할 수 있습니다.</value></data>
+  <data name="ChangelogCastEffectsRecords" xml:space="preserve"><value>낚시 기록에서 사용한 루어·밑밥과 마지막 루어 사용 후 경과를 확인할 수 있습니다.</value></data>
+  <data name="ChangelogHistoryCompactRows" xml:space="preserve"><value>낚시 기록을 한 줄 표로 정리하고 타이머·기록의 툴팁을 줄였습니다.</value></data>
+  <data name="ChangelogFishDoubleClickLinks" xml:space="preserve"><value>목록의 물고기를 더블클릭하면 로컬 채팅에 아이템 링크를 표시합니다.</value></data>
+  <data name="ChangelogSpotAlertConvenience" xml:space="preserve"><value>현재 낚시터의 미수집 터주 출현 알림을 설정의 ‘낚시 편의’에서 켜고 끌 수 있습니다.</value></data>
 </root>
