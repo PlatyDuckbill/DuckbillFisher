@@ -1295,6 +1295,10 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="TimerLastLureElapsed" xml:space="preserve"><value>{0}: {1} since last use</value></data>
   <data name="TripCastEffectsColumn" xml:space="preserve"><value>Lures and Chum</value></data>
   <data name="GuideSyncAction" xml:space="preserve"><value>Sync collection</value></data>
+  <data name="GuideSyncRetryAction" xml:space="preserve"><value>Retry</value></data>
+  <data name="GuideSyncWaitingForData" xml:space="preserve"><value>Preparing collection sync · Waiting for fish data and the game UI.</value></data>
+  <data name="GuideSyncOpening" xml:space="preserve"><value>Opening the Fish Guide · You can retry if it does not open.</value></data>
+  <data name="GuideSyncOpenFailed" xml:space="preserve"><value>The Fish Guide did not open. Retry or open the game's Fish Guide yourself.</value></data>
   <data name="GuideSyncInProgress" xml:space="preserve"><value>Syncing collection · A newly opened Fish Guide closes when complete.</value></data>
   <data name="GuideSyncTimedOut" xml:space="preserve"><value>Collection sync timed out. Check the Fishing tab in the Fish Guide, then retry.</value></data>
   <data name="GuideSyncCancelled" xml:space="preserve"><value>Collection sync stopped because the Fish Guide was closed or changed. You can retry.</value></data>

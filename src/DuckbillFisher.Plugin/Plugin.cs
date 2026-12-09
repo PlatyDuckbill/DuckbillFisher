@@ -89,7 +89,7 @@ public sealed class Plugin : IDalamudPlugin
             dataManager, fishPreferences, activityReader);
         fishCollection = new FishCollectionObserver(fishPreferences, fishCatalog, collectionReader, dataManager, gameGui, chat, framework, log);
         guideOpener = new FishGuideOpenService(gameGui, clientState, playerState, framework, fishPreferences, fishCatalog, collectionReader,
-            fishCollection, conditions, addonLifecycle);
+            fishCollection, conditions, addonLifecycle, log);
         fishGuide.GuideSyncReport = guideOpener.CreateReport;
         fishingTracker = new FishingTracker(clientState, playerState, conditions, framework, chat, dataManager,
             fishPreferences, fishCatalog, fishCollection, activityReader,

@@ -1,6 +1,6 @@
 # 세션 인수인계
 
-갱신: 2026-12-09. 현재 사실/확인 대기는 [STATUS](STATUS.md), 버전별 근거는 [검증 색인](verification/README.md)에 둔다.
+갱신: 2026-12-10. 현재 사실/확인 대기는 [STATUS](STATUS.md), 버전별 근거는 [검증 색인](verification/README.md)에 둔다.
 
 ## 재개 순서
 
@@ -28,7 +28,7 @@
 | upstream 컴파일 참조 | .cache/upstream-15.0.3.6/refs/ · build/dalamud-reference.json 고정 해시 |
 | SDK/대상 | global.json 최소 10.0.101(latestFeature, 이 PC 10.0.402) · Dalamud SDK15.0.0 · x64/net10.0-windows |
 | 정규 개발 DLL | DUCKBILL_ROOT/src/DuckbillFisher.Plugin/bin/Debug/DuckbillFisher.dll |
-| 최근 별도 Debug | .cache/guide-close-fix-build/DuckbillFisher.dll (루어/밑밥 기록·이동 방지3모드·도감 자동 닫기 보완·목록 더블클릭 링크, KR 참조) · 글로벌 .cache/guide-close-fix-global-build/DuckbillFisher.dll |
+| 최근 별도 Debug | .cache/guide-sync-recovery-build/DuckbillFisher.dll (도감 열기/대기 만료/재시도 보완, 기존 루어/밑밥 기록·이동 방지3모드·목록 더블클릭 포함, KR 참조) · 글로벌 .cache/guide-sync-recovery-global-build/DuckbillFisher.dll |
 | 0.10.5.2 고정 Release | .cache/release-validation/0.10.5.2/DuckbillFisher.dll · artifacts/share/0.10.5.2/DuckbillFisher-0.10.5.2.zip · Release458075415 공개 |
 | 0.10.5.1 고정 Release | .cache/release-validation/0.10.5.1/DuckbillFisher.dll · artifacts/share/0.10.5.1/DuckbillFisher-0.10.5.1.zip · Release448610250 공개 |
 | 0.10.5.0 고정 Release | .cache/release-validation/0.10.5.0/DuckbillFisher.dll · artifacts/share/0.10.5.0/DuckbillFisher-0.10.5.0.zip · Release447316908 공개 |

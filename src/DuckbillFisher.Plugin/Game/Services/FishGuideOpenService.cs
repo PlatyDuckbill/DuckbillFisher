@@ -12,7 +12,7 @@ namespace DuckbillFisher.Plugin;
 
 internal enum GuideSyncState { Idle, WaitingForData, Opening, Observing, Closing }
 internal enum GuideSyncEnd { None, Synchronized, KeptExistingGuide, KeptUserGuide, Cancelled, SessionChanged,
-    TimedOut, Unavailable, CloseUnavailable, CloseNotObserved }
+    TimedOut, Unavailable, CloseUnavailable, CloseNotObserved, OpenNotObserved, ManagedFailure }
 
 /// <summary>A user opening /dbfs or clicking sync starts one bounded, session-owned guide request.</summary>
 internal sealed class FishGuideOpenService : IDisposable
@@ -23,6 +23,7 @@ internal sealed class FishGuideOpenService : IDisposable
     private readonly IFramework framework;
     private readonly ICondition conditions;
     private readonly IAddonLifecycle lifecycle;
+    private readonly IPluginLog log;
     private readonly FishPreferences preferences;
     private readonly FishCatalog catalog;
     private readonly NativeFishCollectionReader collection;
@@ -41,14 +42,20 @@ internal sealed class FishGuideOpenService : IDisposable
     private GuideSyncEnd lastEnd;
     private int lastScans;
     private long closeStartedAt;
+    private long openStartedAt, lastOpenAt;
+    private int openAttempts;
+    private bool? addonVisible;
+    private bool explicitRetry;
+    private string managedFailure = "None";
 
     public FishGuideOpenService(IGameGui gameGui, IClientState clientState, IPlayerState playerState,
         IFramework framework, FishPreferences preferences, FishCatalog catalog, NativeFishCollectionReader collection,
-        FishCollectionObserver observer, ICondition conditions, IAddonLifecycle lifecycle)
+        FishCollectionObserver observer, ICondition conditions, IAddonLifecycle lifecycle, IPluginLog log)
     {
         this.gameGui = gameGui; this.clientState = clientState; this.playerState = playerState;
         this.framework = framework; this.preferences = preferences; this.catalog = catalog; this.collection = collection;
         this.observer = observer; this.conditions = conditions; this.lifecycle = lifecycle;
+        this.log = log;
         framework.Update += OnUpdate;
         lifecycle.RegisterListener(AddonEvent.PreFinalize, "FishGuide2", OnGuideClosed);
         lifecycle.RegisterListener(AddonEvent.PreReceiveEvent, "FishGuide2", OnGuideInput);
@@ -56,14 +63,32 @@ internal sealed class FishGuideOpenService : IDisposable
 
     public unsafe bool IsSupported => collection.IsAvailable && AgentFishGuide.MemberFunctionPointers.OpenForItemId != null;
     public UiMessage UnavailableReason => !collection.IsAvailable ? collection.Availability : new(T.GuideOpenUnavailable);
-    public bool Busy(int session) { lock (gate) return pending?.Session == session; }
-    public UiMessage? Failure(int session) { lock (gate) return session == resultSession ? result : null; }
+    private bool Expired => pending is { } request && (state == GuideSyncState.Closing
+        ? Stopwatch.GetElapsedTime(closeStartedAt) > TimeSpan.FromSeconds(1)
+        : state == GuideSyncState.Opening && Stopwatch.GetElapsedTime(openStartedAt) > TimeSpan.FromSeconds(3) ||
+            Stopwatch.GetElapsedTime(request.At) > TimeSpan.FromSeconds(12));
 
-    public void Request(FishPreferencesView personal)
+    public TextKey? Progress(int session)
+    {
+        lock (gate) return pending?.Session != session || Expired ? null : state switch
+        {
+            GuideSyncState.WaitingForData => T.GuideSyncWaitingForData,
+            GuideSyncState.Opening => T.GuideSyncOpening,
+            _ => T.GuideSyncInProgress,
+        };
+    }
+    public UiMessage? Failure(int session)
+    {
+        lock (gate) return session != resultSession ? null : Expired
+            ? new(state switch { GuideSyncState.Closing => T.GuideSyncCloseUnavailable,
+                GuideSyncState.Opening => T.GuideSyncOpenFailed, _ => T.GuideSyncTimedOut }) : result;
+    }
+
+    public void Request(FishPreferencesView personal, bool restart = false)
     {
         lock (gate)
         {
-            if (disposed || !personal.HasCharacter || pending is not null) return;
+            if (disposed || !personal.HasCharacter || pending is not null && !restart && !Expired) return;
             var observed = observer.View;
             if (observed.Session == personal.Session && observed.GuideState == FishGuideSnapshotState.Complete) return;
             pending = (personal.Session, personal.CharacterId, Stopwatch.GetTimestamp());
@@ -74,6 +99,10 @@ internal sealed class FishGuideOpenService : IDisposable
             openedByPlugin = closeRequested = closeObserved = false;
             selectedIsTarget = null;
             userInput = null;
+            explicitRetry = restart;
+            openAttempts = 0;
+            addonVisible = null;
+            managedFailure = "None";
             lastEnd = GuideSyncEnd.None;
             lastScans = baselineScans = 0;
             ownedAddonId = openedItem = territory = 0;
@@ -101,14 +130,30 @@ internal sealed class FishGuideOpenService : IDisposable
         if (args is not AddonReceiveEventArgs receive || receive.AtkEventType is not
             (AddonEventType.MouseDown or AddonEventType.MouseWheel or AddonEventType.InputNavigation)) return;
         lock (gate)
-            if (!disposed && pending is not null && state == GuideSyncState.Observing)
+            if (!disposed && pending is not null && (state == GuideSyncState.Observing ||
+                state == GuideSyncState.Opening && receive.AtkEventType != AddonEventType.InputNavigation))
             {
                 userInput = receive.AtkEventType;
                 ownsGuide = false;
             }
     }
 
-    private unsafe void OnUpdate(IFramework _)
+    private void OnUpdate(IFramework _)
+    {
+        try { Update(); }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+        {
+            // Managed API/lookup failures only. This does not make invalid native memory safe.
+            lock (gate)
+            {
+                managedFailure = ex.GetType().Name;
+                Finish(GuideSyncEnd.ManagedFailure, new(T.GuideOpenUnavailable));
+            }
+            log.Warning("GuideSync managed step failed: {Failure}", ex.GetType().Name);
+        }
+    }
+
+    private unsafe void Update()
     {
         lock (gate)
         {
@@ -132,7 +177,8 @@ internal sealed class FishGuideOpenService : IDisposable
             if (state == GuideSyncState.Closing)
             {
                 var remaining = gameGui.GetAddonByName("FishGuide2");
-                if (remaining.IsNull || !remaining.IsVisible)
+                addonVisible = !remaining.IsNull && remaining.IsVisible;
+                if (addonVisible != true)
                 {
                     closeObserved = true;
                     Finish(GuideSyncEnd.Synchronized);
@@ -147,33 +193,72 @@ internal sealed class FishGuideOpenService : IDisposable
 
             // Borrow a fresh agent on every Framework call. Only managed IDs are retained between calls.
             var agent = gameGui.GetAgentById((int)AgentId.FishGuide);
-            if (agent.IsNull) { Finish(GuideSyncEnd.Unavailable, new(T.GuideOpenUnavailable)); return; }
+            if (agent.IsNull)
+            {
+                if (state == GuideSyncState.WaitingForData) return;
+                Finish(GuideSyncEnd.Unavailable, new(T.GuideOpenUnavailable));
+                return;
+            }
             var guide = (AgentFishGuide*)agent.Address;
-            if (guide->Mode > 1) { Finish(GuideSyncEnd.Unavailable, new(T.GuideOpenUnavailable)); return; }
+            var addon = gameGui.GetAddonByName("FishGuide2");
+            addonVisible = !addon.IsNull && addon.IsVisible;
+            // Mode is a visible-guide contract, not a prerequisite for initializing a hidden agent.
+            if (addonVisible == true && guide->Mode > 1)
+            { Finish(GuideSyncEnd.Unavailable, new(T.GuideOpenUnavailable)); return; }
             if (state == GuideSyncState.WaitingForData)
             {
                 var fish = catalog.View.Rows.FirstOrDefault(NativeFishCollectionReader.Supports);
                 if (fish is null) { catalog.RequestLoad(); return; }
                 var observed = observer.View;
                 baselineScans = observed.Session == personal.Session ? observed.Scans : 0;
-                ownsGuide = !agent.IsAddonShown;
+                // Hidden addons can leave the agent's internal shown state set. Only actual visibility
+                // means a guide is already open and owned by the user.
+                ownsGuide = addonVisible != true;
                 openedByPlugin = ownsGuide;
                 openedItem = fish.ItemId;
-                state = GuideSyncState.Opening;
-                // An already-open guide belongs to the user, including its selected tab.
-                if (ownsGuide) guide->OpenForItemId(openedItem, false);
-                state = GuideSyncState.Observing;
+                state = ownsGuide || explicitRetry && guide->Mode != 0 ? GuideSyncState.Opening : GuideSyncState.Observing;
+                if (state == GuideSyncState.Opening)
+                {
+                    openStartedAt = lastOpenAt = Stopwatch.GetTimestamp();
+                    openAttempts = 1;
+                    guide->OpenForItemId(openedItem, false);
+                    return;
+                }
             }
 
-            var addon = gameGui.GetAddonByName("FishGuide2");
-            if (addon.IsNull || !addon.IsVisible)
+            if (state == GuideSyncState.Opening)
+            {
+                if (addonVisible != true || guide->Mode != 0)
+                {
+                    if (Stopwatch.GetElapsedTime(openStartedAt) > TimeSpan.FromSeconds(3))
+                    { Finish(GuideSyncEnd.OpenNotObserved, new(T.GuideSyncOpenFailed)); return; }
+                    if (openAttempts < 3 && Stopwatch.GetElapsedTime(lastOpenAt) >= TimeSpan.FromMilliseconds(750))
+                    {
+                        openAttempts++;
+                        lastOpenAt = Stopwatch.GetTimestamp();
+                        guide->OpenForItemId(openedItem, false);
+                    }
+                    return;
+                }
+            }
+            if (addonVisible != true)
             {
                 if (seenGuide) Finish(GuideSyncEnd.Cancelled, new(T.GuideSyncCancelled));
                 return;
             }
             var owner = gameGui.FindAgentInterface(addon);
             if (owner.IsNull || owner.Address != agent.Address || guide->AddonId == 0)
-            { Finish(GuideSyncEnd.Unavailable, new(T.GuideOpenUnavailable)); return; }
+            {
+                if (state == GuideSyncState.Opening)
+                {
+                    if (Stopwatch.GetElapsedTime(openStartedAt) <= TimeSpan.FromSeconds(3)) return;
+                    Finish(GuideSyncEnd.OpenNotObserved, new(T.GuideSyncOpenFailed));
+                    return;
+                }
+                Finish(GuideSyncEnd.Unavailable, new(T.GuideOpenUnavailable));
+                return;
+            }
+            state = GuideSyncState.Observing;
             if (!seenGuide)
             {
                 seenGuide = true;
@@ -206,7 +291,7 @@ internal sealed class FishGuideOpenService : IDisposable
     public string CreateReport()
     {
         lock (gate) return FormattableString.Invariant(
-            $"GuideSync/v1: State={state}; LastEnd={lastEnd}; OpenedByPlugin={openedByPlugin}; UserInput={userInput?.ToString() ?? "None"}; SelectedIsTarget={selectedIsTarget}; Scans={lastScans}; BaselineScans={baselineScans}; CloseRequested={closeRequested}; CloseObserved={closeObserved}");
+            $"GuideSync/v2: State={state}; LastEnd={lastEnd}; OpenedByPlugin={openedByPlugin}; UserInput={userInput?.ToString() ?? "None"}; SelectedIsTarget={selectedIsTarget}; Scans={lastScans}; BaselineScans={baselineScans}; CloseRequested={closeRequested}; CloseObserved={closeObserved}; AddonVisible={addonVisible}; OpenAttempts={openAttempts}; Expired={Expired}; ManagedFailure={managedFailure}");
     }
 
     public void Dispose()
