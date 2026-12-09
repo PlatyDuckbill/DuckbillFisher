@@ -98,7 +98,6 @@ internal sealed class CastingTimerWindow : Window
         var elapsed = timed is not null && FishingTimeText.DisplaySeconds(timed, view, tracker.Now) is { } seconds
             ? FishingTimeText.Elapsed(TimeSpan.FromSeconds(seconds)) : "—";
         ImGui.TextWrapped(UiText.Get(T.TimerCastLine, new UiMessage(label), elapsed));
-        FishingCastEffectsIcons.Draw(textures, timed, view, tracker.Now);
         var et = timed?.StartedUtc is { } utc ? FishingTimeText.Et(utc) : "—";
         ImGui.TextDisabled(UiText.Get(T.TimerCastEt, et));
         DrawBuffs();

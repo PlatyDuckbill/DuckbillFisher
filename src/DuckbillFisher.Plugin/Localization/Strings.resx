@@ -1291,9 +1291,7 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="HistoryEffectsUnknown" xml:space="preserve"><value>Lures and Chum: unknown</value></data>
   <data name="CastEffectApplied" xml:space="preserve"><value>Applied</value></data>
   <data name="CastEffectNotApplied" xml:space="preserve"><value>Not applied</value></data>
-  <data name="CastEffectsObservationHint" xml:space="preserve"><value>Lure counts come from observed effect stacks. Elapsed time starts when the last stack increase is observed. Counts with observation gaps show +; an unknown start leaves elapsed time unknown. Chum records the effect seen at cast start or immediately before it while waiting. Missing fields in older records remain unknown.</value></data>
   <data name="TimerLastLureElapsed" xml:space="preserve"><value>{0}: {1} since last use</value></data>
-  <data name="TimerEffectUsesIcon" xml:space="preserve"><value>×{0}</value></data>
   <data name="TripCastEffectsColumn" xml:space="preserve"><value>Lures and Chum</value></data>
   <data name="GuideSyncAction" xml:space="preserve"><value>Sync collection</value></data>
   <data name="GuideSyncRetryAction" xml:space="preserve"><value>Retry</value></data>

@@ -57,7 +57,7 @@ internal sealed class FishingHistoryPanel(FishingTracker tracker, ITextureProvid
                 DrawTable(view, records);
             else
             {
-                var height = ImGui.GetTextLineHeightWithSpacing() * 3 + 8;
+                var height = ImGui.GetTextLineHeightWithSpacing() * (effectIcons ? 2 : 3) + 8;
                 var clipper = ImGui.ImGuiListClipper();
                 try
                 {
@@ -141,13 +141,20 @@ internal sealed class FishingHistoryPanel(FishingTracker tracker, ITextureProvid
         var next = ImGui.GetCursorPos();
         var line = ImGui.GetTextLineHeightWithSpacing();
         DrawMoochConnection(records, index, screen, height, ImGui.GetStyle().ItemSpacing.Y);
+        ImGui.PushClipRect(screen, screen + new Vector2(width, height), true);
         var icon = line * 2;
         var itemId = row.Outcome == FishingOutcome.Caught ? row.FishItemId : null;
         var iconId = itemId is { } value && view.Items.TryGetValue(value, out var item) ? item.IconId : 0;
         ImGui.SetCursorPos(start + new Vector2(ConnectionGutter + 4, 4));
-        if (itemId is > 0) UiWidgets.GameIcon(textures, iconId, icon, FishingTimeText.Item(view, itemId));
+        var iconHovered = false;
+        if (itemId is > 0)
+        {
+            UiWidgets.GameIcon(textures, iconId, icon, FishingTimeText.Item(view, itemId));
+            iconHovered = ImGui.IsItemHovered();
+        }
         var textX = ConnectionGutter + icon + 12;
         var textWidth = Math.Max(1, width - textX - 4);
+        var effectsWidth = effectIcons ? FishingCastEffectsIcons.Width(row) : 0;
         var time = row.StartedUtc?.ToLocalTime().ToString("HH:mm:ss", UiText.Culture) ?? "—";
         var timeWidth = Math.Min(ImGui.CalcTextSize(time).X, textWidth * .35f);
         ImGui.SetCursorPos(start + new Vector2(textX, 4));
@@ -161,23 +168,27 @@ internal sealed class FishingHistoryPanel(FishingTracker tracker, ITextureProvid
         if (row.BaitItemId is { } baitId && view.Items.TryGetValue(baitId, out var bait))
         {
             UiWidgets.GameIcon(textures, bait.IconId, baitIconSize, Bait(row, view));
+            iconHovered |= ImGui.IsItemHovered();
             ImGui.SameLine(0, 4);
             textWidth = Math.Max(1, textWidth - baitIconSize - 4);
         }
         Clipped(UiText.Get(T.HistoryTiming, Bait(row, view), Duration(row, view),
-            row.StartedUtc is { } utc ? FishingTimeText.Et(utc) : "—"), textWidth);
-        ImGui.SetCursorPos(start + new Vector2(textX, 4 + line * 2));
+            row.StartedUtc is { } utc ? FishingTimeText.Et(utc) : "—"),
+            Math.Max(1, textWidth - (effectsWidth > 0 ? effectsWidth + ImGui.GetStyle().ItemSpacing.X : 0)));
         var effectsHovered = false;
-        if (effectIcons)
+        if (effectsWidth > 0)
         {
-            ImGui.BeginGroup();
-            FishingCastEffectsIcons.Draw(textures, row, view, tracker.Now, compact: true);
-            ImGui.EndGroup();
-            effectsHovered = ImGui.IsItemHovered();
+            ImGui.SetCursorPos(start + new Vector2(width - effectsWidth - 4, 4 + line));
+            effectsHovered = FishingCastEffectsIcons.Draw(textures, row, view);
         }
-        else Clipped(FishingCastEffectsText.Compact(row, view), Math.Max(1, width - textX - 4));
+        else if (!effectIcons)
+        {
+            ImGui.SetCursorPos(start + new Vector2(textX, 4 + line * 2));
+            Clipped(FishingCastEffectsText.Compact(row, view), Math.Max(1, width - textX - 4));
+        }
+        ImGui.PopClipRect();
         ImGui.SetCursorPos(next);
-        if (hovered && !effectsHovered) Tooltip(row, view);
+        if (hovered && !effectsHovered && !iconHovered) Tooltip(row, view, compact: effectIcons);
         OpenResult(clicked, row);
         ImGui.PopID();
     }
@@ -230,11 +241,21 @@ internal sealed class FishingHistoryPanel(FishingTracker tracker, ITextureProvid
             ? UiText.Get(T.HistoryFishQuantityOutcome, FishingTimeText.Item(view, row.FishItemId), row.Quantity.Value, outcome)
             : UiText.Get(T.HistoryFishOutcome, FishingTimeText.Item(view, row.FishItemId), outcome) : outcome;
     }
-    private void Tooltip(FishingAttempt row, FishingTrackerView view)
+    private void Tooltip(FishingAttempt row, FishingTrackerView view, bool compact = false)
     {
+        if (compact && row.MoochSourceId is null && row.BiteSeconds is null && row.Effects?.LastLure is null) return;
         ImGui.BeginTooltip();
-        ImGui.TextUnformatted(Result(row, view));
+        ImGui.PushTextWrapPos(ImGui.GetFontSize() * 26);
+        if (!compact) ImGui.TextUnformatted(Result(row, view));
         if (row.MoochSourceId is not null) ImGui.TextUnformatted(UiText.Get(T.TimerMoochLink, FishingTimeText.Item(view, row.BaitItemId)));
+        if (compact)
+        {
+            if (row.BiteSeconds is { } compactBite) ImGui.TextUnformatted(UiText.Get(T.HistoryBiteTime, compactBite));
+            if (row.Effects?.LastLure is not null) ImGui.TextUnformatted(FishingCastEffectsText.LastElapsed(row, view, tracker.Now));
+            ImGui.PopTextWrapPos();
+            ImGui.EndTooltip();
+            return;
+        }
         if (row.StartedUtc is { } castUtc) ImGui.TextUnformatted(UiText.Get(T.HistoryCastAt, castUtc.ToLocalTime().ToString("G", UiText.Culture)));
         ImGui.TextUnformatted(UiText.Get(T.HistoryTiming, Bait(row, view), Duration(row, view),
             row.StartedUtc is { } utc ? FishingTimeText.Et(utc) : "—"));
@@ -243,8 +264,8 @@ internal sealed class FishingHistoryPanel(FishingTracker tracker, ITextureProvid
         if (row.BiteSeconds is { } bite) ImGui.TextUnformatted(UiText.Get(T.HistoryBiteTime, bite));
         ImGui.TextUnformatted(FishingCastEffectsText.Summary(row, view));
         ImGui.TextUnformatted(FishingCastEffectsText.LastElapsed(row, view, tracker.Now));
-        ImGui.TextUnformatted(UiText.Get(T.CastEffectsObservationHint));
         ImGui.TextUnformatted(UiText.Get(T.HistoryReason, UiText.Get(Reason(row.EndReason))));
+        ImGui.PopTextWrapPos();
         ImGui.EndTooltip();
     }
     private void OpenResult(bool clicked, FishingAttempt row)
