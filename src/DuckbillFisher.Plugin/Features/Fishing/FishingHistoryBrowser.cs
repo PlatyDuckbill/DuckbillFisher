@@ -31,7 +31,7 @@ internal sealed class FishingHistoryBrowser(FishingTracker tracker, FishCatalog 
             ImGui.TextWrapped(Summary(selected));
             if (selected.Casts > selected.Retained)
                 ImGui.TextWrapped(UiText.Get(T.TripTruncated, selected.Retained, selected.Casts));
-            rows.Draw(view, view.SelectedRecords, "SelectedTripRows", table: true);
+            rows.Draw(view, view.SelectedRecords, "SelectedTripRows", table: true, effectIcons: true);
         }
         else
         {

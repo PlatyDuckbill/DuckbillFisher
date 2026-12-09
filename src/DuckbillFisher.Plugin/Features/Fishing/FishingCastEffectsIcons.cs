@@ -6,7 +6,7 @@ using T = DuckbillFisher.Plugin.Localization.TextKey;
 
 namespace DuckbillFisher.Plugin;
 
-/// <summary>Only positively observed effects are shown in recent timer records.</summary>
+/// <summary>Only positively observed effects are shown in history rows.</summary>
 internal static class FishingCastEffectsIcons
 {
     public static float Width(FishingAttempt row)
