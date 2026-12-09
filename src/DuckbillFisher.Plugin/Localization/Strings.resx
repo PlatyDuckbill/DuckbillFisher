@@ -664,6 +664,7 @@ In fish log only: {5}</value></data>
   <data name="TimerSpotFish" xml:space="preserve"><value>Fish at this fishing spot</value></data>
   <data name="TimerEquippedBait" xml:space="preserve"><value>Equipped bait · {0}</value></data>
   <data name="TimerCastLine" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="TimerCastLureLine" xml:space="preserve"><value>{0} · {1} · Lure {2}</value></data>
   <data name="TimerCastEt" xml:space="preserve"><value>Cast at ET {0}</value></data>
   <data name="TimerSessionLine" xml:space="preserve"><value>Session {0} · {1}</value></data>
   <data name="TimerLoginRequired" xml:space="preserve"><value>Log in to observe fishing</value></data>

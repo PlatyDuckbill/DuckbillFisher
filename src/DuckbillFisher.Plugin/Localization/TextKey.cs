@@ -669,6 +669,7 @@ internal enum TextKey
     TimerSpotFish,
     TimerEquippedBait,
     TimerCastLine,
+    TimerCastLureLine,
     TimerCastEt,
     TimerSessionLine,
     TimerLoginRequired,

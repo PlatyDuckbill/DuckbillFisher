@@ -664,6 +664,7 @@
   <data name="TimerSpotFish" xml:space="preserve"><value>이 낚시터의 어종 보기</value></data>
   <data name="TimerEquippedBait" xml:space="preserve"><value>장착 미끼 · {0}</value></data>
   <data name="TimerCastLine" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="TimerCastLureLine" xml:space="preserve"><value>{0} · {1} · 루어 후 {2}</value></data>
   <data name="TimerCastEt" xml:space="preserve"><value>던진 시각 ET {0}</value></data>
   <data name="TimerSessionLine" xml:space="preserve"><value>낚시 시작 {0} · {1}</value></data>
   <data name="TimerLoginRequired" xml:space="preserve"><value>접속 후 낚시를 관찰합니다</value></data>
