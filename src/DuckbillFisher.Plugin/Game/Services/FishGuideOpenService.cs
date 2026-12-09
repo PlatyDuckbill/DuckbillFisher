@@ -10,9 +10,9 @@ using T = DuckbillFisher.Plugin.Localization.TextKey;
 
 namespace DuckbillFisher.Plugin;
 
-internal enum GuideSyncState { Idle, WaitingForData, Opening, Observing, Closing }
+internal enum GuideSyncState { Idle, WaitingForData, ResettingHiddenAgent, Opening, Observing, Closing }
 internal enum GuideSyncEnd { None, Synchronized, KeptExistingGuide, KeptUserGuide, Cancelled, SessionChanged,
-    TimedOut, Unavailable, CloseUnavailable, CloseNotObserved, OpenNotObserved, ManagedFailure }
+    TimedOut, Unavailable, CloseUnavailable, CloseNotObserved, OpenNotObserved, ManagedFailure, ResetNotObserved }
 
 /// <summary>A user opening /dbfs or clicking sync starts one bounded, session-owned guide request.</summary>
 internal sealed class FishGuideOpenService : IDisposable
@@ -45,6 +45,9 @@ internal sealed class FishGuideOpenService : IDisposable
     private long openStartedAt, lastOpenAt;
     private int openAttempts;
     private bool? addonVisible;
+    private bool? agentActive;
+    private bool resetRequested, resetObserved;
+    private long resetStartedAt;
     private bool explicitRetry;
     private string managedFailure = "None";
 
@@ -65,6 +68,7 @@ internal sealed class FishGuideOpenService : IDisposable
     public UiMessage UnavailableReason => !collection.IsAvailable ? collection.Availability : new(T.GuideOpenUnavailable);
     private bool Expired => pending is { } request && (state == GuideSyncState.Closing
         ? Stopwatch.GetElapsedTime(closeStartedAt) > TimeSpan.FromSeconds(1)
+        : state == GuideSyncState.ResettingHiddenAgent ? Stopwatch.GetElapsedTime(resetStartedAt) > TimeSpan.FromSeconds(1)
         : state == GuideSyncState.Opening && Stopwatch.GetElapsedTime(openStartedAt) > TimeSpan.FromSeconds(3) ||
             Stopwatch.GetElapsedTime(request.At) > TimeSpan.FromSeconds(12));
 
@@ -74,6 +78,7 @@ internal sealed class FishGuideOpenService : IDisposable
         {
             GuideSyncState.WaitingForData => T.GuideSyncWaitingForData,
             GuideSyncState.Opening => T.GuideSyncOpening,
+            GuideSyncState.ResettingHiddenAgent => T.GuideSyncRecovering,
             _ => T.GuideSyncInProgress,
         };
     }
@@ -81,7 +86,8 @@ internal sealed class FishGuideOpenService : IDisposable
     {
         lock (gate) return session != resultSession ? null : Expired
             ? new(state switch { GuideSyncState.Closing => T.GuideSyncCloseUnavailable,
-                GuideSyncState.Opening => T.GuideSyncOpenFailed, _ => T.GuideSyncTimedOut }) : result;
+                GuideSyncState.Opening or GuideSyncState.ResettingHiddenAgent => T.GuideSyncOpenFailed,
+                _ => T.GuideSyncTimedOut }) : result;
     }
 
     public void Request(FishPreferencesView personal, bool restart = false)
@@ -102,6 +108,8 @@ internal sealed class FishGuideOpenService : IDisposable
             explicitRetry = restart;
             openAttempts = 0;
             addonVisible = null;
+            agentActive = null;
+            resetRequested = resetObserved = false;
             managedFailure = "None";
             lastEnd = GuideSyncEnd.None;
             lastScans = baselineScans = 0;
@@ -178,7 +186,8 @@ internal sealed class FishGuideOpenService : IDisposable
             {
                 var remaining = gameGui.GetAddonByName("FishGuide2");
                 addonVisible = !remaining.IsNull && remaining.IsVisible;
-                if (addonVisible != true)
+                agentActive = ReadAgentActive();
+                if (addonVisible != true && agentActive == false)
                 {
                     closeObserved = true;
                     Finish(GuideSyncEnd.Synchronized);
@@ -200,11 +209,32 @@ internal sealed class FishGuideOpenService : IDisposable
                 return;
             }
             var guide = (AgentFishGuide*)agent.Address;
+            if (!HasLifecycle(guide))
+            { Finish(GuideSyncEnd.Unavailable, new(T.GuideOpenUnavailable)); return; }
+            agentActive = agent.IsAgentActive;
             var addon = gameGui.GetAddonByName("FishGuide2");
             addonVisible = !addon.IsNull && addon.IsVisible;
             // Mode is a visible-guide contract, not a prerequisite for initializing a hidden agent.
             if (addonVisible == true && guide->Mode > 1)
             { Finish(GuideSyncEnd.Unavailable, new(T.GuideOpenUnavailable)); return; }
+            if (state == GuideSyncState.ResettingHiddenAgent)
+            {
+                if (addonVisible == true)
+                {
+                    // A guide shown before our open request belongs to the user.
+                    ownsGuide = openedByPlugin = false;
+                    state = GuideSyncState.Observing;
+                }
+                else if (agentActive == false)
+                {
+                    resetObserved = true;
+                    StartOpening(guide);
+                    return;
+                }
+                else if (Stopwatch.GetElapsedTime(resetStartedAt) > TimeSpan.FromSeconds(1))
+                { Finish(GuideSyncEnd.ResetNotObserved, new(T.GuideSyncOpenFailed)); return; }
+                else return;
+            }
             if (state == GuideSyncState.WaitingForData)
             {
                 var fish = catalog.View.Rows.FirstOrDefault(NativeFishCollectionReader.Supports);
@@ -216,12 +246,19 @@ internal sealed class FishGuideOpenService : IDisposable
                 ownsGuide = addonVisible != true;
                 openedByPlugin = ownsGuide;
                 openedItem = fish.ItemId;
+                if (ownsGuide && agentActive == true)
+                {
+                    // Repair a hidden but still active agent left by an earlier addon-only hide.
+                    resetRequested = true;
+                    resetStartedAt = Stopwatch.GetTimestamp();
+                    state = GuideSyncState.ResettingHiddenAgent;
+                    guide->Hide();
+                    return;
+                }
                 state = ownsGuide || explicitRetry && guide->Mode != 0 ? GuideSyncState.Opening : GuideSyncState.Observing;
                 if (state == GuideSyncState.Opening)
                 {
-                    openStartedAt = lastOpenAt = Stopwatch.GetTimestamp();
-                    openAttempts = 1;
-                    guide->OpenForItemId(openedItem, false);
+                    StartOpening(guide);
                     return;
                 }
             }
@@ -275,23 +312,41 @@ internal sealed class FishGuideOpenService : IDisposable
                 !snapshot.GuideVisible || snapshot.GuideState != FishGuideSnapshotState.Complete) return;
             if (ownsGuide)
             {
-                if (AgentInterface.MemberFunctionPointers.HideAddon == null)
+                if (!HasLifecycle(guide))
                 { Finish(GuideSyncEnd.CloseUnavailable, new(T.GuideSyncCloseUnavailable)); return; }
                 // A request is not proof of closure. Observe visibility on later Framework calls.
                 closeRequested = true;
                 closeStartedAt = Stopwatch.GetTimestamp();
                 state = GuideSyncState.Closing;
-                guide->HideAddon();
+                guide->Hide();
                 return;
             }
             Finish(openedByPlugin ? GuideSyncEnd.KeptUserGuide : GuideSyncEnd.KeptExistingGuide);
         }
     }
 
+    private static unsafe bool HasLifecycle(AgentFishGuide* guide) => guide->VirtualTable != null &&
+        guide->VirtualTable->Hide != null && guide->VirtualTable->IsAgentActive != null;
+
+    private unsafe bool? ReadAgentActive()
+    {
+        var agent = gameGui.GetAgentById((int)AgentId.FishGuide);
+        if (agent.IsNull || !HasLifecycle((AgentFishGuide*)agent.Address)) return null;
+        return agent.IsAgentActive;
+    }
+
+    private unsafe void StartOpening(AgentFishGuide* guide)
+    {
+        state = GuideSyncState.Opening;
+        openStartedAt = lastOpenAt = Stopwatch.GetTimestamp();
+        openAttempts = 1;
+        guide->OpenForItemId(openedItem, false);
+    }
+
     public string CreateReport()
     {
         lock (gate) return FormattableString.Invariant(
-            $"GuideSync/v2: State={state}; LastEnd={lastEnd}; OpenedByPlugin={openedByPlugin}; UserInput={userInput?.ToString() ?? "None"}; SelectedIsTarget={selectedIsTarget}; Scans={lastScans}; BaselineScans={baselineScans}; CloseRequested={closeRequested}; CloseObserved={closeObserved}; AddonVisible={addonVisible}; OpenAttempts={openAttempts}; Expired={Expired}; ManagedFailure={managedFailure}");
+            $"GuideSync/v3: State={state}; LastEnd={lastEnd}; OpenedByPlugin={openedByPlugin}; UserInput={userInput?.ToString() ?? "None"}; SelectedIsTarget={selectedIsTarget}; Scans={lastScans}; BaselineScans={baselineScans}; CloseRequested={closeRequested}; CloseObserved={closeObserved}; AddonVisible={addonVisible}; OpenAttempts={openAttempts}; Expired={Expired}; ManagedFailure={managedFailure}; AgentActive={agentActive}; ResetRequested={resetRequested}; ResetObserved={resetObserved}");
     }
 
     public void Dispose()

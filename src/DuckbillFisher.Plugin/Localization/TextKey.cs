@@ -1225,6 +1225,7 @@ internal enum TextKey
     GuideSyncRetryAction,
     GuideSyncWaitingForData,
     GuideSyncOpening,
+    GuideSyncRecovering,
     GuideSyncOpenFailed,
     GuideSyncInProgress,
     GuideSyncTimedOut,

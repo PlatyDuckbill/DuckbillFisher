@@ -1,5 +1,11 @@
 # 글로벌·공식 저장소 호환성 조사
 
+## 도감 agent 종료 계약 조사 (2026-12-10)
+
+- 사용자는 한 번 자동 동기화된 직후 재시도하면 실패하고, 수동 도감 열기도 첫 입력에는 반응하지 않다가 두 번째 입력에 표시된다고 설명했다. 단순 대기 시간보다 화면 숨김과 agent 활성 상태의 불일치를 확인할 필요가 있는 재현 패턴이다. 실제 활성 값은 아직 수집하지 않았으므로 원인 확정으로 기록하지 않는다.
+- 설치 KR ClientStructs `a4ca471dab04374a13821aaaba1fdf953dd19322`와 글로벌 `80cb4a7b7e11a6702e2eb8839afd301a918c638e`의 AgentFishGuide.Hide/IsAgentActive 메타데이터·IL과 각각의 vtable 함수 포인터를 읽었다. HideAddon은 상속 AgentInterface의 별도 member function, Hide는 실행 중 agent vtable의 종료 경로다. [KR 고정 AgentInterface](https://github.com/ottermandias/FFXIVClientStructs/blob/a4ca471dab04374a13821aaaba1fdf953dd19322/FFXIVClientStructs/FFXIV/Client/UI/Agent/AgentInterface.cs)·[글로벌 고정 AgentInterface](https://github.com/aers/FFXIVClientStructs/blob/80cb4a7b7e11a6702e2eb8839afd301a918c638e/FFXIVClientStructs/FFXIV/Client/UI/Agent/AgentInterface.cs)의 공개 선언도 대조했다. MIT 소스의 API 조사이며 코드·오프셋·시그니처를 복사하지 않는다.
+- 적용 계약: Framework에서 공개 IGameGui로 현재 agent를 다시 획득하고, ClientStructs가 노출한 현재 vtable의 Hide/IsAgentActive 함수 포인터를 확인한다. 활성 여부는 공개 AgentInterfacePtr.IsAgentActive로 복사하고, 정상 종료는 도감 미표시와 agent 비활성 둘 다 관찰해야 한다. 이미 보이는 사용자 도감은 보존하며 숨겨진 활성 agent만 열기 전 정리 대상으로 삼는다. 무효 계약은 자동 도감 처리만 중단하고 수집 백업/수동 상태와 다른 기능은 유지한다. 게임 입력·필드 직접 쓰기·정적 슬롯 숫자는 사용하지 않는다.
+
 ## 이동 방지 3모드·도감 동기화 계약 (개발본 2026-12-09)
 
 - 현재 설치는 KR 게임2026.11.25/Dalamud15.0.4.1·ClientStructs `a4ca471dab04374a13821aaaba1fdf953dd19322`, 글로벌 게임2026.11.03/Dalamud15.0.4.0·ClientStructs `80cb4a7b7e11a6702e2eb8839afd301a918c638e`다. 아래 초기 환경/과거 대표 확인과 구분한다.

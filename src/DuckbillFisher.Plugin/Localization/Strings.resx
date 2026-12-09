@@ -1298,6 +1298,7 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="GuideSyncRetryAction" xml:space="preserve"><value>Retry</value></data>
   <data name="GuideSyncWaitingForData" xml:space="preserve"><value>Preparing collection sync · Waiting for fish data and the game UI.</value></data>
   <data name="GuideSyncOpening" xml:space="preserve"><value>Opening the Fish Guide · You can retry if it does not open.</value></data>
+  <data name="GuideSyncRecovering" xml:space="preserve"><value>Preparing to open the Fish Guide.</value></data>
   <data name="GuideSyncOpenFailed" xml:space="preserve"><value>The Fish Guide did not open. Retry or open the game's Fish Guide yourself.</value></data>
   <data name="GuideSyncInProgress" xml:space="preserve"><value>Syncing collection · A newly opened Fish Guide closes when complete.</value></data>
   <data name="GuideSyncTimedOut" xml:space="preserve"><value>Collection sync timed out. Check the Fishing tab in the Fish Guide, then retry.</value></data>
