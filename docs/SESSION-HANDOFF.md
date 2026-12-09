@@ -28,7 +28,7 @@
 | upstream 컴파일 참조 | .cache/upstream-15.0.3.6/refs/ · build/dalamud-reference.json 고정 해시 |
 | SDK/대상 | global.json 최소 10.0.101(latestFeature, 이 PC 10.0.402) · Dalamud SDK15.0.0 · x64/net10.0-windows |
 | 정규 개발 DLL | DUCKBILL_ROOT/src/DuckbillFisher.Plugin/bin/Debug/DuckbillFisher.dll |
-| 최근 별도 Debug | .cache/remaining-features-build/DuckbillFisher.dll (루어/밑밥 기록·이동 방지3모드·도감 동기화·목록 더블클릭 링크, KR 참조) · 글로벌 .cache/remaining-features-global-build/DuckbillFisher.dll |
+| 최근 별도 Debug | .cache/guide-close-fix-build/DuckbillFisher.dll (루어/밑밥 기록·이동 방지3모드·도감 자동 닫기 보완·목록 더블클릭 링크, KR 참조) · 글로벌 .cache/guide-close-fix-global-build/DuckbillFisher.dll |
 | 0.10.5.2 고정 Release | .cache/release-validation/0.10.5.2/DuckbillFisher.dll · artifacts/share/0.10.5.2/DuckbillFisher-0.10.5.2.zip · Release458075415 공개 |
 | 0.10.5.1 고정 Release | .cache/release-validation/0.10.5.1/DuckbillFisher.dll · artifacts/share/0.10.5.1/DuckbillFisher-0.10.5.1.zip · Release448610250 공개 |
 | 0.10.5.0 고정 Release | .cache/release-validation/0.10.5.0/DuckbillFisher.dll · artifacts/share/0.10.5.0/DuckbillFisher-0.10.5.0.zip · Release447316908 공개 |
