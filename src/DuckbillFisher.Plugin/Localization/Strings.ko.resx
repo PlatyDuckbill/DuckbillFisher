@@ -1293,6 +1293,7 @@
   <data name="CastEffectNotApplied" xml:space="preserve"><value>미적용</value></data>
   <data name="CastEffectsObservationHint" xml:space="preserve"><value>루어 횟수는 확인한 효과 중첩이며, 사용 후 경과는 마지막 중첩 증가를 관찰한 시점부터 셉니다. 관찰이 끊긴 횟수는 +로 표시하고 시작 시각을 모르면 경과는 미확인입니다. 밑밥은 시전 시작 또는 직전 대기 상태에서 확인한 적용 여부입니다. 과거 기록의 빈 값은 미확인으로 유지합니다.</value></data>
   <data name="TimerLastLureElapsed" xml:space="preserve"><value>{0}: 마지막 사용 후 {1}</value></data>
+  <data name="TimerEffectUsesIcon" xml:space="preserve"><value>×{0}</value></data>
   <data name="TripCastEffectsColumn" xml:space="preserve"><value>루어·밑밥</value></data>
   <data name="GuideSyncAction" xml:space="preserve"><value>수집 상태 동기화</value></data>
   <data name="GuideSyncRetryAction" xml:space="preserve"><value>다시 시도</value></data>

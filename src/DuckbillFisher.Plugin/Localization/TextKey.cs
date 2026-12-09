@@ -1220,6 +1220,7 @@ internal enum TextKey
     CastEffectNotApplied,
     CastEffectsObservationHint,
     TimerLastLureElapsed,
+    TimerEffectUsesIcon,
     TripCastEffectsColumn,
     GuideSyncAction,
     GuideSyncRetryAction,

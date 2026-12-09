@@ -98,9 +98,7 @@ internal sealed class CastingTimerWindow : Window
         var elapsed = timed is not null && FishingTimeText.DisplaySeconds(timed, view, tracker.Now) is { } seconds
             ? FishingTimeText.Elapsed(TimeSpan.FromSeconds(seconds)) : "—";
         ImGui.TextWrapped(UiText.Get(T.TimerCastLine, new UiMessage(label), elapsed));
-        ImGui.TextWrapped(FishingCastEffectsText.Summary(timed, view));
-        ImGui.TextWrapped(FishingCastEffectsText.LastElapsed(timed, view, tracker.Now));
-        UiWidgets.Tooltip(UiText.Get(T.CastEffectsObservationHint));
+        FishingCastEffectsIcons.Draw(textures, timed, view, tracker.Now);
         var et = timed?.StartedUtc is { } utc ? FishingTimeText.Et(utc) : "—";
         ImGui.TextDisabled(UiText.Get(T.TimerCastEt, et));
         DrawBuffs();
@@ -111,7 +109,7 @@ internal sealed class CastingTimerWindow : Window
         UiWidgets.Tooltip(UiText.Get(T.TripDurationHint));
         ImGui.Separator();
         ImGui.TextUnformatted(UiText.Get(T.TimerCurrentHistory, view.CurrentTrip?.Casts ?? 0));
-        history.Draw(view, view.CurrentRecords, "TimerHistory");
+        history.Draw(view, view.CurrentRecords, "TimerHistory", effectIcons: true);
     }
 
     private void DrawBuffs()

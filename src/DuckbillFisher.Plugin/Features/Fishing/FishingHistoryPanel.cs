@@ -39,7 +39,7 @@ internal static class FishingTimeText
 /// <summary>Shared current-trip/detail rows. No synthetic group headers or reserved separator rows.</summary>
 internal sealed class FishingHistoryPanel(FishingTracker tracker, ITextureProvider textures, Action<FishGuideRow> showDetail)
 {
-    public void Draw(FishingTrackerView view, IReadOnlyList<FishingAttempt> records, string id, bool table = false)
+    public void Draw(FishingTrackerView view, IReadOnlyList<FishingAttempt> records, string id, bool table = false, bool effectIcons = false)
     {
         if (view.Storage is FishingStorageState.ReadFailed or FishingStorageState.InvalidFile or FishingStorageState.WriteFailed || view.DetailError && table)
         {
@@ -63,7 +63,7 @@ internal sealed class FishingHistoryPanel(FishingTracker tracker, ITextureProvid
                 {
                     clipper.Begin(records.Count, height + ImGui.GetStyle().ItemSpacing.Y);
                     while (clipper.Step())
-                        for (var i = clipper.DisplayStart; i < clipper.DisplayEnd; i++) DrawCompact(records, i, view, height);
+                        for (var i = clipper.DisplayStart; i < clipper.DisplayEnd; i++) DrawCompact(records, i, view, height, effectIcons);
                 }
                 finally { clipper.Destroy(); }
             }
@@ -129,7 +129,7 @@ internal sealed class FishingHistoryPanel(FishingTracker tracker, ITextureProvid
         ImGui.EndTable();
     }
 
-    private void DrawCompact(IReadOnlyList<FishingAttempt> records, int index, FishingTrackerView view, float height)
+    private void DrawCompact(IReadOnlyList<FishingAttempt> records, int index, FishingTrackerView view, float height, bool effectIcons)
     {
         var row = records[index];
         ImGui.PushID(row.Id.ToString("N"));
@@ -167,9 +167,17 @@ internal sealed class FishingHistoryPanel(FishingTracker tracker, ITextureProvid
         Clipped(UiText.Get(T.HistoryTiming, Bait(row, view), Duration(row, view),
             row.StartedUtc is { } utc ? FishingTimeText.Et(utc) : "—"), textWidth);
         ImGui.SetCursorPos(start + new Vector2(textX, 4 + line * 2));
-        Clipped(FishingCastEffectsText.Compact(row, view), Math.Max(1, width - textX - 4));
+        var effectsHovered = false;
+        if (effectIcons)
+        {
+            ImGui.BeginGroup();
+            FishingCastEffectsIcons.Draw(textures, row, view, tracker.Now, compact: true);
+            ImGui.EndGroup();
+            effectsHovered = ImGui.IsItemHovered();
+        }
+        else Clipped(FishingCastEffectsText.Compact(row, view), Math.Max(1, width - textX - 4));
         ImGui.SetCursorPos(next);
-        if (hovered) Tooltip(row, view);
+        if (hovered && !effectsHovered) Tooltip(row, view);
         OpenResult(clicked, row);
         ImGui.PopID();
     }

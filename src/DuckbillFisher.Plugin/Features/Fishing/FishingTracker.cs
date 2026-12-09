@@ -36,6 +36,9 @@ internal sealed record FishingTrackerView(int Revision, int Session, FishingTrac
     public string AmbitiousLureName { get; init; } = "";
     public string ModestLureName { get; init; } = "";
     public string ChumName { get; init; } = "";
+    public uint AmbitiousLureIcon { get; init; }
+    public uint ModestLureIcon { get; init; }
+    public uint ChumIcon { get; init; }
 }
 
 /// <summary>KR contract-guarded public logs and inspected native phases. Collection and notifications remain separate.</summary>
@@ -138,6 +141,7 @@ internal sealed class FishingTracker : IDisposable
     private FishingCastEffectsSample? previousEffects;
     private TimeSpan previousEffectsAt;
     private string ambitiousLureName = "", modestLureName = "", chumName = "";
+    private uint ambitiousLureIcon, modestLureIcon, chumIcon;
     public FishGuideRow? FishForItem(uint id) { lock (gate) return fishByItem.GetValueOrDefault(id); }
     public void SelectTrip(int expectedSession, Guid? id)
     { lock (gate) if (!disposed) requestedDetail = (expectedSession, id); }
@@ -205,8 +209,15 @@ internal sealed class FishingTracker : IDisposable
             ambitiousLureName = actions?.GetRowOrDefault(FishingGameIds.GiganticLureAction)?.Name.ExtractText() ?? "";
             modestLureName = actions?.GetRowOrDefault(FishingGameIds.SmallLureAction)?.Name.ExtractText() ?? "";
             chumName = actions?.GetRowOrDefault(FishingGameIds.ChumAction)?.Name.ExtractText() ?? "";
+            ambitiousLureIcon = actions?.GetRowOrDefault(FishingGameIds.GiganticLureAction)?.Icon ?? 0;
+            modestLureIcon = actions?.GetRowOrDefault(FishingGameIds.SmallLureAction)?.Icon ?? 0;
+            chumIcon = actions?.GetRowOrDefault(FishingGameIds.ChumAction)?.Icon ?? 0;
         }
-        catch (Exception) { ambitiousLureName = modestLureName = chumName = ""; }
+        catch (Exception)
+        {
+            ambitiousLureName = modestLureName = chumName = "";
+            ambitiousLureIcon = modestLureIcon = chumIcon = 0;
+        }
         catalog.RequestLoad();
     }
 
@@ -712,6 +723,7 @@ internal sealed class FishingTracker : IDisposable
             HistoryWritable = writable,
             TripStartedAt = history.TripStartedAt, TimerRetainedUntil = timerRetainedUntil,
             AmbitiousLureName = ambitiousLureName, ModestLureName = modestLureName, ChumName = chumName,
+            AmbitiousLureIcon = ambitiousLureIcon, ModestLureIcon = modestLureIcon, ChumIcon = chumIcon,
         };
     private void Publish() { revision++; view = Snapshot(); }
 

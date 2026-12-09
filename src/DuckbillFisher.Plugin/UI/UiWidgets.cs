@@ -166,7 +166,7 @@ internal static class UiWidgets
             ImGui.Dummy(new Vector2(size));
             ImGui.GetWindowDrawList().AddText(start + new Vector2(size * 0.25f, 0), ImGui.GetColorU32(ImGuiCol.TextDisabled), "?");
         }
-        Tooltip(tooltip);
+        if (!string.IsNullOrEmpty(tooltip)) Tooltip(tooltip);
         return available;
     }
 

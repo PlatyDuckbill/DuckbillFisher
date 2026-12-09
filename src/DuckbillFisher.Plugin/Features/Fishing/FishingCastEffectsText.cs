@@ -22,10 +22,14 @@ internal static class FishingCastEffectsText
         if (row?.Effects is not { } effects) return UiText.Get(T.TimerLureUnknown);
         if (effects.LastLure is not { } kind) return UiText.Get(effects.CompleteObservation &&
             effects.AmbitiousUses == 0 && effects.ModestUses == 0 ? T.TimerLureInactive : T.TimerLureUnknown);
-        var elapsed = effects.LastLureSeconds is { } used && FishingTimeText.DisplaySeconds(row, view, now) is { } seconds
-            ? FishingTimeText.Elapsed(TimeSpan.FromSeconds(Math.Max(0, seconds - used))) : UiText.Get(T.ConditionUnknown);
+        var elapsed = LastElapsedSeconds(row, view, now) is { } seconds
+            ? FishingTimeText.Elapsed(TimeSpan.FromSeconds(seconds)) : UiText.Get(T.ConditionUnknown);
         return UiText.Get(T.TimerLastLureElapsed, LureName(view, kind), elapsed);
     }
+
+    public static double? LastElapsedSeconds(FishingAttempt? row, FishingTrackerView view, TimeSpan now) =>
+        row?.Effects?.LastLureSeconds is { } used && FishingTimeText.DisplaySeconds(row, view, now) is { } seconds
+            ? Math.Max(0, seconds - used) : null;
 
     public static string Compact(FishingAttempt row, FishingTrackerView view) => row.Effects is not { } effects
         ? UiText.Get(T.HistoryEffectsUnknown)
