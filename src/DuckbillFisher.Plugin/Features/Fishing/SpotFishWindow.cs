@@ -25,13 +25,13 @@ internal sealed class SpotFishWindow : Window
 
     public SpotFishWindow(FishingTracker tracker, FishCatalog catalog, FishPreferences preferences,
         FishCollectionObserver collection, ITextureProvider textures, FishingMapService maps, Action<FishGuideRow> showDetail,
-        OceanFishing ocean)
+        OceanFishing ocean, FishingItemLinkService links)
         : base("DuckbillFisher###DuckbillFisher.SpotFish")
     {
         this.tracker = tracker; this.catalog = catalog; this.preferences = preferences;
         this.collection = collection; this.showDetail = showDetail;
         this.ocean = ocean;
-        rows = new(textures, maps);
+        rows = new(textures, maps, links);
         Size = new Vector2(560, 600);
         SizeCondition = ImGuiCond.FirstUseEver;
         SizeConstraints = new WindowSizeConstraints { MinimumSize = new Vector2(340, 280), MaximumSize = new Vector2(float.MaxValue) };

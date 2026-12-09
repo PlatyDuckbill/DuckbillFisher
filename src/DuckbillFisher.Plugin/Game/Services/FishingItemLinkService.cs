@@ -26,6 +26,8 @@ internal sealed class FishingItemLinkService : IDisposable
 
     public UiMessage? Result { get { lock (gate) return result; } }
 
+    public void Request(FishGuideRow fish) => Request(new(fish.ItemId, fish.Name, fish.IconId), preferences.View.Session);
+
     public void Request(FishingItemView item, int session)
     {
         lock (gate)

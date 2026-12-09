@@ -14,7 +14,7 @@ namespace DuckbillFisher.Plugin;
 /// <summary>Displays cached static rows, session-local collection observations, and manual overrides.</summary>
 internal sealed class FishListPanel(FishCatalog catalog, ITextureProvider textures, FishDetailPanel detailPanel,
     FishPreferences preferences, FishCollectionObserver collection, FishingRegionObserver region, FishingMapService maps,
-    CatalogQueryState preparationQuery, Action showBaitPreparation, Action<FishGuideRow> showDetail)
+    CatalogQueryState preparationQuery, Action showBaitPreparation, Action<FishGuideRow> showDetail, FishingItemLinkService links)
 {
     private static readonly CollectionVisibility[] CollectionChoices =
         [CollectionVisibility.All, CollectionVisibility.HideCaught, CollectionVisibility.CaughtOnly, CollectionVisibility.UnknownOnly];
@@ -42,7 +42,7 @@ internal sealed class FishListPanel(FishCatalog catalog, ITextureProvider textur
     private int lastCollectionRevision;
     private bool favoritesOnly;
     private int collectionVisibility;
-    private readonly FishRowRenderer rows = new(textures, maps);
+    private readonly FishRowRenderer rows = new(textures, maps, links);
     private bool currentRegionOnly;
     private int minimumRemainingMinutes;
     private int? minimumUpcomingMinutes, maximumUpcomingMinutes;

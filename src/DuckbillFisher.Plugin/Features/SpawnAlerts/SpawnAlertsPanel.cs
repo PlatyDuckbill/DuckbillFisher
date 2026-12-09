@@ -10,12 +10,12 @@ namespace DuckbillFisher.Plugin;
 
 internal sealed class SpawnAlertsPanel(FishPreferences preferences, SpawnAlerts alerts, SpawnAlertOutput output,
     FishCollectionObserver collection, ITextureProvider textures, FishCatalog catalog, FishDetailPanel detailPanel, FishingMapService maps,
-    ManagedSoundLibrary soundLibrary) : IDisposable
+    ManagedSoundLibrary soundLibrary, FishingItemLinkService links) : IDisposable
 {
     private readonly FileDialogManager soundFiles = new();
     private int soundDialogSession = -1;
     private bool disposed;
-    private readonly FishRowRenderer rows = new(textures, maps);
+    private readonly FishRowRenderer rows = new(textures, maps, links);
     private uint? selectedId;
     private int lastSession = -1;
     private IReadOnlyList<FavoriteAlertView>? lastFavorites;

@@ -57,7 +57,7 @@ internal sealed class FishingHistoryPanel(FishingTracker tracker, ITextureProvid
                 DrawTable(view, records);
             else
             {
-                var height = ImGui.GetTextLineHeightWithSpacing() * 2 + 8;
+                var height = ImGui.GetTextLineHeightWithSpacing() * 3 + 8;
                 var clipper = ImGui.ImGuiListClipper();
                 try
                 {
@@ -78,7 +78,7 @@ internal sealed class FishingHistoryPanel(FishingTracker tracker, ITextureProvid
 
     private void DrawTable(FishingTrackerView view, IReadOnlyList<FishingAttempt> records)
     {
-        if (!ImGui.BeginTable("TripAttempts", 6, ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingStretchProp |
+        if (!ImGui.BeginTable("TripAttempts", 7, ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingStretchProp |
             ImGuiTableFlags.Resizable | ImGuiTableFlags.BordersInnerV)) return;
         ImGui.TableSetupColumn(UiText.Label(T.TripResultColumn, "Result"), ImGuiTableColumnFlags.WidthStretch, 2);
         ImGui.TableSetupColumn(UiText.Label(T.TripBaitColumn, "Bait"), ImGuiTableColumnFlags.WidthStretch, 2);
@@ -86,8 +86,9 @@ internal sealed class FishingHistoryPanel(FishingTracker tracker, ITextureProvid
         ImGui.TableSetupColumn(UiText.Label(T.TripEtColumn, "CastEt"), ImGuiTableColumnFlags.WidthFixed, ImGui.GetFontSize() * 5);
         ImGui.TableSetupColumn(UiText.Label(T.TripHookColumn, "CastElapsed"), ImGuiTableColumnFlags.WidthFixed, ImGui.GetFontSize() * 7);
         ImGui.TableSetupColumn(UiText.Label(T.TripResultElapsedColumn, "ResultElapsed"), ImGuiTableColumnFlags.WidthFixed, ImGui.GetFontSize() * 7);
+        ImGui.TableSetupColumn(UiText.Label(T.TripCastEffectsColumn, "CastEffects"), ImGuiTableColumnFlags.WidthStretch, 3);
         ImGui.TableHeadersRow();
-        var height = ImGui.GetFrameHeight() + 6;
+        var height = ImGui.GetTextLineHeightWithSpacing() * 2 + 6;
         var clipper = ImGui.ImGuiListClipper();
         try
         {
@@ -116,6 +117,9 @@ internal sealed class FishingHistoryPanel(FishingTracker tracker, ITextureProvid
                         : row.Id == view.Active?.Id ? Duration(row, view) : UiText.Get(T.ConditionUnknown));
                     ImGui.TableNextColumn(); ImGui.TextUnformatted(row.DurationSeconds is { } total
                         ? UiText.Get(T.HistorySeconds, total) : UiText.Get(T.ConditionUnknown));
+                    ImGui.TableNextColumn();
+                    Clipped(FishingCastEffectsText.Compact(row, view), Math.Max(1, ImGui.GetContentRegionAvail().X));
+                    Clipped(FishingCastEffectsText.LastElapsed(row, view, tracker.Now), Math.Max(1, ImGui.GetContentRegionAvail().X));
                     if (hovered) Tooltip(row, view);
                     OpenResult(clicked, row);
                     ImGui.PopID();
@@ -162,6 +166,8 @@ internal sealed class FishingHistoryPanel(FishingTracker tracker, ITextureProvid
         }
         Clipped(UiText.Get(T.HistoryTiming, Bait(row, view), Duration(row, view),
             row.StartedUtc is { } utc ? FishingTimeText.Et(utc) : "—"), textWidth);
+        ImGui.SetCursorPos(start + new Vector2(textX, 4 + line * 2));
+        Clipped(FishingCastEffectsText.Compact(row, view), Math.Max(1, width - textX - 4));
         ImGui.SetCursorPos(next);
         if (hovered) Tooltip(row, view);
         OpenResult(clicked, row);
@@ -227,6 +233,9 @@ internal sealed class FishingHistoryPanel(FishingTracker tracker, ITextureProvid
         if (row.DurationSeconds is { } total) ImGui.TextUnformatted(UiText.Get(T.HistoryResultTime, total));
         if (row.HookSeconds is { } hook) ImGui.TextUnformatted(UiText.Get(T.HistoryHookTime, hook));
         if (row.BiteSeconds is { } bite) ImGui.TextUnformatted(UiText.Get(T.HistoryBiteTime, bite));
+        ImGui.TextUnformatted(FishingCastEffectsText.Summary(row, view));
+        ImGui.TextUnformatted(FishingCastEffectsText.LastElapsed(row, view, tracker.Now));
+        ImGui.TextUnformatted(UiText.Get(T.CastEffectsObservationHint));
         ImGui.TextUnformatted(UiText.Get(T.HistoryReason, UiText.Get(Reason(row.EndReason))));
         ImGui.EndTooltip();
     }

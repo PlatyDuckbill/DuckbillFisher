@@ -18,18 +18,20 @@ internal sealed class CollectionProgressFishWindow : Window
     private FishRowRenderer rows;
     private readonly ITextureProvider textures;
     private readonly FishingMapService maps;
+    private readonly FishingItemLinkService links;
     private readonly Action<FishGuideRow> showDetail;
     private CollectionProgressSelection? requested;
     private bool hideCaught = true;
 
     public CollectionProgressFishWindow(CollectionProgress progress, FishCatalog catalog, FishPreferences preferences,
-        FishCollectionObserver collection, ITextureProvider textures, FishingMapService maps, Action<FishGuideRow> showDetail)
+        FishCollectionObserver collection, ITextureProvider textures, FishingMapService maps, Action<FishGuideRow> showDetail, FishingItemLinkService links)
         : base("DuckbillFisher###DuckbillFisher.CollectionFish")
     {
         this.progress = progress; this.catalog = catalog; this.preferences = preferences;
         this.collection = collection; this.showDetail = showDetail;
         this.textures = textures; this.maps = maps;
-        rows = new(textures, maps);
+        this.links = links;
+        rows = new(textures, maps, links);
         Size = new Vector2(560, 600);
         SizeCondition = ImGuiCond.FirstUseEver;
         SizeConstraints = new WindowSizeConstraints { MinimumSize = new Vector2(340, 280), MaximumSize = new Vector2(float.MaxValue) };
@@ -40,7 +42,7 @@ internal sealed class CollectionProgressFishWindow : Window
     public void Show(CollectionProgressSelection target)
     {
         // Row summaries belong only to the current scope; visiting expansions must not accumulate caches.
-        if (requested != target) rows = new(textures, maps);
+        if (requested != target) rows = new(textures, maps, links);
         requested = target;
         progress.Select(target, preferences.View.Session);
         IsOpen = true;
@@ -52,7 +54,7 @@ internal sealed class CollectionProgressFishWindow : Window
     {
         progress.ClearSelection();
         requested = null;
-        rows = new(textures, maps);
+        rows = new(textures, maps, links);
     }
 
     public override void Draw()

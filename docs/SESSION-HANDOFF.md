@@ -1,6 +1,6 @@
 # 세션 인수인계
 
-갱신: 2026-11-25. 현재 사실/확인 대기는 [STATUS](STATUS.md), 버전별 근거는 [검증 색인](verification/README.md)에 둔다.
+갱신: 2026-12-09. 현재 사실/확인 대기는 [STATUS](STATUS.md), 버전별 근거는 [검증 색인](verification/README.md)에 둔다.
 
 ## 재개 순서
 
@@ -20,15 +20,15 @@
 |---|---|
 | 작업 폴더 | DUCKBILL_ROOT |
 | 게임 | FFXIV_GAME_PATH · 이 PC 기본 C:/Program Files (x86)/FINAL FANTASY XIV - KOREA/game |
-| KR 게임 빌드 | 2026.11.03.0000.0000 |
-| 현재 KR 참조 | DALAMUD_HOME · 이 PC APPDATA/XIVLauncherKR/addon/Hooks/dev · wasdcxz15.0.3.9 |
+| KR 게임 빌드 | 2026.11.25.0000.0000 |
+| 현재 KR 참조 | DALAMUD_HOME · 이 PC APPDATA/XIVLauncherKR/addon/Hooks/dev · wasdcxz15.0.4.1 |
 | 글로벌 게임·참조 | 이 PC C:/Program Files (x86)/SquareEnix/FINAL FANTASY XIV - A Realm Reborn/game (2026.11.03) · APPDATA/XIVLauncher/addon/Hooks/dev (goatcorp 15.0.4.0). 빌드 검사에는 `-p:DalamudLibPath`로 지정 |
 | 최소 지원 참조 | .cache/compat-15.0.3.6/full/ |
 | 친구 배포판 참조 | .cache/friend-runtime/provider-refs/ |
 | upstream 컴파일 참조 | .cache/upstream-15.0.3.6/refs/ · build/dalamud-reference.json 고정 해시 |
 | SDK/대상 | global.json 최소 10.0.101(latestFeature, 이 PC 10.0.402) · Dalamud SDK15.0.0 · x64/net10.0-windows |
 | 정규 개발 DLL | DUCKBILL_ROOT/src/DuckbillFisher.Plugin/bin/Debug/DuckbillFisher.dll |
-| 최근 별도 Debug | .cache/movement-guard-fix-build/DuckbillFisher.dll (이동 방지 간헐적 무동작·설정 위치/시계 토글 보완, KR 참조) · 글로벌 .cache/movement-guard-fix-global-build/DuckbillFisher.dll |
+| 최근 별도 Debug | .cache/remaining-features-build/DuckbillFisher.dll (루어/밑밥 기록·이동 방지3모드·도감 동기화·목록 더블클릭 링크, KR 참조) · 글로벌 .cache/remaining-features-global-build/DuckbillFisher.dll |
 | 0.10.5.2 고정 Release | .cache/release-validation/0.10.5.2/DuckbillFisher.dll · artifacts/share/0.10.5.2/DuckbillFisher-0.10.5.2.zip · Release458075415 공개 |
 | 0.10.5.1 고정 Release | .cache/release-validation/0.10.5.1/DuckbillFisher.dll · artifacts/share/0.10.5.1/DuckbillFisher-0.10.5.1.zip · Release448610250 공개 |
 | 0.10.5.0 고정 Release | .cache/release-validation/0.10.5.0/DuckbillFisher.dll · artifacts/share/0.10.5.0/DuckbillFisher-0.10.5.0.zip · Release447316908 공개 |

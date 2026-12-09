@@ -10,6 +10,8 @@ internal static class FishingGameIds
     public const uint FisherJob = 18;
     public const uint PatienceStatus = 850;
     public const uint IntuitionStatus = 568;
+    public const uint ChumStatus = 763;
+    public const uint ChumAction = 4104;
     public const uint GiganticLureAction = 37594;
     public const uint SmallLureAction = 37595;
     public const uint GiganticLureStatus = 3972;
@@ -24,6 +26,6 @@ internal static class FishingGameIds
     // The correction applies only while the sheet still reports 0. Sources: DATA-SOURCES, collection geography audit.
     public static readonly (uint Territory, uint Expansion)[] HousingExpansionCorrections = [(641, 2), (979, 4)];
 
-    public static readonly uint[] Statuses = [PatienceStatus, IntuitionStatus, GiganticLureStatus, SmallLureStatus];
-    public static readonly uint[] Actions = [GiganticLureAction, SmallLureAction, FishEyesAction];
+    public static readonly uint[] Statuses = [PatienceStatus, IntuitionStatus, ChumStatus, GiganticLureStatus, SmallLureStatus];
+    public static readonly uint[] Actions = [GiganticLureAction, SmallLureAction, ChumAction, FishEyesAction];
 }

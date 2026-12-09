@@ -1,5 +1,15 @@
 # 글로벌·공식 저장소 호환성 조사
 
+## 이동 방지 3모드·도감 동기화 계약 (개발본 2026-12-09)
+
+- 현재 설치는 KR 게임2026.11.25/Dalamud15.0.4.1·ClientStructs `a4ca471dab04374a13821aaaba1fdf953dd19322`, 글로벌 게임2026.11.03/Dalamud15.0.4.0·ClientStructs `80cb4a7b7e11a6702e2eb8839afd301a918c638e`다. 아래 초기 환경/과거 대표 확인과 구분한다.
+- 이동 방지는 기존 CancelByPlayerMovement 후크/주소·스레드·현재 캐릭터/직업·handler/vtable 대조를 유지한다. 전체 모드는1/2/4/5/6/7/8/9/10/12, 시전 중만은1/5/6/9/10/12를 허용하며0/3/11은 통과한다. 대기 상태의 Fishing 조건 해제만으로 전체 방지를 풀지 않고 검증한 현재 단계로 판단한다. 후크는 실제 낚시 조건 또는 검증된 낚싯대 상태에서 준비한다. 이동 입력·명령/기술 실행을 추가하지 않는다. enum 값과 CancelByPlayerMovement는 [KR 고정 소스](https://github.com/ottermandias/FFXIVClientStructs/blob/a4ca471dab04374a13821aaaba1fdf953dd19322/FFXIVClientStructs/FFXIV/Client/Game/Event/FishingEventHandler.cs)·[글로벌 고정 소스](https://github.com/aers/FFXIVClientStructs/blob/80cb4a7b7e11a6702e2eb8839afd301a918c638e/FFXIVClientStructs/FFXIV/Client/Game/Event/FishingEventHandler.cs)와 설치 DLL 메타데이터/IL을 대조했다.
+- 공개 IGameGui에는 해당 도감 닫기 API가 없어 기존 agent 획득과 ClientStructs HideAddon을 결합한다. AgentFishGuide의 Mode/SelectedItemId/상속 AddonId는 [KR](https://github.com/ottermandias/FFXIVClientStructs/blob/a4ca471dab04374a13821aaaba1fdf953dd19322/FFXIVClientStructs/FFXIV/Client/UI/Agent/AgentFishGuide.cs)·[글로벌](https://github.com/aers/FFXIVClientStructs/blob/80cb4a7b7e11a6702e2eb8839afd301a918c638e/FFXIVClientStructs/FFXIV/Client/UI/Agent/AgentFishGuide.cs), HideAddon은 [KR AgentInterface](https://github.com/ottermandias/FFXIVClientStructs/blob/a4ca471dab04374a13821aaaba1fdf953dd19322/FFXIVClientStructs/FFXIV/Client/UI/Agent/AgentInterface.cs)·[글로벌 AgentInterface](https://github.com/aers/FFXIVClientStructs/blob/80cb4a7b7e11a6702e2eb8839afd301a918c638e/FFXIVClientStructs/FFXIV/Client/UI/Agent/AgentInterface.cs)와 양쪽 설치 IL에서 확인했다. Framework 유효 수명의 agent/addon 소유·같은 요청의 새 전체 표본·주소 해석을 검사하고, 실패는 동기화/자동 닫기만 중단한다. 고정 오프셋·자체 시그니처·UI 콜백/입력 생성은 없다.
+- 외부 소스는 FFXIVClientStructs의 [MIT 라이선스](https://github.com/aers/FFXIVClientStructs/blob/80cb4a7b7e11a6702e2eb8839afd301a918c638e/LICENSE)를 확인한 API 조사이며 원문/구조체/시그니처를 제품에 복사하지 않았다. 현재 실행 배포판의 공개 멤버만 참조한다.
+- 메타데이터 대조 `.cache/remaining-features-native.json`:95타입·사용 멤버352개·Breaking0·UncoveredTypes0, Review3은 기존 UIModule/RaptureAtkModule/AtkModule 크기 차이다. 낚시·도감 사용 멤버의 시그니처/IL 차이는 없다. 로그 계약은 KR/글로벌4언어 각각29/29·기준선145개 변경0이다. 자료 참조3,412개 실패0이며 Action/Status 기준선 Review4개는 밑밥763/4104 추가를 직접 시트 대조한 것이다. 전역 해시/빌드 가드는 추가하지 않았다.
+- 실기 대기: 전체 방지에서 시전 전 대기/회수·결과 처리가 유지되고 ‘중단’으로 끝낼 수 있는지, 시전 중만은 대기/회수에서 원래 이동 취소가 되는지, 방지 안 함·재로드/모드 전환·이전 설정/백업 이행을 KR/글로벌에서 확인한다. 도감 절차는 [동기화 기록](../collection/GUIDE-SNAPSHOT.md#메인-열기-시-도감-자동-동기화-개발본-2026-12-09)을 따른다. 구조/빌드 검사는 실제 게임 확인을 대신하지 않는다.
+- 이번 네 기능 공통 검사: 글로벌 별도→KR 별도→KR 정규 Debug 직접 빌드 경고0/오류0, 한영1,223키/형식 인자·문서·diff 검사 통과. 테스트 추가/실행·게임 실기·패키징/푸시/배포는 하지 않았다. 정규 DLL은 [HANDOFF](../../SESSION-HANDOFF.md#환경과-경로)의 경로를 따른다.
+
 기록일: 2026-11-04. [글로벌 지원·공식 저장소 계획](../../product/GLOBAL-AND-OFFICIAL-REPO.md)의 P0·P1 근거다. 모든 조사는 오프라인 메타데이터·시트 읽기와 공개 목록 1회 조회만 했다. 게임 실행, 플러그인 로드, 코드·허용 목록 변경은 없다. 산출물은 `.cache/global-compat-2026-11-04/`(Git 제외)에 있다.
 
 ## 대상 환경

@@ -457,11 +457,16 @@ internal sealed class FishingHistoryStore(string configDirectory, Action<int, in
     private static bool Valid(FishingAttempt? row) => row is not null && row.Id != Guid.Empty &&
         row.SessionId != Guid.Empty && row.TerritoryId != 0 && Enum.IsDefined(row.Outcome) &&
         Enum.IsDefined(row.EndReason) && Enum.IsDefined(row.BaitKind) &&
-        Duration(row.DurationSeconds) && Duration(row.BiteSeconds) && Duration(row.HookSeconds) &&
+        Duration(row.DurationSeconds) && Duration(row.BiteSeconds) && Duration(row.HookSeconds) && ValidEffects(row) &&
         (row.Quantity is null or > 0) && (row.BaitItemId is null or > 0) && (row.SpotId is null or > 0) &&
         (row.FishItemId is null or > 0) && (row.MoochSourceId is null || row.MoochSourceId != Guid.Empty && row.MoochSourceId != row.Id && row.BaitKind == FishingBaitKind.Mooch) &&
         (row.Outcome != FishingOutcome.Caught || row.FishItemId is > 0 && row.Quantity is > 0);
     private static bool Duration(double? value) => value is null || double.IsFinite(value.Value) && value >= 0;
+    private static bool ValidEffects(FishingAttempt row) => row.Effects is not { } effects ||
+        effects.AmbitiousUses is >= 0 and <= 3 && effects.ModestUses is >= 0 and <= 3 &&
+        Duration(effects.LastLureSeconds) && (effects.LastLure is null || Enum.IsDefined(effects.LastLure.Value)) &&
+        (effects.LastLureSeconds is null || effects.LastLure is not null &&
+            (row.DurationSeconds is null || effects.LastLureSeconds <= row.DurationSeconds));
     private static bool FileError(Exception e) => e is IOException or UnauthorizedAccessException or JsonException or
         NotSupportedException or KeyNotFoundException or InvalidOperationException or FormatException or OverflowException or System.Security.SecurityException;
     private static FishingStorageState Classify(Exception e) =>

@@ -21,7 +21,7 @@ internal sealed record RecommendationRowInfo(string Timing, string Context, stri
 }
 
 /// <summary>Shared catalog/favorite/recommendation rows. Uses managed data and borrowed textures only.</summary>
-internal sealed class FishRowRenderer(ITextureProvider textures, FishingMapService maps)
+internal sealed class FishRowRenderer(ITextureProvider textures, FishingMapService maps, FishingItemLinkService links)
 {
     private static Vector4 OpenBackground => UiThemeScope.Current is not null
         ? new Vector4(UiThemeColors.Positive.X, UiThemeColors.Positive.Y, UiThemeColors.Positive.Z, .065f)
@@ -66,7 +66,8 @@ internal sealed class FishRowRenderer(ITextureProvider textures, FishingMapServi
             ImGui.PushStyleColor(ImGuiCol.HeaderHovered, Vector4.Zero);
             ImGui.PushStyleColor(ImGuiCol.HeaderActive, Vector4.Zero);
         }
-        var clicked = ImGui.Selectable("###FishRow", selected, ImGuiSelectableFlags.AllowItemOverlap, new Vector2(width, height));
+        var clicked = ImGui.Selectable("###FishRow", selected, ImGuiSelectableFlags.AllowItemOverlap | ImGuiSelectableFlags.AllowDoubleClick, new Vector2(width, height));
+        var doubleClicked = ImGui.IsItemHovered() && ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left);
         if (themed)
         {
             ImGui.PopStyleColor(3);
@@ -235,7 +236,9 @@ internal sealed class FishRowRenderer(ITextureProvider textures, FishingMapServi
         ImGui.SetCursorPos(next);
         ImGui.PopID();
         // A map click is its own action and must not also open/select the detail view.
-        return clicked && !pinClicked && !pinHovered && !actionClicked && !actionHovered;
+        var rowClicked = clicked && !pinClicked && !pinHovered && !actionClicked && !actionHovered;
+        if (doubleClicked && !pinClicked && !pinHovered && !actionClicked && !actionHovered) links.Request(fish);
+        return rowClicked && !doubleClicked;
     }
     private sealed record RowToken(uint Icon, string Text, string Hint);
 

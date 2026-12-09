@@ -28,6 +28,8 @@ internal static class PreferencesNormalization
         loaded.Schedule = PreferencesMigration.Schedule(loaded.Schedule, version);
         loaded.LastSeenChangelogVersion = PreferencesMigration.SeenVersion(loaded.LastSeenChangelogVersion);
         loaded.Timer = loaded.Timer is not null && loaded.Timer.IsValid() ? loaded.Timer.Copy() : new();
+        loaded.Timer = loaded.Timer with { MovementProtection = loaded.Timer.GetMovementProtection(),
+            PreventMovementCancel = loaded.Timer.GetMovementProtection() != FishingMovementProtection.None };
         // Older configurations and format-v1 backups shared the spawn channel with cast alerts.
         // Copy it once; later changes to either channel remain independent.
         if (version < 22) loaded.Timer = loaded.Timer with { AlertChannelId = loaded.SpawnAlertChannelId };

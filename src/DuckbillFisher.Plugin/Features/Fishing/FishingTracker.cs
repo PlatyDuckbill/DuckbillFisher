@@ -33,6 +33,9 @@ internal sealed record FishingTrackerView(int Revision, int Session, FishingTrac
     public bool HistoryWritable { get; init; }
     public TimeSpan? TripStartedAt { get; init; }
     public TimeSpan? TimerRetainedUntil { get; init; }
+    public string AmbitiousLureName { get; init; } = "";
+    public string ModestLureName { get; init; } = "";
+    public string ChumName { get; init; } = "";
 }
 
 /// <summary>KR contract-guarded public logs and inspected native phases. Collection and notifications remain separate.</summary>
@@ -131,6 +134,10 @@ internal sealed class FishingTracker : IDisposable
     public event Action<FishingCatchObservation>? CatchRecorded;
     public event System.Action? CatchObservationLost;
     public Func<uint, bool?>? IntuitionAtCatch { get; set; }
+    public Func<FishingCastEffectsSample>? ReadCastEffects { get; set; }
+    private FishingCastEffectsSample? previousEffects;
+    private TimeSpan previousEffectsAt;
+    private string ambitiousLureName = "", modestLureName = "", chumName = "";
     public FishGuideRow? FishForItem(uint id) { lock (gate) return fishByItem.GetValueOrDefault(id); }
     public void SelectTrip(int expectedSession, Guid? id)
     { lock (gate) if (!disposed) requestedDetail = (expectedSession, id); }
@@ -192,6 +199,14 @@ internal sealed class FishingTracker : IDisposable
                     if (target.RowId != 0) oceanTerritories.Add(target.Value.TerritoryType.RowId);
         }
         catch (Exception) { validLogs.Clear(); rejectedContracts = "ValidationFailed"; }
+        try
+        {
+            var actions = data.GetExcelSheet<Lumina.Excel.Sheets.Action>();
+            ambitiousLureName = actions?.GetRowOrDefault(FishingGameIds.GiganticLureAction)?.Name.ExtractText() ?? "";
+            modestLureName = actions?.GetRowOrDefault(FishingGameIds.SmallLureAction)?.Name.ExtractText() ?? "";
+            chumName = actions?.GetRowOrDefault(FishingGameIds.ChumAction)?.Name.ExtractText() ?? "";
+        }
+        catch (Exception) { ambitiousLureName = modestLureName = chumName = ""; }
         catalog.RequestLoad();
     }
 
@@ -290,8 +305,12 @@ internal sealed class FishingTracker : IDisposable
                 }
                 else
                 {
+                    var effects = ReadCastEffects?.Invoke() ?? FishingCastEffectsSample.Unknown;
+                    ObserveCastEffects(now, effects);
                     DrainLogs(now);
-                    ObservePhase(now, utc, native);
+                    ObservePhase(now, utc, native, effects);
+                    previousEffects = effects;
+                    previousEffectsAt = now;
                     ApplySpotDiscovery(now);
                 }
             }
@@ -465,7 +484,31 @@ internal sealed class FishingTracker : IDisposable
         return item is > 0 && fishByItem.ContainsKey(item.Value) ? item : null;
     }
 
-    private void ObservePhase(TimeSpan now, DateTimeOffset utc, FishingNativeSample current)
+    private void ObserveCastEffects(TimeSpan now, FishingCastEffectsSample sample)
+    {
+        if (native?.Phase == 1 && previousPhase != 1) return;
+        if (history.Active is not { HookSeconds: null, Effects: { } effects } || history.CastStartedAt is not { } start) return;
+        if (!sample.LuresReady)
+        { history.SetEffects(effects with { CompleteObservation = false, LastLureSeconds = null }); return; }
+        var ambitious = sample.AmbitiousStacks!.Value;
+        var modest = sample.ModestStacks!.Value;
+        var ambitiousIncreased = ambitious > effects.AmbitiousUses;
+        var modestIncreased = modest > effects.ModestUses;
+        var continuous = previousEffects?.LuresReady == true && now - previousEffectsAt <= TimeSpan.FromSeconds(1);
+        var last = ambitiousIncreased != modestIncreased
+            ? ambitiousIncreased ? FishingLureKind.Ambitious : FishingLureKind.Modest : effects.LastLure;
+        history.SetEffects(effects with
+        {
+            AmbitiousUses = Math.Max(effects.AmbitiousUses, ambitious), ModestUses = Math.Max(effects.ModestUses, modest),
+            CompleteObservation = effects.CompleteObservation && continuous,
+            LastLure = last,
+            LastLureSeconds = ambitiousIncreased || modestIncreased
+                ? continuous && ambitiousIncreased != modestIncreased ? Math.Max(0, (now - start).TotalSeconds) : null
+                : continuous ? effects.LastLureSeconds : null,
+        });
+    }
+
+    private void ObservePhase(TimeSpan now, DateTimeOffset utc, FishingNativeSample current, FishingCastEffectsSample effects)
     {
         var phase = current.Phase;
         if (phase == 1 && previousPhase is not null && previousPhase != 1)
@@ -489,6 +532,13 @@ internal sealed class FishingTracker : IDisposable
             var bait = CastBaitItem(current, kind);
             if (kind == FishingBaitKind.Swimbait) pendingMooch = null;
             history.Start(now, utc, territory, spot?.Id, bait, kind, seenIdle);
+            var continuousEffects = previousEffects is not null && now - previousEffectsAt <= TimeSpan.FromSeconds(1);
+            bool? chum = effects.Chum == true ? true : continuousEffects && previousPhase is 0 or 4 ? previousEffects!.Chum : null;
+            history.SetEffects(new(effects.AmbitiousStacks ?? 0, effects.ModestStacks ?? 0,
+                continuousEffects && effects.LuresReady && previousEffects!.LuresReady &&
+                effects.AmbitiousStacks == 0 && effects.ModestStacks == 0, chum,
+                effects.AmbitiousStacks > 0 && effects.ModestStacks == 0 ? FishingLureKind.Ambitious :
+                effects.ModestStacks > 0 && effects.AmbitiousStacks == 0 ? FishingLureKind.Modest : null));
             if (history.Trip?.Sequence == 0) history.SetSequence(++lastSequence);
             pendingSpot = null;
             pendingSpotAt = TimeSpan.Zero;
@@ -540,6 +590,7 @@ internal sealed class FishingTracker : IDisposable
     }
     private void ResetLocation()
     {
+        previousEffects = null;
         previousPhase = null; seenIdle = false; readyAt = null; spot = pendingSpot = lastConfirmedSpot = null;
         spotState = pendingSpotState = FishingSpotState.NotObserved;
         pendingSpotAt = TimeSpan.Zero; pendingDiscovery = null; lastLocalCatchAt = null; lastLocalCatchId = null;
@@ -660,6 +711,7 @@ internal sealed class FishingTracker : IDisposable
                 DisplayedSpot is not null ? FishingSpotState.LastKnown : retainedSpotState,
             HistoryWritable = writable,
             TripStartedAt = history.TripStartedAt, TimerRetainedUntil = timerRetainedUntil,
+            AmbitiousLureName = ambitiousLureName, ModestLureName = modestLureName, ChumName = chumName,
         };
     private void Publish() { revision++; view = Snapshot(); }
 

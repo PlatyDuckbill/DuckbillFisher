@@ -1271,7 +1271,7 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="ChangelogDoubleHookSupplement" xml:space="preserve"><value>See Double Hook quantities for six more fish.</value></data>
   <data name="ChangelogHookYieldSupplement" xml:space="preserve"><value>See more Double Hook and Triple Hook quantities.</value></data>
   <data name="PreventMovementCancel" xml:space="preserve"><value>Prevent fishing cancellation from movement</value></data>
-  <data name="PreventMovementCancelHint" xml:space="preserve"><value>Prevents movement from reeling in your rod while fishing, including movement keys and holding both mouse buttons. Use Quit to stop fishing. Chat, camera controls and fishing actions remain available. Does not prevent forced interruptions by the game. Disabled by default.</value></data>
+  <data name="PreventMovementCancelHint" xml:space="preserve"><value>Protect while the rod is out includes waiting between casts, reeling in, and processing catches. Protect only during a cast applies from casting out through hooking. Use Quit to stop fishing. Chat, camera controls and fishing actions remain available. Does not prevent forced interruptions by the game. No protection is the default.</value></data>
   <data name="MovementGuardUnavailable" xml:space="preserve"><value>Movement protection is unavailable; normal game behavior applies. Code: {0}</value></data>
   <data name="ChangelogMovementGuardTitle" xml:space="preserve"><value>Fishing movement guard</value></data>
   <data name="ChangelogMovementGuard" xml:space="preserve"><value>Prevent accidental movement from ending fishing with an optional movement guard.</value></data>
@@ -1281,4 +1281,22 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="ChangelogMovementGuardSettings" xml:space="preserve"><value>Find movement protection under Settings → Fishing convenience.</value></data>
   <data name="ChangelogTimerSettingsToggle" xml:space="preserve"><value>Open and close timer settings with the timer's clock button.</value></data>
   <data name="ChangelogMovementGuardStartup" xml:space="preserve"><value>Fixed movement protection not working until it was turned off and on again.</value></data>
+  <data name="MovementProtectionNone" xml:space="preserve"><value>No protection</value></data>
+  <data name="MovementProtectionRodOut" xml:space="preserve"><value>Protect while the rod is out</value></data>
+  <data name="MovementProtectionCasting" xml:space="preserve"><value>Protect only during a cast</value></data>
+  <data name="HistoryCastEffects" xml:space="preserve"><value>{0}: {1} · {2}: {3} · {4}: {5}</value></data>
+  <data name="HistoryCastEffectsCompact" xml:space="preserve"><value>Lures: {0} · {1}: {2}</value></data>
+  <data name="CastLureUses" xml:space="preserve"><value>{0} uses</value></data>
+  <data name="CastLureUsesObserved" xml:space="preserve"><value>{0}+ uses</value></data>
+  <data name="HistoryEffectsUnknown" xml:space="preserve"><value>Lures and Chum: unknown</value></data>
+  <data name="CastEffectApplied" xml:space="preserve"><value>Applied</value></data>
+  <data name="CastEffectNotApplied" xml:space="preserve"><value>Not applied</value></data>
+  <data name="CastEffectsObservationHint" xml:space="preserve"><value>Lure counts come from observed effect stacks. Elapsed time starts when the last stack increase is observed. Counts with observation gaps show +; an unknown start leaves elapsed time unknown. Chum records the effect seen at cast start or immediately before it while waiting. Missing fields in older records remain unknown.</value></data>
+  <data name="TimerLastLureElapsed" xml:space="preserve"><value>{0}: {1} since last use</value></data>
+  <data name="TripCastEffectsColumn" xml:space="preserve"><value>Lures and Chum</value></data>
+  <data name="GuideSyncAction" xml:space="preserve"><value>Sync collection</value></data>
+  <data name="GuideSyncInProgress" xml:space="preserve"><value>Syncing collection · A newly opened Fish Guide closes when complete.</value></data>
+  <data name="GuideSyncTimedOut" xml:space="preserve"><value>Collection sync timed out. Check the Fishing tab in the Fish Guide, then retry.</value></data>
+  <data name="GuideSyncCancelled" xml:space="preserve"><value>Collection sync stopped because the Fish Guide was closed or changed. You can retry.</value></data>
+  <data name="GuideSyncCloseUnavailable" xml:space="preserve"><value>Collection synced, but the Fish Guide could not close automatically. Please close it yourself.</value></data>
 </root>

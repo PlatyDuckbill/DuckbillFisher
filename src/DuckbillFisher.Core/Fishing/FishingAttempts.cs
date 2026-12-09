@@ -3,6 +3,10 @@ namespace DuckbillFisher.Core;
 public enum FishingOutcome { Pending, Caught, Failed, Cancelled, Interrupted, Unknown }
 public enum FishingEndReason { None, CatchLog, ManualRetrieve, RodFolded, NativeFinished, NextCast, Logout, Travel, Reload, ObservationGap, ReadUnavailable, UnsupportedMode, FailureLog }
 public enum FishingBaitKind { Unknown, Equipped, Mooch, Swimbait }
+public enum FishingLureKind { Ambitious, Modest }
+
+public sealed record FishingCastEffects(int AmbitiousUses, int ModestUses, bool CompleteObservation,
+    bool? ChumApplied, FishingLureKind? LastLure = null, double? LastLureSeconds = null);
 
 public sealed record FishingAttempt(Guid Id, Guid SessionId, DateTimeOffset? SessionStartedUtc,
     uint TerritoryId, uint? SpotId, uint? BaitItemId, FishingBaitKind BaitKind, DateTimeOffset? StartedUtc,
@@ -11,6 +15,7 @@ public sealed record FishingAttempt(Guid Id, Guid SessionId, DateTimeOffset? Ses
     double? BiteSeconds = null, double? HookSeconds = null)
 {
     public Guid? MoochSourceId { get; init; }
+    public FishingCastEffects? Effects { get; init; }
 }
 
 public sealed record FishingTripSummary(Guid Id, long Sequence, uint TerritoryId, uint? SpotId,
@@ -105,19 +110,28 @@ public sealed class FishingAttempts
             ReplaceActive(Active with { BiteSeconds = Math.Max(0, (now - start).TotalSeconds) });
     }
 
+    public void SetEffects(FishingCastEffects effects)
+    {
+        if (Active is { HookSeconds: null } active && active.Effects != effects)
+            ReplaceActive(active with { Effects = effects });
+    }
+
     public void Hook(TimeSpan now)
     {
         if (Active is { HookSeconds: null } && CastStartedAt is { } start)
-            ReplaceActive(Active with { HookSeconds = Math.Max(0, (now - start).TotalSeconds) });
+        {
+            var seconds = Math.Max(0, (now - start).TotalSeconds);
+            ReplaceActive(Active with { HookSeconds = seconds, Effects = EffectsBefore(Active.Effects, seconds) });
+        }
     }
 
     public void End(TimeSpan now, DateTimeOffset utc, FishingOutcome outcome, FishingEndReason reason,
         uint? fish = null, int? quantity = null)
     {
         if (Active is null) return;
+        var duration = CastStartedAt is { } castStart ? Math.Max(0, (now - castStart).TotalSeconds) : (double?)null;
         records[0] = Active with { Outcome = outcome, EndReason = reason, EndedUtc = utc,
-            DurationSeconds = CastStartedAt is { } start ? Math.Max(0, (now - start).TotalSeconds) : null,
-            FishItemId = fish, Quantity = quantity };
+            DurationSeconds = duration, Effects = EffectsBefore(Active.Effects, duration), FishItemId = fish, Quantity = quantity };
         Active = null;
         CastStartedAt = null;
         if (Trip is not null)
@@ -150,6 +164,9 @@ public sealed class FishingAttempts
         records[0] = value;
         Publish();
     }
+    private static FishingCastEffects? EffectsBefore(FishingCastEffects? effects, double? seconds) =>
+        effects?.LastLureSeconds is { } used && seconds is { } stop && used > stop
+            ? effects with { LastLureSeconds = null } : effects;
     private void Publish()
     {
         snapshot = Array.AsReadOnly(records.ToArray());

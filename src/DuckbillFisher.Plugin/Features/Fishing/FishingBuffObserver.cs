@@ -1,21 +1,21 @@
 using System.Diagnostics;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin.Services;
-using DuckbillFisher.Core;
 using Lumina.Excel.Sheets;
 
 namespace DuckbillFisher.Plugin;
 
 internal enum FishingBuffReadState { NotObserved, Ready, Unavailable }
-internal sealed record FishingLureView(Guid CastId, uint StatusId, int Stacks, string Name, uint Icon, TimeSpan? StartedAt);
+internal sealed record FishingCastEffectsSample(int? AmbitiousStacks, int? ModestStacks, bool? Chum)
+{
+    public static FishingCastEffectsSample Unknown { get; } = new(null, null, null);
+    public bool LuresReady => AmbitiousStacks is not null && ModestStacks is not null;
+}
 internal sealed record FishingBuffView(int Session, FishingBuffReadState State, TimeSpan At, TimeSpan? PatienceEnd,
     TimeSpan? IntuitionEnd, uint PatienceIcon, uint IntuitionIcon)
 {
     public static FishingBuffView Empty { get; } = new(-1, FishingBuffReadState.NotObserved, default, null, null, 0, 0);
     public bool Ready => State == FishingBuffReadState.Ready;
-    public FishingLureView? Lure { get; init; }
-    public bool LureReady { get; init; }
-    public Guid? LureCastId { get; init; }
 }
 
 /// <summary>Public status API, copied on Framework.Update. No game objects survive the callback.</summary>
@@ -30,26 +30,66 @@ internal sealed class FishingBuffObserver : IDisposable
     private readonly IFramework framework;
     private readonly IDataManager data;
     private readonly FishPreferences preferences;
-    private readonly FishingTracker tracker;
     private readonly Stopwatch clock = Stopwatch.StartNew();
     private FishingBuffView view = FishingBuffView.Empty;
     private TimeSpan nextUpdate;
     private uint patienceIcon, intuitionIcon;
-    private uint giganticIcon, smallIcon;
-    private string giganticName = "", smallName = "";
     private bool initialized, disposed;
+    private bool? effectsReady;
     private volatile bool active;
 
     public FishingBuffObserver(IObjectTable objects, IClientState client, IPlayerState player, ICondition conditions,
-        IFramework framework, IDataManager data, FishPreferences preferences, FishingTracker tracker)
+        IFramework framework, IDataManager data, FishPreferences preferences)
     {
         this.objects = objects; this.client = client; this.player = player; this.conditions = conditions;
         this.framework = framework; this.data = data; this.preferences = preferences;
-        this.tracker = tracker;
         framework.Update += Update;
     }
 
     public TimeSpan Now => clock.Elapsed;
+
+    // Called by the tracker on Framework.Update, including while the timer is closed.
+    // The sample is copied before cast/result transitions so Chum consumption cannot erase its cast attribution.
+    public FishingCastEffectsSample ReadCastEffects()
+    {
+        var personal = preferences.View;
+        if (!framework.IsInFrameworkUpdateThread || disposed || !personal.HasCharacter || !client.IsLoggedIn ||
+            !player.IsLoaded || player.ContentId != personal.CharacterId || player.ClassJob.RowId != FishingGameIds.FisherJob ||
+            conditions[ConditionFlag.BetweenAreas] || conditions[ConditionFlag.BetweenAreas51])
+            return FishingCastEffectsSample.Unknown;
+        var local = objects.LocalPlayer;
+        if (local is null || local.ClassJob.RowId != FishingGameIds.FisherJob) return FishingCastEffectsSample.Unknown;
+        if (effectsReady is null)
+        {
+            try
+            {
+                var statuses = data.GetExcelSheet<Status>();
+                var actions = data.GetExcelSheet<Lumina.Excel.Sheets.Action>();
+                effectsReady = new[] { FishingGameIds.ChumStatus, FishingGameIds.GiganticLureStatus, FishingGameIds.SmallLureStatus }
+                    .All(id => statuses?.GetRowOrDefault(id) is { Icon: > 0 }) &&
+                    new[] { FishingGameIds.ChumAction, FishingGameIds.GiganticLureAction, FishingGameIds.SmallLureAction }
+                    .All(id => actions?.GetRowOrDefault(id) is { Icon: > 0 });
+            }
+            catch (Exception) { effectsReady = false; }
+        }
+        if (effectsReady != true) return FishingCastEffectsSample.Unknown;
+        var ambitious = 0;
+        var modest = 0;
+        var chum = false;
+        var valid = true;
+        foreach (var status in local.StatusList)
+        {
+            if (status.StatusId == FishingGameIds.ChumStatus) { chum = true; continue; }
+            if (status.StatusId is not (FishingGameIds.GiganticLureStatus or FishingGameIds.SmallLureStatus)) continue;
+            var stacks = status.Param;
+            if (stacks is < 1 or > 3) { valid = false; continue; }
+            if (status.StatusId == FishingGameIds.GiganticLureStatus)
+            { if (ambitious != 0) valid = false; ambitious = stacks; }
+            else { if (modest != 0) valid = false; modest = stacks; }
+        }
+        return new(valid ? ambitious : null, valid ? modest : null, chum);
+    }
+
     public FishingBuffView View
     {
         get
@@ -83,33 +123,15 @@ internal sealed class FishingBuffObserver : IDisposable
             var sheet = data.GetExcelSheet<Status>();
             patienceIcon = sheet?.GetRowOrDefault(FishingGameIds.PatienceStatus)?.Icon ?? 0;
             intuitionIcon = sheet?.GetRowOrDefault(FishingGameIds.IntuitionStatus)?.Icon ?? 0;
-            var actions = data.GetExcelSheet<Lumina.Excel.Sheets.Action>();
-            var gigantic = actions?.GetRowOrDefault(FishingGameIds.GiganticLureAction);
-            var small = actions?.GetRowOrDefault(FishingGameIds.SmallLureAction);
-            giganticIcon = gigantic?.Icon ?? 0;
-            smallIcon = small?.Icon ?? 0;
-            giganticName = gigantic?.Name.ExtractText() ?? "";
-            smallName = small?.Name.ExtractText() ?? "";
         }
         var local = objects.LocalPlayer;
         if (local is null || local.ClassJob.RowId != FishingGameIds.FisherJob || patienceIcon == 0 || intuitionIcon == 0)
         { PublishUnavailable(personal.Session, now); return; }
         TimeSpan? patience = null, intuition = null;
         var valid = true;
-        uint lureStatus = 0;
-        var lureStacks = 0;
-        var lureValid = giganticIcon != 0 && smallIcon != 0 && giganticName.Length > 0 && smallName.Length > 0;
         foreach (var status in local.StatusList)
         {
             var id = status.StatusId;
-            if (id is FishingGameIds.GiganticLureStatus or FishingGameIds.SmallLureStatus)
-            {
-                var stacks = status.Param;
-                if (lureStatus != 0 || stacks is < 1 or > 3) lureValid = false;
-                lureStatus = id;
-                lureStacks = stacks;
-                continue;
-            }
             if (id is not (FishingGameIds.PatienceStatus or FishingGameIds.IntuitionStatus)) continue;
             var seconds = status.RemainingTime;
             if (!float.IsFinite(seconds) || seconds < 0 || seconds > int.MaxValue) { valid = false; continue; }
@@ -117,28 +139,8 @@ internal sealed class FishingBuffObserver : IDisposable
             if (id == FishingGameIds.PatienceStatus) patience = end;
             else intuition = end;
         }
-        var previous = Volatile.Read(ref view);
-        var cast = tracker.View;
-        var castId = cast.Session == personal.Session && cast.State == FishingTrackerState.Ready &&
-            cast.Active is { Outcome: FishingOutcome.Pending, HookSeconds: null } && cast.CastStartedAt is not null
-                ? cast.Active.Id : (Guid?)null;
-        FishingLureView? lure = null;
-        if (lureValid && lureStatus != 0 && castId is { } currentCast)
-        {
-            var continuous = previous.Session == personal.Session && previous.LureReady && previous.LureCastId == currentCast &&
-                now - previous.At <= SampleMaxAge;
-            var prior = previous.Lure;
-            // First sample with an already present effect has no known start. Only a newly observed stack starts a timer.
-            var increased = continuous && (prior is null || prior.CastId == currentCast && prior.StatusId == lureStatus && lureStacks > prior.Stacks);
-            var started = increased ? now : continuous && prior?.CastId == currentCast && prior.StatusId == lureStatus && prior.Stacks == lureStacks
-                ? prior.StartedAt : null;
-            lure = new(currentCast, lureStatus, lureStacks,
-                lureStatus == FishingGameIds.GiganticLureStatus ? giganticName : smallName,
-                lureStatus == FishingGameIds.GiganticLureStatus ? giganticIcon : smallIcon, started);
-        }
         Volatile.Write(ref view, new(personal.Session, valid ? FishingBuffReadState.Ready : FishingBuffReadState.Unavailable,
-            now, valid ? patience : null, valid ? intuition : null, patienceIcon, intuitionIcon)
-            { LureReady = lureValid && (lureStatus == 0 || castId is not null), Lure = lure, LureCastId = castId });
+            now, valid ? patience : null, valid ? intuition : null, patienceIcon, intuitionIcon));
     }
 
     private void PublishUnavailable(int session, TimeSpan now) => Volatile.Write(ref view,

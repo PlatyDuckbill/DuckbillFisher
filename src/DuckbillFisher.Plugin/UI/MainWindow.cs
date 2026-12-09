@@ -82,7 +82,11 @@ internal sealed class MainWindow : Window
         IsOpen = true;
     }
 
-    public override void OnOpen() => ShowUnreadChangelog?.Invoke();
+    public override void OnOpen()
+    {
+        guideOpener.Request(preferences.View);
+        ShowUnreadChangelog?.Invoke();
+    }
     public override void OnClose() { schedule.SetActive(false); recommendations.SetActive(false); ocean.SetActive(false); backup.CloseDialogs(); }
 
     public override void Draw()
@@ -326,11 +330,13 @@ internal sealed class MainWindow : Window
         UiWidgets.Tooltip(UiText.Get(T.DeveloperModeHint));
         ImGui.Spacing();
         GameThemeChrome.SectionLabel(UiText.Get(T.FishingConvenienceSettings));
-        var preventMovement = settings.Timer.PreventMovementCancel;
-        if (ImGui.Checkbox(UiText.Label(T.PreventMovementCancel, "PreventMovementCancel"), ref preventMovement))
-            preferences.SetPreventMovementCancel(preventMovement, settings.Session, settings.SettingsRestoreRevision);
+        var movementModes = new[] { FishingMovementProtection.WhileRodOut, FishingMovementProtection.WhileCasting, FishingMovementProtection.None };
+        var movement = Array.IndexOf(movementModes, settings.Timer.GetMovementProtection());
+        var movementChoices = new[] { UiText.Get(T.MovementProtectionRodOut), UiText.Get(T.MovementProtectionCasting), UiText.Get(T.MovementProtectionNone) };
+        if (GameThemeChrome.Combo(UiText.Label(T.PreventMovementCancel, "PreventMovementCancel"), ref movement, movementChoices, movementChoices.Length))
+            preferences.SetMovementProtection(movementModes[movement], settings.Session, settings.SettingsRestoreRevision);
         UiWidgets.Tooltip(UiText.Get(T.PreventMovementCancelHint));
-        if (preventMovement && movementGuard.State is not (FishingMovementGuardState.Disabled or FishingMovementGuardState.Waiting or FishingMovementGuardState.Ready))
+        if (movementModes[movement] != FishingMovementProtection.None && movementGuard.State is not (FishingMovementGuardState.Disabled or FishingMovementGuardState.Waiting or FishingMovementGuardState.Ready))
             ImGui.TextWrapped(UiText.Get(T.MovementGuardUnavailable, movementGuard.State));
         var currentSpot = settings.CurrentSpotAlertsEnabled;
         if (ImGui.Checkbox(UiText.Label(T.SpotAlertsEnable, "CurrentSpotAlertsEnabled"), ref currentSpot))

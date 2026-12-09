@@ -265,18 +265,20 @@ internal sealed class FishPreferences : IDisposable
                 // Timer alerts/sounds must not overwrite a movement option edited in the main settings.
                 var current = pendingTimer is { } queued && queued.Session == expectedSession && queued.RestoreRevision == expectedRestoreRevision
                     ? queued.Settings : view.Timer;
-                pendingTimer = new(settings.Copy() with { PreventMovementCancel = current.PreventMovementCancel }, expectedSession, expectedRestoreRevision);
+                pendingTimer = new(settings.Copy() with { PreventMovementCancel = current.PreventMovementCancel,
+                    MovementProtection = current.MovementProtection }, expectedSession, expectedRestoreRevision);
             }
     }
 
-    public void SetPreventMovementCancel(bool enabled, int expectedSession, int expectedRestoreRevision)
+    public void SetMovementProtection(FishingMovementProtection mode, int expectedSession, int expectedRestoreRevision)
     {
         lock (gate)
-            if (!disposed && writable && expectedSession == view.Session && expectedRestoreRevision == view.SettingsRestoreRevision)
+            if (!disposed && writable && Enum.IsDefined(mode) && expectedSession == view.Session && expectedRestoreRevision == view.SettingsRestoreRevision)
             {
                 var current = pendingTimer is { } queued && queued.Session == expectedSession && queued.RestoreRevision == expectedRestoreRevision
                     ? queued.Settings : view.Timer;
-                pendingTimer = new(current.Copy() with { PreventMovementCancel = enabled }, expectedSession, expectedRestoreRevision);
+                pendingTimer = new(current.Copy() with { MovementProtection = mode,
+                    PreventMovementCancel = mode != FishingMovementProtection.None }, expectedSession, expectedRestoreRevision);
             }
     }
 

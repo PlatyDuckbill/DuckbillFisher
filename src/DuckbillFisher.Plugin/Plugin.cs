@@ -87,8 +87,9 @@ public sealed class Plugin : IDalamudPlugin
         movementGuard = new(interop, framework, clientState, playerState, conditions, fishPreferences, activityReader, log);
         fishingObserver = new FishingActivityProbe(conditions, clientState, playerState, framework, chat,
             dataManager, fishPreferences, activityReader);
-        guideOpener = new FishGuideOpenService(gameGui, clientState, playerState, framework, fishPreferences, fishCatalog, collectionReader);
         fishCollection = new FishCollectionObserver(fishPreferences, fishCatalog, collectionReader, dataManager, gameGui, chat, framework, log);
+        guideOpener = new FishGuideOpenService(gameGui, clientState, playerState, framework, fishPreferences, fishCatalog, collectionReader,
+            fishCollection, conditions, addonLifecycle);
         fishingTracker = new FishingTracker(clientState, playerState, conditions, framework, chat, dataManager,
             fishPreferences, fishCatalog, fishCollection, activityReader,
             new FishingHistoryStore(pluginInterface.GetPluginConfigDirectory(), (writes, deletes, blocked) =>
@@ -139,18 +140,19 @@ public sealed class Plugin : IDalamudPlugin
             else compareDetailWindow.Show(fish);
         };
         ocean = new(dataManager, clientState, playerState, conditions, framework, fishPreferences, fishCatalog, log, objectTable);
-        var spotFishWindow = new SpotFishWindow(fishingTracker, fishCatalog, fishPreferences, fishCollection, textureProvider, fishingMap, detailWindow.Show, ocean);
+        var spotFishWindow = new SpotFishWindow(fishingTracker, fishCatalog, fishPreferences, fishCollection, textureProvider, fishingMap, detailWindow.Show, ocean, itemLinks);
         fishingBuffs = new FishingBuffObserver(objectTable, clientState, playerState, conditions, framework, dataManager,
-            fishPreferences, fishingTracker);
+            fishPreferences);
+        fishingTracker.ReadCastEffects = fishingBuffs.ReadCastEffects;
         intuitionProgress = new(fishingTracker, fishCatalog, fishPreferences, objectTable, clientState, playerState, conditions, framework, inventory);
         timerWindow = new CastingTimerWindow(fishingTracker, fishingBuffs, intuitionProgress, textureProvider, detailWindow.Show, spotFishWindow.Toggle, ocean);
         timerSettings = new CastingTimerSettingsWindow(fishPreferences, alertOutput, fishingSounds, soundLibrary);
         detailPanel.ShowTimerPresets = timerSettings.OpenPresets;
         timerWindow.ToggleSettings = timerSettings.Toggle;
         compactObserver = new CompactFishObserver(fishCatalog, fishPreferences, framework, fishCollection, fishingRegion);
-        compactWindow = new CompactFishWindow(compactObserver, fishPreferences, fishCollection, textureProvider, detailWindow.Show, fishingMap);
+        compactWindow = new CompactFishWindow(compactObserver, fishPreferences, fishCollection, textureProvider, detailWindow.Show, fishingMap, itemLinks);
         spawnAlertsPanel = new SpawnAlertsPanel(fishPreferences, spawnAlerts, alertOutput, fishCollection, textureProvider,
-            fishCatalog, detailPanel, fishingMap, soundLibrary);
+            fishCatalog, detailPanel, fishingMap, soundLibrary, itemLinks);
         collectionProgress = new CollectionProgress(fishCatalog, fishPreferences, fishCollection, framework);
         schedule = new SpawnSchedule(fishCatalog, fishPreferences, fishCollection, fishingRegion, preparationQuery, framework, log);
         recommendations = new(fishCatalog, fishPreferences, fishCollection, framework, log);
@@ -161,15 +163,15 @@ public sealed class Plugin : IDalamudPlugin
             if (fishCatalog.View.RowsById.TryGetValue(id, out var fish)) detailWindow.Show(fish);
         };
         var collectionFishWindow = new CollectionProgressFishWindow(collectionProgress, fishCatalog, fishPreferences,
-            fishCollection, textureProvider, fishingMap, detailWindow.Show);
+            fishCollection, textureProvider, fishingMap, detailWindow.Show, itemLinks);
         mainWindow = new MainWindow(fishingObserver, fishGuide, new FishListPanel(fishCatalog, textureProvider, detailPanel,
-                fishPreferences, fishCollection, fishingRegion, fishingMap, preparationQuery, () => preparationWindow.IsOpen = true, detailWindow.Show),
+                fishPreferences, fishCollection, fishingRegion, fishingMap, preparationQuery, () => preparationWindow.IsOpen = true, detailWindow.Show, itemLinks),
             spawnAlertsPanel, fishPreferences,
             () => commandInfo.HelpMessage = UiText.Get(TextKey.CommandHelp),
             new FishingHistoryBrowser(fishingTracker, fishCatalog, new FishingHistoryPanel(fishingTracker, textureProvider, detailWindow.Show)),
             new CollectionProgressPanel(collectionProgress, fishCatalog, fishPreferences, collectionFishWindow.Show),
             new SpawnSchedulePanel(schedule, fishCatalog, fishPreferences, textureProvider, detailWindow.Show, fishingMap), backupPanel,
-            new FishRecommendationPanel(recommendations, fishCatalog, fishPreferences, fishCollection, detailWindow.Show, fishingMap, textureProvider),
+            new FishRecommendationPanel(recommendations, fishCatalog, fishPreferences, fishCollection, detailWindow.Show, fishingMap, textureProvider, itemLinks),
             fishCollection, guideOpener, new OceanFishingPanel(ocean, fishPreferences, baitStock, baitFinder, textureProvider, spotFishWindow.Toggle), movementGuard);
         mainWindow.ShowCompact = compactWindow.Toggle;
         mainWindow.ShowTimer = timerWindow.Toggle;

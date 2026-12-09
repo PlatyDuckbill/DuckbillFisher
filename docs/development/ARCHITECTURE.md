@@ -33,10 +33,10 @@
 | 출현 일정표 | Core FishingForecast.Enumerate/EnumerateCalendar, Plugin SpawnSchedule, SpawnScheduleCalendar, SpawnSchedulePanel | 일반30일/달력32일 분리. Framework 대상 필터링·선택 날짜 회차 캐시, 관리 입력만 취소 가능한 작업에서 계산. 월 데이터는 압축 UTC 구간 배열, UI는 보이는 행/날짜 칸만 표시 |
 | 터주작 추천 | Core FishRecommendations/FishRecommendationSelection, Plugin FishRecommendationService/RecommendationText/FishRecommendationPanel | 일정·요구량/빈도 snapshot 수집과 탭별 선별·정렬 분리. 단일 취소 작업자·UTC 캐시·요청 세대. UI는 표시/명시 요청만 담당 |
 | 시전 관찰 | FishingTracker, NativeFishingActivityReader, FishingLogContracts | 본인 로그·시전 단계·시간 상관관계, 미검증 결과 Unknown |
-| 이동 취소 방지 | NativeFishingMovementGuard | 메인 설정·기본 꺼짐. 실행 ClientStructs의 낚시 이동 취소 함수만 후킹하고 매 호출의 스레드/캐릭터/직업·Fishing 플래그/현재 handler·vtable/단계 계약을 확인한다. 진입 주소는 후크 생성에 전달한 값과 대조하며 Dalamud가 점프를 따라 정리한 Hook.Address와 혼동하지 않는다. 실패에는 원본 통과, 게임 입력·기술·명령 실행 없음. Framework에서 설정 적용·후크 생성(실패 시 단조5초 재시도)/옵션 해제 정리, 언로드 시 후크·구독 해제 |
+| 이동 취소 방지 | NativeFishingMovementGuard | 메인 설정의 전체/시전 중만/해제·기본 해제. 실행 ClientStructs의 이동 취소 함수만 후킹하고 매 호출의 스레드/캐릭터/직업·현재 handler/vtable·단계 계약을 확인한다. 전체 모드의 대기/회수는 Fishing 플래그 해제만으로 풀지 않는다. 진입 주소는 후크 생성에 전달한 값과 대조한다. 실패에는 원본 통과, 게임 입력·기술·명령 실행 없음. Framework에서 실제 낚시 시작의 후크 생성(실패 시 단조5초 재시도)/해제 정리, 언로드 시 후크·구독 해제 |
 | 시전 알림 | Core CastTimerAlerts, CastingTimerNotifications, CastingTimerSettingsWindow | 단조 시간 교차·시전별 알림ID 중복 방지. Framework에서 기존 추적기만 소비하고 선택SE/로컬 채팅 재사용, 화면 닫힘과 독립 |
-| 낚시 효과 | FishingBuffObserver | 타이머가 열렸을 때 Framework에서 공개 LocalPlayer.StatusList의850/568·루어3972/3973의Param을200ms 주기로 복사. 루어는 같은 시전의 새1~3중첩만 시작 시각을 알 수 있다. 공개 API만 쓰며 네이티브 판정과 묶지 않는다. 로그인/캐릭터·어부/이동 확인, 단조 만료·1초 신선도. Draw는 관리 값만 표시 |
-| 기록 저장 | FishingHistoryStore, FishingHistoryBrowser | 묶음 파일·원자 교체·요약/상세 지연 읽기·삭제/재시도. schema2 선택 필드로 단조 총 시간/검증된 생미끼 연결 ID 저장 |
+| 낚시 효과 | FishingBuffObserver, FishingTracker | 인내850/직감568은 타이머 활성 중200ms 표본·1초 신선도. 루어3972/3973의Param과 밑밥763은 화면과 독립적으로 Tracker가 Framework의 시전/결과 전이 전에 공개 StatusList에서 복사한다. 현재 시트·캐릭터/어부/이동·중첩 범위를 검증하며 루어 횟수/마지막 증가 단조 오프셋·시전 시작/직전 대기의 밑밥을 Core 관리 값에 연결한다. 공백·시작 미확인은 구분하고 실패는 해당 효과만 Unknown. Draw는 공유 FishingCastEffectsText로 표시 |
+| 기록 저장 | FishingHistoryStore, FishingHistoryBrowser | 묶음 파일·원자 교체·요약/상세 지연 읽기·삭제/재시도. schema2 선택 필드로 단조 총 시간/검증된 생미끼 연결 ID·시전 Effects 저장. 누락은 미확인이며 횟수/종류·시간 범위를 검증 |
 | 미끼 준비/찾기 | BaitPreparation, BaitStockObserver, BaitFinder, NativeBaitUiReader, NativeBaitPageReader | 첫 미끼/공개 소지품 조회와 네이티브 UI 읽기 분리 |
 | 공통 표시 | FishRowRenderer, FishDetailPanel, FishingConditionPanel, UiWidgets | 표시·선택 전달, 게임 조회/예측을 가져오지 않음 |
 | UI 배율 | UiScale, MainWindow, FishPreferences | WindowSystem 그리기에만 글자/스타일 배율 적용 후 finally로 원복. 게임 미끼 UI overlay는 범위 밖 |
@@ -113,7 +113,7 @@
 
 ## 저장·수집·알림
 
-- FishPreferences schema26: 공통 즐겨찾기/필터/언어/UI 배율/간이 목록 전용 즐겨찾기 필터/알림 설정·현재 낚시터 알림 켜기(CurrentSpotAlertsEnabled)·커스텀 WAV 원본 경로·일정표/업데이트 내역 확인 버전(LastSeenChangelogVersion)·시전 알림/이름 있는 프리셋·입질/터주/터주왕 효과음·낚시터 목록 수집 필터, 캐릭터별 수동 수집/자동 관찰 백업(UTC·상태)/알림 중복 방지 기록/출현 시작 알림 회차(OpeningAlertWindows). schema1~25 변환과 손상/미지원 원본 보존을 유지한다. 이전 설정은 새 효과음 없음·최초 습득만 켜짐·낚시터 수집 숨김을 기본 적용하고 기존 알림/프리셋을 보존한다. 이전 설정은 간이 목록의 즐겨찾기 선택을 당시 메인 필터에서 한 번 이어받는다. 선택적인 확인 버전만 잘못되면 확인 전으로, 배율이 누락/선택 범위 밖이면100%로 정규화하며 다른 설정을 버리지 않는다.
+- FishPreferences schema26: 공통 즐겨찾기/필터/언어/UI 배율/간이 목록 전용 즐겨찾기 필터/알림 설정·현재 낚시터 알림 켜기(CurrentSpotAlertsEnabled)·커스텀 WAV 원본 경로·일정표/업데이트 내역 확인 버전(LastSeenChangelogVersion)·시전 알림/이름 있는 프리셋·이동 방지 모드(Timer.MovementProtection)·입질/터주/터주왕 효과음·낚시터 목록 수집 필터, 캐릭터별 수동 수집/자동 관찰 백업(UTC·상태)/알림 중복 방지 기록/출현 시작 알림 회차(OpeningAlertWindows). schema1~25 변환과 손상/미지원 원본 보존을 유지한다. 이전 설정은 새 효과음 없음·최초 습득만 켜짐·낚시터 수집 숨김을 기본 적용하고 기존 알림/프리셋을 보존한다. 이전 설정은 간이 목록의 즐겨찾기 선택을 당시 메인 필터에서 한 번 이어받는다. 선택적인 확인 버전만 잘못되면 확인 전으로, 배율이 누락/선택 범위 밖이면100%로 정규화하며 다른 설정을 버리지 않는다.
 - PersonalRecords는 최대4,096종의 불변 값이며 필드별 요청을 Framework에서 현재 저장본에 적용한다. 메모/횟수 편집만으로 CatalogRevision을 올리지 않고 같은 snapshot 맵을 재사용한다. 타이머 프리셋 삭제는 연결만 정리하고 명시적 적용은 기존 알림ID/채널/효과음 보존 계약을 따른다. CommonSettingsBackup의 선택 필드로 JSON/ZIP에 포함하며 미저장 초안은 제외한다.
 - 캐스팅 알림의 로컬 채팅 채널은 Timer.AlertChannelId로 출현 알림 채널과 분리한다.21 이하 로딩/백업은 종전 채널을 한 번 이어받고 이후 독립 저장한다. 즐겨찾기 관리의 가운데 출현 알림 설정 탭이 기존 메인 설정의 옵션을 담당한다.
 - 업데이트 내역을 표시한 뒤 사용자가 닫으면 확인 버전을 저장한다. 저장 실패 시 이전 상태를 유지하고 재로드 때 다시 표시할 수 있다. 캐릭터/언어 전환은 확인 버전을 초기화하지 않고, 더 최신 확인값을 이전 DLL로 낮추지 않는다. 내역 저장만으로 CatalogRevision을 올리지 않는다.

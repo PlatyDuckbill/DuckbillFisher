@@ -20,13 +20,13 @@ internal sealed class CompactFishWindow : Window
     public Action? ShowMain { get; set; }
 
     public CompactFishWindow(CompactFishObserver observer, FishPreferences preferences, FishCollectionObserver collection,
-        ITextureProvider textures, Action<FishGuideRow> showDetail, FishingMapService maps) : base("DuckbillFisher###DuckbillFisher.Compact")
+        ITextureProvider textures, Action<FishGuideRow> showDetail, FishingMapService maps, FishingItemLinkService links) : base("DuckbillFisher###DuckbillFisher.Compact")
     {
         this.observer = observer;
         this.preferences = preferences;
         this.collection = collection;
         this.showDetail = showDetail;
-        rows = new(textures, maps);
+        rows = new(textures, maps, links);
         Size = new Vector2(370, 520);
         SizeCondition = ImGuiCond.FirstUseEver;
         BgAlpha = UiWidgets.BackgroundAlpha;

@@ -48,7 +48,7 @@ internal sealed unsafe class NativeFishingMovementGuard : IDisposable
     private void Update(IFramework _)
     {
         if (disposed) return;
-        if (!preferences.View.Timer.PreventMovementCancel)
+        if (preferences.View.Timer.GetMovementProtection() == FishingMovementProtection.None)
         {
             hook?.Dispose(); hook = null; hookSourceAddress = 0; hookFailed = false;
             SetState(FishingMovementGuardState.Disabled);
@@ -71,7 +71,8 @@ internal sealed unsafe class NativeFishingMovementGuard : IDisposable
         }
         // A hook created at login/job change stayed inert until the option was toggled, while one created
         // later worked. Create it when fishing actually starts, matching the timing of that manual recovery.
-        if (!conditions[ConditionFlag.Fishing]) { SetState(FishingMovementGuardState.Waiting); return; }
+        if (!conditions[ConditionFlag.Fishing] && !IsRodOut(reader.Read(preferences.View.CharacterId, true)))
+        { SetState(FishingMovementGuardState.Waiting); return; }
         // Only hook creation is caught. A catch cannot make an invalid game pointer safe.
         try
         {
@@ -103,10 +104,11 @@ internal sealed unsafe class NativeFishingMovementGuard : IDisposable
 
     private bool CanSuppress(FishingEventHandler* self)
     {
-        if (disposed || !preferences.View.Timer.PreventMovementCancel || hookFailed) return false;
+        var mode = preferences.View.Timer.GetMovementProtection();
+        if (disposed || mode == FishingMovementProtection.None || hookFailed) return false;
         if (!framework.IsInFrameworkUpdateThread)
         { SetState(FishingMovementGuardState.WrongThread); return false; }
-        if (!HasCurrentFisher() || !conditions[ConditionFlag.Fishing])
+        if (!HasCurrentFisher())
         { SetState(FishingMovementGuardState.Waiting); return false; }
         var table = FishingEventHandler.StaticVirtualTablePointer;
         var root = EventFramework.StaticAddressPointers.ppInstance;
@@ -120,11 +122,15 @@ internal sealed unsafe class NativeFishingMovementGuard : IDisposable
         if (sample.Availability != FishingReadState.Ready)
         { SetState(FishingMovementGuardState.InvalidState); return false; }
         SetState(FishingMovementGuardState.Ready);
-        // Keep explicit Quit and unknown/idle transitions untouched; PoleReady covers the wait between casts.
-        return (FishingState?)sample.Phase is FishingState.CastingOut or FishingState.PullingPoleIn or FishingState.PoleReady or
+        // PoleReady can outlive the Fishing condition. The validated current handler/state controls the scope.
+        // Explicit Quit and unknown/idle transitions still pass through.
+        return mode == FishingMovementProtection.WhileCasting ? sample.IsLineActive : IsRodOut(sample);
+    }
+
+    private static bool IsRodOut(FishingNativeSample sample) => sample.Availability == FishingReadState.Ready &&
+        (FishingState?)sample.Phase is FishingState.CastingOut or FishingState.PullingPoleIn or FishingState.PoleReady or
             FishingState.Bite or FishingState.Hooking or FishingState.ReleasingCatch or FishingState.ConfirmingCollectable or
             FishingState.AmbitiousLure or FishingState.ModestLure or FishingState.LineInWater;
-    }
 
     public void Dispose()
     {

@@ -310,8 +310,8 @@ internal static class UiWidgets
             ImGui.TextUnformatted(text);
             ImGui.PopTextWrapPos();
             Tooltip(opener.IsSupported ? prompt.Display : opener.UnavailableReason.Display);
-            ImGui.BeginDisabled(!opener.IsSupported);
-            if (UiWidgets.Button(UiText.Label(T.OpenFishGuide, "OpenFishGuide"))) opener.Request(personal);
+            ImGui.BeginDisabled(!opener.IsSupported || opener.Busy(personal.Session));
+            if (UiWidgets.Button(UiText.Label(T.GuideSyncAction, "OpenFishGuide"))) opener.Request(personal);
             ImGui.EndDisabled();
             if (!opener.IsSupported) Tooltip(opener.UnavailableReason.Display);
             if (failure is not null) ImGui.TextWrapped(failure.Display);
@@ -322,13 +322,18 @@ internal static class UiWidgets
 
     public static void GuideWarning(FishCollectionView collection, FishPreferencesView personal, FishGuideOpenService opener)
     {
-        if (collection.GuidePrompt(personal.Session, personal.HasCharacter) is not { } prompt) return;
         var failure = opener.Failure(personal.Session);
+        if (collection.GuidePrompt(personal.Session, personal.HasCharacter) is not { } prompt)
+        {
+            if (failure?.Key == T.GuideSyncCloseUnavailable) ImGui.TextWrapped(failure.Display);
+            return;
+        }
+        var syncing = opener.Busy(personal.Session);
         var saved = personal.CollectionSavedUtc is not null && personal.SavedCollection.Count > 0;
         var key = !opener.IsSupported ? T.GuideWarningUnsupported
             : failure is not null || prompt.Key == T.CollectionGuideRetryRequired ? T.GuideWarningRetry
             : saved ? T.GuideWarningSaved : T.GuideWarningRequired;
-        var text = UiText.Get(key);
+        var text = UiText.Get(syncing ? T.GuideSyncInProgress : key);
         var detail = saved ? UiText.Get(T.CollectionBackupBanner, prompt.Display,
             personal.CollectionSavedUtc!.Value.ToLocalTime(), personal.SavedCollection.Count) : prompt.Display;
         var hints = new List<string> { detail };
@@ -342,7 +347,7 @@ internal static class UiWidgets
                 ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse))
         {
             var available = ImGui.GetContentRegionAvail().X;
-            var label = UiText.Get(T.OpenFishGuide);
+            var label = UiText.Get(T.GuideSyncAction);
             var buttonWidth = Math.Min(ImGui.CalcTextSize(label).X + ImGui.GetStyle().FramePadding.X * 2, available * 0.35f);
             var gap = ImGui.GetStyle().ItemSpacing.X;
             ImGui.AlignTextToFramePadding();
@@ -357,8 +362,8 @@ internal static class UiWidgets
             ImGui.Dummy(new Vector2(textWidth, frame));
             GuideWarningHint(hint);
             ImGui.SameLine();
-            ImGui.BeginDisabled(!opener.IsSupported);
-            if (UiWidgets.Button(UiText.Label(T.OpenFishGuide, "OpenFishGuide"), new Vector2(buttonWidth, frame))) opener.Request(personal);
+            ImGui.BeginDisabled(!opener.IsSupported || syncing);
+            if (UiWidgets.Button(UiText.Label(T.GuideSyncAction, "OpenFishGuide"), new Vector2(buttonWidth, frame))) opener.Request(personal);
             ImGui.EndDisabled();
             GuideWarningHint(hint);
         }

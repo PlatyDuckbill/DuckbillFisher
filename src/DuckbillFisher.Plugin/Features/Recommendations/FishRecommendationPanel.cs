@@ -10,7 +10,7 @@ namespace DuckbillFisher.Plugin;
 
 internal sealed class FishRecommendationPanel(FishRecommendationService service, FishCatalog catalog,
     FishPreferences preferences, FishCollectionObserver collection, Action<FishGuideRow> showDetail, FishingMapService maps,
-    ITextureProvider textures)
+    ITextureProvider textures, FishingItemLinkService links)
 {
     private static readonly int[] Hours = [1, 3, 6, 12, 24];
     private static readonly T[] TabNames = [T.RecommendationNowTab, T.RecommendationPreparationTab, T.RecommendationRareTab];
@@ -19,7 +19,7 @@ internal sealed class FishRecommendationPanel(FishRecommendationService service,
     private static Vector4 Gold => UiThemeScope.Current is not null ? UiThemeColors.Attention : new(0.98f, 0.73f, 0.35f, 1);
     private static Vector4 Blue => UiThemeScope.Current is not null ? UiThemeColors.Information : new(0.55f, 0.75f, 1, 1);
     private readonly RecommendationText text = new(catalog);
-    private readonly FishRowRenderer rows = new(textures, maps);
+    private readonly FishRowRenderer rows = new(textures, maps, links);
     private RecommendationOptions options = new();
     private RecommendationEntry? evidence;
     private FishRecommendationView? evidenceView;
