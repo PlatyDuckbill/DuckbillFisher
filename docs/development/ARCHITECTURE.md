@@ -41,7 +41,7 @@
 | 공통 표시 | FishRowRenderer, FishDetailPanel, FishingConditionPanel, UiWidgets | 표시·선택 전달, 게임 조회/예측을 가져오지 않음 |
 | UI 배율 | UiScale, MainWindow, FishPreferences | WindowSystem 그리기에만 글자/스타일 배율 적용 후 finally로 원복. 게임 미끼 UI overlay는 범위 밖 |
 | 로컬 출력 | SpawnAlerts, SpawnAlertOutput, FishingMapService, FishingItemLinkService, FishGuideOpenService | 채팅/SE와 명시적 클릭 처리, 서버 송신 없음 |
-| 어획 배너 | Core TrophyCatchAlerts, Plugin TrophyCatchObserver/TrophyCatchBanner/TrophyCatchPanel | 공개 LogMessage3512/3559의 낚은 사람·Item/수량을 콜백에서 복사하고 Framework에서 현재 주변 플레이어의 이름+홈월드/StatusFlags를 대조한다. 기존 본인 기록과 독립이며 유한 자체 시간·날씨 구간만 경과를 표시한다. 단조6초/최대3개, 세션/지역/복원·범위 변경/종료 시 폐기. Draw는 관리 snapshot과 번역만 소비하며 schema27 공통 설정/백업에 위치·범위를 저장 |
+| 어획 배너 | Core TrophyCatchAlerts/TrophyCatchAnimation, Plugin TrophyCatchObserver/TrophyCatchBanner/TrophyCatchVisuals/TrophyCatchPanel/TrophyCatchSounds | 공개 어획3512/3559와 Framework의 이름+홈월드/관계 대조는 유지한다. 실제/미리보기는 같은 단조6초·일반/강렬 연출과 관리 snapshot을 사용한다. 문구·경과/배너 배율로 폭·높이를 측정하며 입자는 배너당 최대64개를 시각으로 계산하고 보관하지 않는다. 소리 요청은 Framework에서 한 번 합치고2.2초 간격을 둔다. NativeTrophySoundPlayer만 ClientStructs의 System 재생·정적 주소/범위·로컬 SCD 계약을 확인한다. 반환 포인터는 보관/역참조하지 않으며 autoRelease로 게임이 종료한다. schema30은 위치·범위·연출·크기·소리만 저장하고 폐기한 연출 값은 금빛 업적으로 이행 |
 | 커스텀 WAV | CustomAlertSound, SpawnAlertsPanel | 전용 스레드의 Windows MCI alias/임시 복사본, 관리 요청·세대·상태만 공유 |
 | 어종별 개인 기록 | FishPersonalRecord, FishPersonalPanel, FishPreferences | 어종 ID별 공통 메모/수동 횟수/프리셋ID.64개 초안·명시적 저장/적용, 세션/복원 세대·필드별 요청·충돌/실패 보존. 백업 포함 |
 | 터주 회차 집계 | SpawnAttemptObserver, FishPreferences.RecordSpawnAttempts | 현재 식별 낚시터/시작을 아는 진행 시전과 자체 시간·날씨의 유한 구간. 공통 개인 기록의 횟수+회차 종료 UTC를 함께 저장. 수동 보정은 회차 기록 보존 |

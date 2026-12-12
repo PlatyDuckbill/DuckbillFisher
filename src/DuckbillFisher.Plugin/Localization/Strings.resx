@@ -1323,12 +1323,33 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="TrophyCatchOffsetX" xml:space="preserve"><value>X offset</value></data>
   <data name="TrophyCatchOffsetY" xml:space="preserve"><value>Y offset</value></data>
   <data name="TrophyCatchPositionHint" xml:space="preserve"><value>Offsets in screen pixels from the default upper-center position. Positive X moves right; positive Y moves down. Range: -4000 to 4000. The banner stays within the visible screen. Keep the preview on while adjusting. Closing or leaving settings stops the preview.</value></data>
-  <data name="TrophyCatchPreview" xml:space="preserve"><value>Show position preview</value></data>
-  <data name="TrophyCatchPreviewStop" xml:space="preserve"><value>Hide position preview</value></data>
+  <data name="TrophyCatchPreview" xml:space="preserve"><value>Play / replay banner</value></data>
+  <data name="TrophyCatchPreviewStop" xml:space="preserve"><value>Stop preview</value></data>
   <data name="TrophyCatchResetPosition" xml:space="preserve"><value>Reset position</value></data>
   <data name="TrophyCatchPreviewPlayer" xml:space="preserve"><value>Angler</value></data>
   <data name="TrophyCatchSingle" xml:space="preserve"><value>{0} caught {1}!</value></data>
   <data name="TrophyCatchElapsed" xml:space="preserve"><value>{0}m {1:00}s since appearance</value></data>
   <data name="TrophyCatchUntimed" xml:space="preserve"><value>{0} caught {1} ×{2}!</value></data>
   <data name="TrophyCatchUnavailable" xml:space="preserve"><value>Some catch observations are unavailable ({0}). The position preview is still available.</value></data>
+  <data name="TrophyStyle" xml:space="preserve"><value>Banner presentation</value></data>
+  <data name="TrophyStyleAchievement" xml:space="preserve"><value>Golden achievement</value></data>
+  <data name="TrophyStyleFishing" xml:space="preserve"><value>Angler's catch</value></data>
+  <data name="TrophyStyleAchievementHint" xml:space="preserve"><value>A gold-edged ribbon unfolds with a single gleam and sparkling highlights. Selecting a presentation replays it.</value></data>
+  <data name="TrophyStyleFishingHint" xml:space="preserve"><value>A fishing line tightens above the catch, followed by ripples and a splash of water. Selecting a presentation plays it once; enable Repeat preview to loop.</value></data>
+  <data name="TrophyPreviewRepeat" xml:space="preserve"><value>Repeat preview</value></data>
+  <data name="TrophyPreviewLegendary" xml:space="preserve"><value>Preview legendary fish</value></data>
+  <data name="TrophySoundEnabled" xml:space="preserve"><value>Play catch celebration sound</value></data>
+  <data name="TrophySound" xml:space="preserve"><value>Celebration sound</value></data>
+  <data name="TrophySoundA" xml:space="preserve"><value>System celebration A</value></data>
+  <data name="TrophySoundB" xml:space="preserve"><value>System celebration B</value></data>
+  <data name="TrophySoundC" xml:space="preserve"><value>System celebration C</value></data>
+  <data name="TrophySoundHint" xml:space="preserve"><value>Three short game-owned sounds, approximately 1–2 seconds, played on the System sounds bus. Uses the game's System sounds volume and mute settings. Simultaneous catches produce one sound; repeated sounds are separated by at least 2.2 seconds. Listen lets you compare even with catch sound disabled.</value></data>
+  <data name="TrophySoundPreview" xml:space="preserve"><value>Listen</value></data>
+  <data name="TrophySoundStatus" xml:space="preserve"><value>Sound status: {0}</value></data>
+  <data name="TrophyStyleAchievementIntense" xml:space="preserve"><value>Golden achievement · intense</value></data>
+  <data name="TrophyStyleFishingIntense" xml:space="preserve"><value>Angler's catch · intense</value></data>
+  <data name="TrophyStyleAchievementIntenseHint" xml:space="preserve"><value>A separate, stronger version with a larger icon impact, broad gold rays and more sparkling particles. Plays once unless Repeat preview is enabled.</value></data>
+  <data name="TrophyStyleFishingIntenseHint" xml:space="preserve"><value>A separate, stronger fishing presentation with a larger impact and more particles. Plays once unless Repeat preview is enabled.</value></data>
+  <data name="TrophyScale" xml:space="preserve"><value>Banner size</value></data>
+  <data name="TrophyScaleReset" xml:space="preserve"><value>Default size</value></data>
 </root>

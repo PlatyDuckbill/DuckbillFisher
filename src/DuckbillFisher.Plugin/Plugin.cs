@@ -31,6 +31,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly SpawnAlerts spawnAlerts;
     private readonly CurrentSpotAlerts currentSpotAlerts;
     private readonly TrophyCatchObserver trophyCatches;
+    private readonly TrophyCatchSounds trophySounds;
     private readonly SpawnAlertOutput alertOutput;
     private readonly SpawnAlertsPanel spawnAlertsPanel;
     private readonly CompactFishObserver compactObserver;
@@ -161,7 +162,8 @@ public sealed class Plugin : IDalamudPlugin
         currentSpotAlerts = new(fishingTracker, fishCatalog, fishPreferences, fishCollection, alertOutput, framework, log);
         trophyCatches = new(chat, framework, clientState, playerState, conditions, objectTable, dataManager,
             fishCatalog, fishPreferences, log);
-        var trophyCatchPanel = new TrophyCatchPanel(trophyCatches, fishPreferences);
+        trophySounds = new(trophyCatches, fishPreferences, framework, dataManager, log);
+        var trophyCatchPanel = new TrophyCatchPanel(trophyCatches, trophySounds, fishPreferences);
         var trophyCatchBanner = new TrophyCatchBanner(trophyCatches, fishPreferences, textureProvider);
         spawnAttempts = new(fishingTracker, fishCatalog, fishPreferences, fishCollection, framework);
         alertOutput.ShowDetail = id =>
@@ -252,6 +254,7 @@ public sealed class Plugin : IDalamudPlugin
         baitFinder.Dispose();
         spawnAlerts.Dispose();
         currentSpotAlerts.Dispose();
+        trophySounds.Dispose();
         trophyCatches.Dispose();
         spawnAttempts.Dispose();
         detailAccess.Dispose();

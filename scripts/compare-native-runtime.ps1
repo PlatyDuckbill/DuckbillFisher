@@ -206,6 +206,10 @@ $groups = [ordered]@{
         'Dalamud.Game.ClientState.Objects.Enums.StatusFlags'
     )
     'FFXIVClientStructs.dll' = @(
+        'FFXIVClientStructs.FFXIV.Client.Sound.SoundManager',
+        'FFXIVClientStructs.FFXIV.Client.Sound.SoundData',
+        'FFXIVClientStructs.FFXIV.Client.Sound.SoundBus',
+        'FFXIVClientStructs.FFXIV.Client.Sound.SoundVolumeCategory',
         'FFXIVClientStructs.FFXIV.Client.System.Framework.Framework',
         'FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentModule',
         'FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentInterface',

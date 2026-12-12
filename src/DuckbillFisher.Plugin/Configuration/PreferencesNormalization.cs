@@ -6,6 +6,8 @@ internal static class PreferencesNormalization
     public static void Normalize(FishPreferencesConfiguration loaded)
     {
         var version = loaded.Version;
+        if ((int)loaded.TrophyCatch.Style is 1 or 2)
+            loaded.TrophyCatch = loaded.TrophyCatch with { Style = DuckbillFisher.Core.TrophyCatchStyle.Achievement };
         if (version <= 3)
             loaded.SpawnAlertChannelId = (ushort)(loaded.SpawnAlertChannel switch
             {
