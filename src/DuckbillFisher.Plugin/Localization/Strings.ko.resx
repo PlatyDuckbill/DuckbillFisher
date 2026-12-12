@@ -1335,7 +1335,7 @@
   <data name="TrophyStyleAchievement" xml:space="preserve"><value>금빛 업적</value></data>
   <data name="TrophyStyleFishing" xml:space="preserve"><value>낚시의 순간</value></data>
   <data name="TrophyStyleAchievementHint" xml:space="preserve"><value>금빛 테두리의 배너가 펼쳐지며 광택과 반짝임이 한 번 지나갑니다. 연출을 선택하면 바로 다시 재생합니다.</value></data>
-  <data name="TrophyStyleFishingHint" xml:space="preserve"><value>낚싯줄이 팽팽해진 뒤 어종 아이콘 아래로 물결과 물방울이 퍼집니다. 연출을 선택하면 한 번 재생하며 반복 재생을 직접 켜면 계속 재생합니다.</value></data>
+  <data name="TrophyStyleFishingHint" xml:space="preserve"><value>파란 배너 위로 단순한 물고기 실루엣이 낚싯줄에 끌려 올라와 팍 나타납니다. 연출을 선택하면 한 번 재생하며 반복 재생을 직접 켜면 계속 재생합니다.</value></data>
   <data name="TrophyPreviewRepeat" xml:space="preserve"><value>미리보기 반복 재생</value></data>
   <data name="TrophyPreviewLegendary" xml:space="preserve"><value>터주왕으로 미리보기</value></data>
   <data name="TrophySoundEnabled" xml:space="preserve"><value>어획 축하 효과음 재생</value></data>
@@ -1348,8 +1348,8 @@
   <data name="TrophySoundStatus" xml:space="preserve"><value>효과음 상태: {0}</value></data>
   <data name="TrophyStyleAchievementIntense" xml:space="preserve"><value>금빛 업적 · 강렬</value></data>
   <data name="TrophyStyleFishingIntense" xml:space="preserve"><value>낚시의 순간 · 강렬</value></data>
-  <data name="TrophyStyleAchievementIntenseHint" xml:space="preserve"><value>기존 안과 별도로 아이콘 확대·넓은 금빛 광선·반짝임을 더 강하게 표현합니다. 반복 재생을 직접 켜지 않으면 한 번만 재생합니다.</value></data>
-  <data name="TrophyStyleFishingIntenseHint" xml:space="preserve"><value>기존 안과 별도로 등장 순간과 입자를 더 강하게 표현하는 낚시 연출입니다. 반복 재생을 직접 켜지 않으면 한 번만 재생합니다.</value></data>
+  <data name="TrophyStyleAchievementIntenseHint" xml:space="preserve"><value>선명한 금빛 섬광과 한 번 지나가는 빛띠·짧은 아이콘 강조로 표현합니다. 반복 재생을 직접 켜지 않으면 한 번만 재생합니다.</value></data>
+  <data name="TrophyStyleFishingIntenseHint" xml:space="preserve"><value>물고기 실루엣이 더 크게 낚여 올라오며 선명한 파란 포획 표시와 함께 자리 잡습니다. 반복 재생을 직접 켜지 않으면 한 번만 재생합니다.</value></data>
   <data name="TrophyScale" xml:space="preserve"><value>배너 크기</value></data>
   <data name="TrophyScaleReset" xml:space="preserve"><value>크기 기본값</value></data>
 </root>

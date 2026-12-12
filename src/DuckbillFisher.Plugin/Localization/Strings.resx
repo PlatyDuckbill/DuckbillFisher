@@ -1335,7 +1335,7 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="TrophyStyleAchievement" xml:space="preserve"><value>Golden achievement</value></data>
   <data name="TrophyStyleFishing" xml:space="preserve"><value>Angler's catch</value></data>
   <data name="TrophyStyleAchievementHint" xml:space="preserve"><value>A gold-edged ribbon unfolds with a single gleam and sparkling highlights. Selecting a presentation replays it.</value></data>
-  <data name="TrophyStyleFishingHint" xml:space="preserve"><value>A fishing line tightens above the catch, followed by ripples and a splash of water. Selecting a presentation plays it once; enable Repeat preview to loop.</value></data>
+  <data name="TrophyStyleFishingHint" xml:space="preserve"><value>A simple fish silhouette is pulled up on a line and pops into view against a blue ribbon. Selecting a presentation plays it once; enable Repeat preview to loop.</value></data>
   <data name="TrophyPreviewRepeat" xml:space="preserve"><value>Repeat preview</value></data>
   <data name="TrophyPreviewLegendary" xml:space="preserve"><value>Preview legendary fish</value></data>
   <data name="TrophySoundEnabled" xml:space="preserve"><value>Play catch celebration sound</value></data>
@@ -1348,8 +1348,8 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="TrophySoundStatus" xml:space="preserve"><value>Sound status: {0}</value></data>
   <data name="TrophyStyleAchievementIntense" xml:space="preserve"><value>Golden achievement · intense</value></data>
   <data name="TrophyStyleFishingIntense" xml:space="preserve"><value>Angler's catch · intense</value></data>
-  <data name="TrophyStyleAchievementIntenseHint" xml:space="preserve"><value>A separate, stronger version with a larger icon impact, broad gold rays and more sparkling particles. Plays once unless Repeat preview is enabled.</value></data>
-  <data name="TrophyStyleFishingIntenseHint" xml:space="preserve"><value>A separate, stronger fishing presentation with a larger impact and more particles. Plays once unless Repeat preview is enabled.</value></data>
+  <data name="TrophyStyleAchievementIntenseHint" xml:space="preserve"><value>A crisp gold flash, a single ribbon of light and a brief icon emphasis. Plays once unless Repeat preview is enabled.</value></data>
+  <data name="TrophyStyleFishingIntenseHint" xml:space="preserve"><value>A larger fish silhouette is pulled up and lands with a clear blue catch stamp. Plays once unless Repeat preview is enabled.</value></data>
   <data name="TrophyScale" xml:space="preserve"><value>Banner size</value></data>
   <data name="TrophyScaleReset" xml:space="preserve"><value>Default size</value></data>
 </root>
