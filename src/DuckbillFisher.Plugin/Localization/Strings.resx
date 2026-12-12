@@ -1352,4 +1352,10 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="TrophyStyleFishingIntenseHint" xml:space="preserve"><value>A larger fish silhouette is pulled up and lands with a clear blue catch stamp. Plays once unless Repeat preview is enabled.</value></data>
   <data name="TrophyScale" xml:space="preserve"><value>Banner size</value></data>
   <data name="TrophyScaleReset" xml:space="preserve"><value>Default size</value></data>
+  <data name="ChangelogCatchCelebrationsTitle" xml:space="preserve"><value>Catch celebrations</value></data>
+  <data name="ChangelogCatchBanners" xml:space="preserve"><value>Celebrate big and legendary catches by you or nearby players with animated banners.</value></data>
+  <data name="ChangelogCatchAudience" xml:space="preserve"><value>Choose whose catches appear: yourself, party members, friends, or everyone.</value></data>
+  <data name="ChangelogCatchPresentations" xml:space="preserve"><value>Choose gold or fishing presentations in regular or intense versions.</value></data>
+  <data name="ChangelogCatchPreview" xml:space="preserve"><value>Preview banners while adjusting their size and position.</value></data>
+  <data name="ChangelogCatchSounds" xml:space="preserve"><value>Choose a short celebration sound that follows the game's System sounds volume.</value></data>
 </root>
