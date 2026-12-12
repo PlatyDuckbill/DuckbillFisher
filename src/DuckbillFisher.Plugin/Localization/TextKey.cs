@@ -1253,10 +1253,9 @@ internal enum TextKey
     TrophyCatchPreview,
     TrophyCatchPreviewStop,
     TrophyCatchResetPosition,
-    TrophyCatchPreviewLabel,
     TrophyCatchPreviewPlayer,
-    TrophyCatchPreviewFish,
-    TrophyCatchTimed,
+    TrophyCatchSingle,
+    TrophyCatchElapsed,
     TrophyCatchUntimed,
     TrophyCatchUnavailable,
 }

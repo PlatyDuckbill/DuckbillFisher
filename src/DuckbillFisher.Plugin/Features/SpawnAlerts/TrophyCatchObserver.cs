@@ -12,8 +12,9 @@ namespace DuckbillFisher.Plugin;
 
 internal enum TrophyCatchState { Waiting, Ready, Partial, LogUnavailable }
 internal sealed record TrophyCatchNotice(long Id, uint IconId, FishGrade Grade, UiMessage Message,
-    long StartedAt, bool Self, bool? Party, bool? Friend);
-internal sealed record TrophyCatchView(TrophyCatchState State, IReadOnlyList<TrophyCatchNotice> Notices, bool Preview);
+    UiMessage? Timing, long StartedAt);
+internal sealed record TrophyCatchView(TrophyCatchState State, IReadOnlyList<TrophyCatchNotice> Notices, bool Preview,
+    TrophyCatchNotice? PreviewNotice = null);
 
 /// <summary>Copies public log facts in the callback; resolves nearby actors on Framework only.
 /// Independent of the personal tracker, collection state, current job and main-screen visibility.</summary>
@@ -40,6 +41,8 @@ internal sealed class TrophyCatchObserver : IDisposable
     private readonly Dictionary<(string Name, ushort World, uint Item), long> recent = [];
     private IReadOnlyList<FishGuideRow>? rows;
     private Dictionary<uint, FishGuideRow> byItem = [];
+    private FishGuideRow? previewFish;
+    private TrophyCatchNotice? previewNotice;
     private TrophyCatchView view = new(TrophyCatchState.Waiting, [], false);
     private TrophyCatchSettings? previousSettings;
     private TrophyCatchState state;
@@ -136,13 +139,15 @@ internal sealed class TrophyCatchObserver : IDisposable
         if (session != personal.Session || restoreRevision != personal.SettingsRestoreRevision || territory != nextTerritory)
         {
             pending.Clear(); notices.Clear(); recent.Clear(); previewAt = 0;
+            previewNotice = null;
             session = personal.Session; restoreRevision = personal.SettingsRestoreRevision; territory = nextTerritory;
         }
         if (previousSettings is { } old && (old.Enabled != settings.Enabled || old.Audience != settings.Audience))
         { pending.Clear(); notices.Clear(); recent.Clear(); }
         previousSettings = settings;
         if (!Live(personal)) { pending.Clear(); notices.Clear(); recent.Clear(); }
-        if (settings.Enabled && personal.HasCharacter) catalog.RequestLoad();
+        var preview = previewAt != 0 && Age(previewAt) < 1;
+        if (settings.Enabled && personal.HasCharacter || preview) catalog.RequestLoad();
         var current = catalog.View;
         if (!ReferenceEquals(rows, current.Rows))
         {
@@ -151,6 +156,9 @@ internal sealed class TrophyCatchObserver : IDisposable
                     row.Grade is FishGrade.Big or FishGrade.Legendary)
                 .GroupBy(row => row.ItemId).Where(group => group.Count() == 1)
                 .ToDictionary(group => group.Key, group => group.Single());
+            previewFish = byItem.Values.OrderByDescending(row => row.Grade == FishGrade.Legendary)
+                .ThenBy(row => row.FishParameterId).FirstOrDefault();
+            previewNotice = null;
             pending.Clear(); notices.Clear(); recent.Clear();
         }
         notices.RemoveAll(notice => Age(notice.StartedAt) >= 6);
@@ -183,16 +191,22 @@ internal sealed class TrophyCatchObserver : IDisposable
             TimeSpan? elapsed = null;
             if (fish.Details is { Spot: { } spot } detail && spot.TerritoryId == territory)
                 elapsed = TrophyCatchAlerts.SinceOpening(caught.Utc, FishingAvailability.Find(caught.Utc, detail.Rule, spot.WeatherRates));
-            var message = elapsed is { } duration
-                ? new UiMessage(T.TrophyCatchTimed, caught.Name, fish.Name, (int)duration.TotalMinutes, duration.Seconds, caught.Quantity)
-                : new UiMessage(T.TrophyCatchUntimed, caught.Name, fish.Name, caught.Quantity);
             if (notices.Count == 3) notices.RemoveAt(0);
-            notices.Add(new(++sequence, fish.IconId, fish.Grade, message, clock.GetTimestamp(), self, party, friend));
+            notices.Add(CreateNotice(++sequence, fish, caught.Name, caught.Quantity, elapsed));
         }
-        var preview = previewAt != 0 && Age(previewAt) < 1;
-        if (view.State != state || view.Preview != preview || !view.Notices.SequenceEqual(notices))
-            view = new(state, notices.ToArray(), preview);
+        if (preview && previewFish is { } sample)
+            previewNotice ??= CreateNotice(0, sample, Live(personal) ? player.CharacterName : new UiMessage(T.TrophyCatchPreviewPlayer),
+                1, TimeSpan.FromSeconds(204));
+        else previewNotice = null;
+        if (view.State != state || view.Preview != preview || view.PreviewNotice != previewNotice || !view.Notices.SequenceEqual(notices))
+            view = new(state, notices.ToArray(), preview, previewNotice);
     }
+
+    private TrophyCatchNotice CreateNotice(long id, FishGuideRow fish, object angler, int quantity, TimeSpan? elapsed) =>
+        new(id, fish.IconId, fish.Grade,
+            quantity == 1 ? new(T.TrophyCatchSingle, angler, fish.Name) : new(T.TrophyCatchUntimed, angler, fish.Name, quantity),
+            elapsed is { } duration ? new(T.TrophyCatchElapsed, (int)duration.TotalMinutes, duration.Seconds) : null,
+            clock.GetTimestamp());
 
     public void Dispose()
     {

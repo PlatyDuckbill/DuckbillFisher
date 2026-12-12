@@ -28,7 +28,7 @@
 | upstream 컴파일 참조 | .cache/upstream-15.0.3.6/refs/ · build/dalamud-reference.json 고정 해시 |
 | SDK/대상 | global.json 최소 10.0.101(latestFeature, 이 PC 10.0.402) · Dalamud SDK15.0.0 · x64/net10.0-windows |
 | 정규 개발 DLL | DUCKBILL_ROOT/src/DuckbillFisher.Plugin/bin/Debug/DuckbillFisher.dll |
-| 최근 별도 Debug | .cache/trophy-catch-kr-build/DuckbillFisher.dll · 글로벌 .cache/trophy-catch-global-build/DuckbillFisher.dll (어획 배너·범위·위치 미리보기, 기존 기록/도감 보완 포함) |
+| 최근 별도 Debug | .cache/trophy-banner-design-kr-build/DuckbillFisher.dll · 글로벌 .cache/trophy-banner-design-global-build/DuckbillFisher.dll (배너 디자인·실제 표시와 동일한 미리보기, 기존 기록/도감 보완 포함) |
 | 0.10.6.0 고정 Release | .cache/release-validation/0.10.6.0/DuckbillFisher.dll · artifacts/share/0.10.6.0/DuckbillFisher-0.10.6.0.zip · Release475507193 공개 |
 | 0.10.5.2 고정 Release | .cache/release-validation/0.10.5.2/DuckbillFisher.dll · artifacts/share/0.10.5.2/DuckbillFisher-0.10.5.2.zip · Release458075415 공개 |
 | 0.10.5.1 고정 Release | .cache/release-validation/0.10.5.1/DuckbillFisher.dll · artifacts/share/0.10.5.1/DuckbillFisher-0.10.5.1.zip · Release448610250 공개 |

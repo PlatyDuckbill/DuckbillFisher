@@ -1313,7 +1313,7 @@
   <data name="ChangelogSpotAlertConvenience" xml:space="preserve"><value>현재 낚시터의 미수집 터주 출현 알림을 설정의 ‘낚시 편의’에서 켜고 끌 수 있습니다.</value></data>
   <data name="TrophyCatchTitle" xml:space="preserve"><value>터주 어획 배너</value></data>
   <data name="TrophyCatchEnabled" xml:space="preserve"><value>터주·터주왕 어획 표시</value></data>
-  <data name="TrophyCatchHint" xml:space="preserve"><value>선택한 주변 사람의 어획이 확인되면 내 화면에 6초 동안 표시합니다. 메인 화면이 닫혀 있거나 다른 직업이어도 동작합니다. 어종 자체의 시간·날씨 출현 시작을 알 때만 실제 시간 기준 경과를 표시하며, 개인 직감과 물고기의 눈 사용은 추측하지 않습니다. 미리보기에는 예시 이름을 사용합니다.</value></data>
+  <data name="TrophyCatchHint" xml:space="preserve"><value>선택한 주변 사람의 어획이 확인되면 내 화면에 6초 동안 표시합니다. 메인 화면이 닫혀 있거나 다른 직업이어도 동작합니다. 어종 자체의 시간·날씨 출현 시작을 알 때만 실제 시간 기준 경과를 표시하며, 개인 직감과 물고기의 눈 사용은 추측하지 않습니다. 위치 미리보기는 내 이름과 목록의 어종으로 실제 배너와 같은 모양을 보여 주며 어획 기록을 남기지 않습니다.</value></data>
   <data name="TrophyCatchAudience" xml:space="preserve"><value>표시 범위</value></data>
   <data name="TrophyCatchSelf" xml:space="preserve"><value>나</value></data>
   <data name="TrophyCatchParty" xml:space="preserve"><value>파티원</value></data>
@@ -1326,10 +1326,9 @@
   <data name="TrophyCatchPreview" xml:space="preserve"><value>위치 미리보기</value></data>
   <data name="TrophyCatchPreviewStop" xml:space="preserve"><value>미리보기 종료</value></data>
   <data name="TrophyCatchResetPosition" xml:space="preserve"><value>기본 위치로</value></data>
-  <data name="TrophyCatchPreviewLabel" xml:space="preserve"><value>위치 미리보기 · 예시 어획</value></data>
-  <data name="TrophyCatchPreviewPlayer" xml:space="preserve"><value>예시 낚시꾼</value></data>
-  <data name="TrophyCatchPreviewFish" xml:space="preserve"><value>예시 터주왕</value></data>
-  <data name="TrophyCatchTimed" xml:space="preserve"><value>{0} 님이 출현 후 {2}분 {3:00}초 만에 {1} ×{4}마리를 낚았습니다!</value></data>
+  <data name="TrophyCatchPreviewPlayer" xml:space="preserve"><value>낚시꾼</value></data>
+  <data name="TrophyCatchSingle" xml:space="preserve"><value>{0} 님이 {1} 낚시에 성공했습니다!</value></data>
+  <data name="TrophyCatchElapsed" xml:space="preserve"><value>출현 후 {0}분 {1:00}초</value></data>
   <data name="TrophyCatchUntimed" xml:space="preserve"><value>{0} 님이 {1} ×{2}마리를 낚았습니다!</value></data>
   <data name="TrophyCatchUnavailable" xml:space="preserve"><value>일부 어획 정보를 확인할 수 없습니다({0}). 위치 미리보기는 사용할 수 있습니다.</value></data>
 </root>

@@ -1313,7 +1313,7 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="ChangelogSpotAlertConvenience" xml:space="preserve"><value>Find alerts for uncaught big fish at your current fishing hole under Settings → Fishing convenience.</value></data>
   <data name="TrophyCatchTitle" xml:space="preserve"><value>Big fish catch banner</value></data>
   <data name="TrophyCatchEnabled" xml:space="preserve"><value>Show big fish and legendary fish catches</value></data>
-  <data name="TrophyCatchHint" xml:space="preserve"><value>Displays confirmed catches by selected nearby players on your screen for 6 seconds. Works while the main screen is closed and on any job. Elapsed real time is shown only when the fish's own time and weather appearance start is known; personal Intuition and Fish Eyes are not inferred. The preview uses sample names.</value></data>
+  <data name="TrophyCatchHint" xml:space="preserve"><value>Displays confirmed catches by selected nearby players on your screen for 6 seconds. Works while the main screen is closed and on any job. Elapsed real time is shown only when the fish's own time and weather appearance start is known; personal Intuition and Fish Eyes are not inferred. The position preview uses your name and a catalog fish with the same appearance as a live banner. It does not record a catch.</value></data>
   <data name="TrophyCatchAudience" xml:space="preserve"><value>Show catches by</value></data>
   <data name="TrophyCatchSelf" xml:space="preserve"><value>Me</value></data>
   <data name="TrophyCatchParty" xml:space="preserve"><value>Party</value></data>
@@ -1326,10 +1326,9 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="TrophyCatchPreview" xml:space="preserve"><value>Show position preview</value></data>
   <data name="TrophyCatchPreviewStop" xml:space="preserve"><value>Hide position preview</value></data>
   <data name="TrophyCatchResetPosition" xml:space="preserve"><value>Reset position</value></data>
-  <data name="TrophyCatchPreviewLabel" xml:space="preserve"><value>Position preview · sample catch</value></data>
-  <data name="TrophyCatchPreviewPlayer" xml:space="preserve"><value>Sample angler</value></data>
-  <data name="TrophyCatchPreviewFish" xml:space="preserve"><value>Sample legendary fish</value></data>
-  <data name="TrophyCatchTimed" xml:space="preserve"><value>{0} caught {1} ×{4}, {2}m {3:00}s after its appearance began!</value></data>
+  <data name="TrophyCatchPreviewPlayer" xml:space="preserve"><value>Angler</value></data>
+  <data name="TrophyCatchSingle" xml:space="preserve"><value>{0} caught {1}!</value></data>
+  <data name="TrophyCatchElapsed" xml:space="preserve"><value>{0}m {1:00}s since appearance</value></data>
   <data name="TrophyCatchUntimed" xml:space="preserve"><value>{0} caught {1} ×{2}!</value></data>
   <data name="TrophyCatchUnavailable" xml:space="preserve"><value>Some catch observations are unavailable ({0}). The position preview is still available.</value></data>
 </root>
