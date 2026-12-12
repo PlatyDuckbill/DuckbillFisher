@@ -1311,4 +1311,25 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="ChangelogHistoryCompactRows" xml:space="preserve"><value>Fishing records use a compact single-line table, with shorter timer and history tooltips.</value></data>
   <data name="ChangelogFishDoubleClickLinks" xml:space="preserve"><value>Double-click a fish in a list to display its item link in local chat.</value></data>
   <data name="ChangelogSpotAlertConvenience" xml:space="preserve"><value>Find alerts for uncaught big fish at your current fishing hole under Settings → Fishing convenience.</value></data>
+  <data name="TrophyCatchTitle" xml:space="preserve"><value>Big fish catch banner</value></data>
+  <data name="TrophyCatchEnabled" xml:space="preserve"><value>Show big fish and legendary fish catches</value></data>
+  <data name="TrophyCatchHint" xml:space="preserve"><value>Displays confirmed catches by selected nearby players on your screen for 6 seconds. Works while the main screen is closed and on any job. Elapsed real time is shown only when the fish's own time and weather appearance start is known; personal Intuition and Fish Eyes are not inferred. The preview uses sample names.</value></data>
+  <data name="TrophyCatchAudience" xml:space="preserve"><value>Show catches by</value></data>
+  <data name="TrophyCatchSelf" xml:space="preserve"><value>Me</value></data>
+  <data name="TrophyCatchParty" xml:space="preserve"><value>Party</value></data>
+  <data name="TrophyCatchFriends" xml:space="preserve"><value>Friends</value></data>
+  <data name="TrophyCatchAll" xml:space="preserve"><value>Everyone</value></data>
+  <data name="TrophyCatchAudienceHint" xml:space="preserve"><value>Combine Me, Party and Friends. Everyone includes you and all observable nearby players and replaces individual selections. Choosing an individual group clears Everyone. No selection hides all catches. Unconfirmed identities or relationships are excluded.</value></data>
+  <data name="TrophyCatchOffsetX" xml:space="preserve"><value>X offset</value></data>
+  <data name="TrophyCatchOffsetY" xml:space="preserve"><value>Y offset</value></data>
+  <data name="TrophyCatchPositionHint" xml:space="preserve"><value>Offsets in screen pixels from the default upper-center position. Positive X moves right; positive Y moves down. Range: -4000 to 4000. The banner stays within the visible screen. Keep the preview on while adjusting. Closing or leaving settings stops the preview.</value></data>
+  <data name="TrophyCatchPreview" xml:space="preserve"><value>Show position preview</value></data>
+  <data name="TrophyCatchPreviewStop" xml:space="preserve"><value>Hide position preview</value></data>
+  <data name="TrophyCatchResetPosition" xml:space="preserve"><value>Reset position</value></data>
+  <data name="TrophyCatchPreviewLabel" xml:space="preserve"><value>Position preview · sample catch</value></data>
+  <data name="TrophyCatchPreviewPlayer" xml:space="preserve"><value>Sample angler</value></data>
+  <data name="TrophyCatchPreviewFish" xml:space="preserve"><value>Sample legendary fish</value></data>
+  <data name="TrophyCatchTimed" xml:space="preserve"><value>{0} caught {1} ×{4}, {2}m {3:00}s after its appearance began!</value></data>
+  <data name="TrophyCatchUntimed" xml:space="preserve"><value>{0} caught {1} ×{2}!</value></data>
+  <data name="TrophyCatchUnavailable" xml:space="preserve"><value>Some catch observations are unavailable ({0}). The position preview is still available.</value></data>
 </root>

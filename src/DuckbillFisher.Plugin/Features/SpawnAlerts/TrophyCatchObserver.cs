@@ -1,0 +1,207 @@
+using Dalamud.Game.Chat;
+using Dalamud.Game.ClientState.Conditions;
+using Dalamud.Game.ClientState.Objects.Enums;
+using Dalamud.Game.ClientState.Objects.SubKinds;
+using Dalamud.Plugin.Services;
+using DuckbillFisher.Core;
+using DuckbillFisher.Plugin.Localization;
+using Lumina.Excel.Sheets;
+using T = DuckbillFisher.Plugin.Localization.TextKey;
+
+namespace DuckbillFisher.Plugin;
+
+internal enum TrophyCatchState { Waiting, Ready, Partial, LogUnavailable }
+internal sealed record TrophyCatchNotice(long Id, uint IconId, FishGrade Grade, UiMessage Message,
+    long StartedAt, bool Self, bool? Party, bool? Friend);
+internal sealed record TrophyCatchView(TrophyCatchState State, IReadOnlyList<TrophyCatchNotice> Notices, bool Preview);
+
+/// <summary>Copies public log facts in the callback; resolves nearby actors on Framework only.
+/// Independent of the personal tracker, collection state, current job and main-screen visibility.</summary>
+internal sealed class TrophyCatchObserver : IDisposable
+{
+    private sealed record Catch(int Session, int RestoreRevision, uint Territory, long At, DateTimeOffset Utc,
+        string Name, ushort World, uint Item, int Quantity);
+    private readonly IChatGui chat;
+    private readonly IFramework framework;
+    private readonly IClientState client;
+    private readonly IPlayerState player;
+    private readonly ICondition conditions;
+    private readonly IObjectTable objects;
+    private readonly IDataManager data;
+    private readonly FishCatalog catalog;
+    private readonly FishPreferences preferences;
+    private readonly IPluginLog log;
+    private readonly TimeProvider clock;
+    private readonly object gate = new();
+    private readonly Queue<Catch> pending = new();
+    private readonly HashSet<uint> validLogs = [];
+    private readonly HashSet<ushort> worlds = [];
+    private readonly List<TrophyCatchNotice> notices = [];
+    private readonly Dictionary<(string Name, ushort World, uint Item), long> recent = [];
+    private IReadOnlyList<FishGuideRow>? rows;
+    private Dictionary<uint, FishGuideRow> byItem = [];
+    private TrophyCatchView view = new(TrophyCatchState.Waiting, [], false);
+    private TrophyCatchSettings? previousSettings;
+    private TrophyCatchState state;
+    private int session = -1, restoreRevision = -1;
+    private uint territory;
+    private long sequence, previewAt;
+    private bool initialized, disposed, failed;
+
+    public TrophyCatchObserver(IChatGui chat, IFramework framework, IClientState client, IPlayerState player,
+        ICondition conditions, IObjectTable objects, IDataManager data, FishCatalog catalog,
+        FishPreferences preferences, IPluginLog log, TimeProvider? clock = null)
+    {
+        this.chat = chat; this.framework = framework; this.client = client; this.player = player;
+        this.conditions = conditions; this.objects = objects; this.data = data; this.catalog = catalog;
+        this.preferences = preferences; this.log = log; this.clock = clock ?? TimeProvider.System;
+        framework.Update += Update;
+        chat.LogMessage += OnLog;
+    }
+
+    public TrophyCatchView View { get { lock (gate) return view; } }
+    public double Age(long at) => clock.GetElapsedTime(at).TotalSeconds;
+
+    // UI heartbeat: preview stops when settings are no longer drawn or the session/restore changes.
+    public void Preview(int expectedSession, int expectedRestoreRevision)
+    {
+        lock (gate)
+            if (!disposed && session == expectedSession && restoreRevision == expectedRestoreRevision)
+                previewAt = clock.GetTimestamp();
+    }
+    public void StopPreview() { lock (gate) previewAt = 0; }
+
+    private bool Live(FishPreferencesView personal) => personal.HasCharacter && client.IsLoggedIn &&
+        player.IsLoaded && player.ContentId == personal.CharacterId && client.TerritoryType != 0 &&
+        !conditions[ConditionFlag.BetweenAreas] && !conditions[ConditionFlag.BetweenAreas51];
+
+    private void Initialize()
+    {
+        var sheet = data.GetExcelSheet<LogMessage>();
+        foreach (var id in new uint[] { 3512, 3559 })
+            if (FishingLogBindings.Evaluate(id, sheet?.GetRowOrDefault(id)?.Text.ToMacroString()).State == FishingLogContractState.Valid)
+                validLogs.Add(id);
+        foreach (var world in data.GetExcelSheet<World>())
+            if (world.RowId is > 0 and <= ushort.MaxValue && world.IsPublic && !world.Name.IsEmpty)
+                worlds.Add((ushort)world.RowId);
+        state = validLogs.Count == 2 ? TrophyCatchState.Ready : validLogs.Count == 1
+            ? TrophyCatchState.Partial : TrophyCatchState.LogUnavailable;
+        initialized = true;
+    }
+
+    private void OnLog(ILogMessage message)
+    {
+        // Log wrappers and their strings are borrowed. Never queue them or any game pointer.
+        if (!framework.IsInFrameworkUpdateThread) return;
+        lock (gate)
+        {
+            var personal = preferences.View;
+            if (disposed || !initialized || !personal.TrophyCatch.Enabled || !validLogs.Contains(message.LogMessageId) ||
+                !Live(personal) || personal.Session != session || personal.SettingsRestoreRevision != restoreRevision ||
+                client.TerritoryType != territory || message.ParameterCount is < 3 or > 8 ||
+                message.SourceEntity is not { IsPlayer: true } source || !worlds.Contains(source.HomeWorldId) ||
+                !message.TryGetIntParameter(0, out var item) || item <= 0) return;
+            var name = source.Name.ExtractText();
+            if (string.IsNullOrWhiteSpace(name) || name.Length > 64 || name.Any(char.IsControl)) return;
+            var quantity = 1;
+            if (message.LogMessageId == 3559 && (!message.TryGetIntParameter(3, out quantity) || quantity is < 1 or > 999)) return;
+            if (pending.Count < 64)
+                pending.Enqueue(new(session, restoreRevision, territory, clock.GetTimestamp(), clock.GetUtcNow(),
+                    name, source.HomeWorldId, (uint)item, quantity));
+        }
+    }
+
+    private void Update(IFramework _)
+    {
+        lock (gate)
+        {
+            if (disposed) return;
+            try { Poll(); failed = false; }
+            catch (Exception ex)
+            {
+                if (!failed) log.Error(ex, "Could not observe trophy catches.");
+                failed = true;
+                pending.Clear(); notices.Clear(); recent.Clear();
+                view = new(TrophyCatchState.LogUnavailable, [], false);
+            }
+        }
+    }
+
+    private void Poll()
+    {
+        if (!initialized) Initialize();
+        var personal = preferences.View;
+        var settings = personal.TrophyCatch;
+        var nextTerritory = client.TerritoryType;
+        if (session != personal.Session || restoreRevision != personal.SettingsRestoreRevision || territory != nextTerritory)
+        {
+            pending.Clear(); notices.Clear(); recent.Clear(); previewAt = 0;
+            session = personal.Session; restoreRevision = personal.SettingsRestoreRevision; territory = nextTerritory;
+        }
+        if (previousSettings is { } old && (old.Enabled != settings.Enabled || old.Audience != settings.Audience))
+        { pending.Clear(); notices.Clear(); recent.Clear(); }
+        previousSettings = settings;
+        if (!Live(personal)) { pending.Clear(); notices.Clear(); recent.Clear(); }
+        if (settings.Enabled && personal.HasCharacter) catalog.RequestLoad();
+        var current = catalog.View;
+        if (!ReferenceEquals(rows, current.Rows))
+        {
+            rows = current.Rows;
+            byItem = rows.Where(row => row.IsDisplayable && row.IsNormalItem && !row.IsOceanFishing &&
+                    row.Grade is FishGrade.Big or FishGrade.Legendary)
+                .GroupBy(row => row.ItemId).Where(group => group.Count() == 1)
+                .ToDictionary(group => group.Key, group => group.Single());
+            pending.Clear(); notices.Clear(); recent.Clear();
+        }
+        notices.RemoveAll(notice => Age(notice.StartedAt) >= 6);
+        foreach (var key in recent.Where(pair => Age(pair.Value) >= 2).Select(pair => pair.Key).ToArray()) recent.Remove(key);
+        while (pending.TryDequeue(out var caught))
+        {
+            if (!settings.Enabled || !Live(personal) || caught.Session != session || caught.RestoreRevision != restoreRevision ||
+                caught.Territory != territory || Age(caught.At) > 2 || !byItem.TryGetValue(caught.Item, out var fish)) continue;
+            var self = player.HomeWorld.RowId == caught.World && player.CharacterName == caught.Name;
+            bool? party = null, friend = null;
+            if (!self)
+            {
+                // Exact name + home world must resolve to one currently loaded nearby player.
+                // Do not infer party/friend membership from a name alone or retain object wrappers.
+                var matches = 0;
+                foreach (var obj in objects)
+                    if (obj is IPlayerCharacter pc && pc.HomeWorld.RowId == caught.World && pc.Name.TextValue == caught.Name)
+                    {
+                        matches++;
+                        var flags = pc.StatusFlags;
+                        party = flags.HasFlag(StatusFlags.PartyMember);
+                        friend = flags.HasFlag(StatusFlags.Friend);
+                    }
+                if (matches != 1) continue;
+            }
+            if (!TrophyCatchAlerts.Includes(settings.Audience, self, party, friend)) continue;
+            var key = (caught.Name, caught.World, caught.Item);
+            if (recent.ContainsKey(key)) continue;
+            recent[key] = caught.At;
+            TimeSpan? elapsed = null;
+            if (fish.Details is { Spot: { } spot } detail && spot.TerritoryId == territory)
+                elapsed = TrophyCatchAlerts.SinceOpening(caught.Utc, FishingAvailability.Find(caught.Utc, detail.Rule, spot.WeatherRates));
+            var message = elapsed is { } duration
+                ? new UiMessage(T.TrophyCatchTimed, caught.Name, fish.Name, (int)duration.TotalMinutes, duration.Seconds, caught.Quantity)
+                : new UiMessage(T.TrophyCatchUntimed, caught.Name, fish.Name, caught.Quantity);
+            if (notices.Count == 3) notices.RemoveAt(0);
+            notices.Add(new(++sequence, fish.IconId, fish.Grade, message, clock.GetTimestamp(), self, party, friend));
+        }
+        var preview = previewAt != 0 && Age(previewAt) < 1;
+        if (view.State != state || view.Preview != preview || !view.Notices.SequenceEqual(notices))
+            view = new(state, notices.ToArray(), preview);
+    }
+
+    public void Dispose()
+    {
+        lock (gate)
+        {
+            disposed = true; pending.Clear(); notices.Clear(); recent.Clear(); previewAt = 0;
+            view = new(TrophyCatchState.Waiting, [], false);
+        }
+        chat.LogMessage -= OnLog;
+        framework.Update -= Update;
+    }
+}

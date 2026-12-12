@@ -30,6 +30,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly FishingRegionObserver fishingRegion;
     private readonly SpawnAlerts spawnAlerts;
     private readonly CurrentSpotAlerts currentSpotAlerts;
+    private readonly TrophyCatchObserver trophyCatches;
     private readonly SpawnAlertOutput alertOutput;
     private readonly SpawnAlertsPanel spawnAlertsPanel;
     private readonly CompactFishObserver compactObserver;
@@ -158,6 +159,10 @@ public sealed class Plugin : IDalamudPlugin
         schedule = new SpawnSchedule(fishCatalog, fishPreferences, fishCollection, fishingRegion, preparationQuery, framework, log);
         recommendations = new(fishCatalog, fishPreferences, fishCollection, framework, log);
         currentSpotAlerts = new(fishingTracker, fishCatalog, fishPreferences, fishCollection, alertOutput, framework, log);
+        trophyCatches = new(chat, framework, clientState, playerState, conditions, objectTable, dataManager,
+            fishCatalog, fishPreferences, log);
+        var trophyCatchPanel = new TrophyCatchPanel(trophyCatches, fishPreferences);
+        var trophyCatchBanner = new TrophyCatchBanner(trophyCatches, fishPreferences, textureProvider);
         spawnAttempts = new(fishingTracker, fishCatalog, fishPreferences, fishCollection, framework);
         alertOutput.ShowDetail = id =>
         {
@@ -173,7 +178,7 @@ public sealed class Plugin : IDalamudPlugin
             new CollectionProgressPanel(collectionProgress, fishCatalog, fishPreferences, collectionFishWindow.Show),
             new SpawnSchedulePanel(schedule, fishCatalog, fishPreferences, textureProvider, detailWindow.Show, fishingMap), backupPanel,
             new FishRecommendationPanel(recommendations, fishCatalog, fishPreferences, fishCollection, detailWindow.Show, fishingMap, textureProvider, itemLinks),
-            fishCollection, guideOpener, new OceanFishingPanel(ocean, fishPreferences, baitStock, baitFinder, textureProvider, spotFishWindow.Toggle), movementGuard);
+            fishCollection, guideOpener, new OceanFishingPanel(ocean, fishPreferences, baitStock, baitFinder, textureProvider, spotFishWindow.Toggle), movementGuard, trophyCatchPanel);
         mainWindow.ShowCompact = compactWindow.Toggle;
         mainWindow.ShowTimer = timerWindow.Toggle;
         var changelogWindow = new ChangelogWindow(fishPreferences);
@@ -192,6 +197,7 @@ public sealed class Plugin : IDalamudPlugin
         windows.AddWindow(collectionFishWindow);
         windows.AddWindow(preparationWindow);
         windows.AddWindow(changelogWindow);
+        windows.AddWindow(trophyCatchBanner);
         pluginInterface.UiBuilder.Draw += DrawWindows;
         pluginInterface.UiBuilder.Draw += baitFinder.DrawOverlay;
         pluginInterface.UiBuilder.OpenMainUi += OpenMainUi;
@@ -246,6 +252,7 @@ public sealed class Plugin : IDalamudPlugin
         baitFinder.Dispose();
         spawnAlerts.Dispose();
         currentSpotAlerts.Dispose();
+        trophyCatches.Dispose();
         spawnAttempts.Dispose();
         detailAccess.Dispose();
         intuitionProgress.Dispose();

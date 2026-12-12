@@ -18,6 +18,7 @@ public sealed class FishPreferencesConfiguration : IPluginConfiguration
     public Dictionary<ulong, FishCollectionBackup> CollectionBackups { get; set; } = [];
     public bool SpawnAlertsEnabled { get; set; }
     public bool CurrentSpotAlertsEnabled { get; set; } = true;
+    public TrophyCatchSettings TrophyCatch { get; set; } = new();
     public int SpawnAlertLeadMinutes { get; set; } = SpawnAlertScheduler.DefaultLeadMinutes;
     public SpawnAlertChannel SpawnAlertChannel { get; set; }
     public ushort SpawnAlertChannelId { get; set; } = (ushort)XivChatType.SystemMessage;

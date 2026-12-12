@@ -198,7 +198,12 @@ $groups = [ordered]@{
         'Dalamud.Game.Inventory.InventoryEventArgTypes.InventoryItemChangedArgs',
         'Dalamud.Game.Gui.ContextMenu.MenuTargetDefault', 'Dalamud.Utility.ItemUtil',
         'Dalamud.Game.ClientState.Statuses.Status', 'Dalamud.Game.ClientState.Statuses.StatusList',
-        'Dalamud.Game.ClientState.Objects.Types.BattleChara'
+        'Dalamud.Game.ClientState.Objects.Types.BattleChara',
+        'Dalamud.Plugin.Services.IObjectTable', 'Dalamud.Game.ClientState.Objects.ObjectTable',
+        'Dalamud.Game.ClientState.Objects.Types.IGameObject', 'Dalamud.Game.ClientState.Objects.Types.GameObject',
+        'Dalamud.Game.ClientState.Objects.Types.ICharacter', 'Dalamud.Game.ClientState.Objects.Types.Character',
+        'Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter', 'Dalamud.Game.ClientState.Objects.SubKinds.PlayerCharacter',
+        'Dalamud.Game.ClientState.Objects.Enums.StatusFlags'
     )
     'FFXIVClientStructs.dll' = @(
         'FFXIVClientStructs.FFXIV.Client.System.Framework.Framework',

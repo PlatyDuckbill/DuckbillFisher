@@ -41,6 +41,7 @@
 | 공통 표시 | FishRowRenderer, FishDetailPanel, FishingConditionPanel, UiWidgets | 표시·선택 전달, 게임 조회/예측을 가져오지 않음 |
 | UI 배율 | UiScale, MainWindow, FishPreferences | WindowSystem 그리기에만 글자/스타일 배율 적용 후 finally로 원복. 게임 미끼 UI overlay는 범위 밖 |
 | 로컬 출력 | SpawnAlerts, SpawnAlertOutput, FishingMapService, FishingItemLinkService, FishGuideOpenService | 채팅/SE와 명시적 클릭 처리, 서버 송신 없음 |
+| 어획 배너 | Core TrophyCatchAlerts, Plugin TrophyCatchObserver/TrophyCatchBanner/TrophyCatchPanel | 공개 LogMessage3512/3559의 낚은 사람·Item/수량을 콜백에서 복사하고 Framework에서 현재 주변 플레이어의 이름+홈월드/StatusFlags를 대조한다. 기존 본인 기록과 독립이며 유한 자체 시간·날씨 구간만 경과를 표시한다. 단조6초/최대3개, 세션/지역/복원·범위 변경/종료 시 폐기. Draw는 관리 snapshot과 번역만 소비하며 schema27 공통 설정/백업에 위치·범위를 저장 |
 | 커스텀 WAV | CustomAlertSound, SpawnAlertsPanel | 전용 스레드의 Windows MCI alias/임시 복사본, 관리 요청·세대·상태만 공유 |
 | 어종별 개인 기록 | FishPersonalRecord, FishPersonalPanel, FishPreferences | 어종 ID별 공통 메모/수동 횟수/프리셋ID.64개 초안·명시적 저장/적용, 세션/복원 세대·필드별 요청·충돌/실패 보존. 백업 포함 |
 | 터주 회차 집계 | SpawnAttemptObserver, FishPreferences.RecordSpawnAttempts | 현재 식별 낚시터/시작을 아는 진행 시전과 자체 시간·날씨의 유한 구간. 공통 개인 기록의 횟수+회차 종료 UTC를 함께 저장. 수동 보정은 회차 기록 보존 |

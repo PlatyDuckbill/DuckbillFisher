@@ -29,6 +29,7 @@ internal sealed class MainWindow : Window
     private readonly FishCollectionObserver collection;
     private readonly FishGuideOpenService guideOpener;
     private readonly NativeFishingMovementGuard movementGuard;
+    private readonly TrophyCatchPanel trophyCatchPanel;
     public Action? ShowCompact { get; set; }
     public Action? ShowTimer { get; set; }
     public Action? ShowChangelog { get; set; }
@@ -49,7 +50,8 @@ internal sealed class MainWindow : Window
         SpawnAlertsPanel spawnAlerts, FishPreferences preferences, Action languageChanged,
         FishingHistoryBrowser fishingHistory, CollectionProgressPanel collectionProgress, SpawnSchedulePanel schedule,
         SettingsBackupPanel backup, FishRecommendationPanel recommendations, FishCollectionObserver collection,
-        FishGuideOpenService guideOpener, OceanFishingPanel ocean, NativeFishingMovementGuard movementGuard) : base("DuckbillFisher###DuckbillFisher.Main")
+        FishGuideOpenService guideOpener, OceanFishingPanel ocean, NativeFishingMovementGuard movementGuard,
+        TrophyCatchPanel trophyCatchPanel) : base("DuckbillFisher###DuckbillFisher.Main")
     {
         this.observer = observer;
         this.fishGuide = fishGuide;
@@ -66,6 +68,7 @@ internal sealed class MainWindow : Window
         this.guideOpener = guideOpener;
         this.ocean = ocean;
         this.movementGuard = movementGuard;
+        this.trophyCatchPanel = trophyCatchPanel;
         UiText.SetLanguage(preferences.View.Language);
         markerLabels = Markers.Select(key => UiText.Get(key)).ToArray();
         languageChanged();
@@ -87,7 +90,7 @@ internal sealed class MainWindow : Window
         guideOpener.Request(preferences.View);
         ShowUnreadChangelog?.Invoke();
     }
-    public override void OnClose() { schedule.SetActive(false); recommendations.SetActive(false); ocean.SetActive(false); backup.CloseDialogs(); }
+    public override void OnClose() { schedule.SetActive(false); recommendations.SetActive(false); ocean.SetActive(false); backup.CloseDialogs(); trophyCatchPanel.StopPreview(); }
 
     public override void Draw()
     {
@@ -103,6 +106,7 @@ internal sealed class MainWindow : Window
         fishList.DeveloperMode = settings.DeveloperMode;
         spawnAlerts.DeveloperMode = settings.DeveloperMode;
         DrawNavigation(settings.DeveloperMode);
+        if (selectedPage != MainPage.Settings) trophyCatchPanel.StopPreview();
         UiWidgets.GuideWarning(collection.View, settings, guideOpener);
         schedule.SetActive(selectedPage == MainPage.Schedule);
         recommendations.SetActive(selectedPage == MainPage.Recommendations);
@@ -343,6 +347,8 @@ internal sealed class MainWindow : Window
             preferences.SetSpawnAlerts(settings.SpawnAlertsEnabled, settings.SpawnAlertLeadMinutes, settings.SpawnAlertChannel,
                 settings.SpawnAlertSound, settings.SpawnAlertAudience, settings.RemoveFavoriteOnRegistration, currentSpot);
         UiWidgets.Tooltip(UiText.Get(T.SpotAlertsHelp));
+        ImGui.Spacing();
+        trophyCatchPanel.Draw(settings);
         ImGui.EndDisabled();
         if (changed) preferences.SetInterface((UiLanguage)language, developer);
         if (settings.Error is { } error) ImGui.TextWrapped(error.Display);

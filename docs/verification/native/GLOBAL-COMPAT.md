@@ -1,5 +1,13 @@
 # 글로벌·공식 저장소 호환성 조사
 
+## 주변 어획과 관계 판정 개발본 (2026-12-12)
+
+- 환경: KR 게임2026.11.25·Dalamud15.0.4.1 (`2e0b09cf575863eff977bcc8eed44303886f1449`), 글로벌 게임2026.11.03·Dalamud15.0.4.0 (`12e318c1936e449e5883faa61214eb2ced478349`). 설치 DLL 양쪽의 LogMessage/LogMessageEntity·Character/PlayerCharacter getter와 ChatGui.UpdateDetour의 IL을 대조했다. 어획3512/3559는 양쪽 시트에서 source 인물과 Item 매개변수0을 공유하고,3559는 매개변수3에 수량을 전달한다. 기존 `FishingLogBindings`의 Item 결합·수량num4 계약을 그대로 사용한다.29개 로그×5언어 검사에서 유효145/145·이전 기준선 변경0이다.
+- API: `ILogMessage.SourceEntity`의 IsPlayer·Name·HomeWorldId, `TryGetIntParameter`, `IObjectTable`의 `IPlayerCharacter.Name/HomeWorld/StatusFlags`만 사용한다. 이름+홈월드의 유일한 현재 플레이어를 확인한 뒤 PartyMember/Friend를 선택한다. 관계 플래그 하나를 어획 성공으로 간주하지 않으며 성공은 검증된 어획 로그만 근거로 삼는다. 공개 World 시트의 공개/이름이 있는 월드 ID와 카탈로그의 유일한 일반 터주 Item도 교차 확인한다. source나 객체가 불명확하면 해당 알림을 버린다. 전체는 로드된 주변 객체+수신 로그 범위이며 지역 전체를 수집하는 기능이 아니다.
+- 소스/라이선스: [Dalamud Character 고정 소스](https://github.com/goatcorp/Dalamud/blob/12e318c1936e449e5883faa61214eb2ced478349/Dalamud/Game/ClientState/Objects/Types/Character.cs)와 [라이선스](https://github.com/goatcorp/Dalamud/blob/12e318c1936e449e5883faa61214eb2ced478349/LICENSE)(AGPLv3)를 API 의미 확인에 사용했다. 내부 관계 읽기는 [KR ClientStructs](https://github.com/ottermandias/FFXIVClientStructs/blob/a4ca471dab04374a13821aaaba1fdf953dd19322/FFXIVClientStructs/FFXIV/Client/Game/Character/Character.cs)·[글로벌 ClientStructs](https://github.com/aers/FFXIVClientStructs/blob/80cb4a7b7e11a6702e2eb8839afd301a918c638e/FFXIVClientStructs/FFXIV/Client/Game/Character/Character.cs)의 같은 선언과 설치 DLL 양쪽의 생성 getter IL을 대조했다. IsPartyMember/IsFriend는 실행 중 ClientStructs가 제공하는 RelationFlags getter이며 플러그인은 공개 StatusFlags만 소비한다. 외부 구현 코드/게임 문장/새 오프셋·시그니처/라이브러리를 도입하거나 복제하지 않았다.
+- 스레드/수명: 설치 ChatGui.UpdateDetour는 LogMessageQueue의 아직 보지 않은 항목만 콜백으로 전달하고 original Update 전에 빌린 wrapper 포인터를 비운다. 기존 API 문서의 콜백 수명을 지켜 문자열/정수/UTC만 복사한다. 콜백은 공개 IsInFrameworkUpdateThread(실제 bound-thread 검사)를 확인하며, 객체/관계 읽기는 Framework.Update 안에서만 수행한다. 포인터/객체 wrapper를 저장하지 않고 Draw에서는 게임 객체·시트·예측을 조회하지 않는다. 새 직접 네이티브 접근/후크/게임 실행/서버 송신은 없다.
+- 실패/검사: 계약이 어긋난 로그만 제외하며 한 ID만 유효하면 Partial이다. 수명·신원·세션·지역·자료 불일치는 해당 어획을 폐기하고 본인 기록/수동 수집 상태는 유지한다. 양쪽 Debug·리소스 검사와 사용 멤버380개 Breaking0/Uncovered0을 확인했고, Review3은 기존 UI 루트 크기 차이다. 실제 주변 로그 수신·본인/관계별 필터·인게임 렌더/저장/재로드는 [확인 순서](../alerts/SPAWN-ALERTS.md#터주-어획-배너-개발본-2026-12-12)에 따라 모두 대기다.
+
 ## 도감 agent 종료 계약 조사 (2026-12-10)
 
 - 사용자는 한 번 자동 동기화된 직후 재시도하면 실패하고, 수동 도감 열기도 첫 입력에는 반응하지 않다가 두 번째 입력에 표시된다고 설명했다. 단순 대기 시간보다 화면 숨김과 agent 활성 상태의 불일치를 확인할 필요가 있는 재현 패턴이다. 실제 활성 값은 아직 수집하지 않았으므로 원인 확정으로 기록하지 않는다.

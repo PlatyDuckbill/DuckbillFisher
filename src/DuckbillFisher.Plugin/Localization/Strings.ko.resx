@@ -1311,4 +1311,25 @@
   <data name="ChangelogHistoryCompactRows" xml:space="preserve"><value>낚시 기록을 한 줄 표로 정리하고 타이머·기록의 툴팁을 줄였습니다.</value></data>
   <data name="ChangelogFishDoubleClickLinks" xml:space="preserve"><value>목록의 물고기를 더블클릭하면 로컬 채팅에 아이템 링크를 표시합니다.</value></data>
   <data name="ChangelogSpotAlertConvenience" xml:space="preserve"><value>현재 낚시터의 미수집 터주 출현 알림을 설정의 ‘낚시 편의’에서 켜고 끌 수 있습니다.</value></data>
+  <data name="TrophyCatchTitle" xml:space="preserve"><value>터주 어획 배너</value></data>
+  <data name="TrophyCatchEnabled" xml:space="preserve"><value>터주·터주왕 어획 표시</value></data>
+  <data name="TrophyCatchHint" xml:space="preserve"><value>선택한 주변 사람의 어획이 확인되면 내 화면에 6초 동안 표시합니다. 메인 화면이 닫혀 있거나 다른 직업이어도 동작합니다. 어종 자체의 시간·날씨 출현 시작을 알 때만 실제 시간 기준 경과를 표시하며, 개인 직감과 물고기의 눈 사용은 추측하지 않습니다. 미리보기에는 예시 이름을 사용합니다.</value></data>
+  <data name="TrophyCatchAudience" xml:space="preserve"><value>표시 범위</value></data>
+  <data name="TrophyCatchSelf" xml:space="preserve"><value>나</value></data>
+  <data name="TrophyCatchParty" xml:space="preserve"><value>파티원</value></data>
+  <data name="TrophyCatchFriends" xml:space="preserve"><value>친구</value></data>
+  <data name="TrophyCatchAll" xml:space="preserve"><value>전체</value></data>
+  <data name="TrophyCatchAudienceHint" xml:space="preserve"><value>나·파티원·친구를 함께 선택할 수 있습니다. 전체는 본인과 관측 가능한 주변 플레이어 모두를 포함하며 개별 선택을 대신합니다. 개별 범위를 선택하면 전체가 해제됩니다. 아무것도 선택하지 않으면 어획을 표시하지 않습니다. 신원이나 관계를 확인할 수 없는 대상은 제외합니다.</value></data>
+  <data name="TrophyCatchOffsetX" xml:space="preserve"><value>X 오프셋</value></data>
+  <data name="TrophyCatchOffsetY" xml:space="preserve"><value>Y 오프셋</value></data>
+  <data name="TrophyCatchPositionHint" xml:space="preserve"><value>화면 상단 중앙의 기본 위치에서 화면 픽셀 단위로 이동합니다. X는 양수일 때 오른쪽, Y는 양수일 때 아래로 움직입니다. 입력 범위는 -4000~4000이며 배너는 화면 안에 머무릅니다. 미리보기를 켜 놓고 조절할 수 있습니다. 설정을 닫거나 다른 화면으로 이동하면 미리보기가 종료됩니다.</value></data>
+  <data name="TrophyCatchPreview" xml:space="preserve"><value>위치 미리보기</value></data>
+  <data name="TrophyCatchPreviewStop" xml:space="preserve"><value>미리보기 종료</value></data>
+  <data name="TrophyCatchResetPosition" xml:space="preserve"><value>기본 위치로</value></data>
+  <data name="TrophyCatchPreviewLabel" xml:space="preserve"><value>위치 미리보기 · 예시 어획</value></data>
+  <data name="TrophyCatchPreviewPlayer" xml:space="preserve"><value>예시 낚시꾼</value></data>
+  <data name="TrophyCatchPreviewFish" xml:space="preserve"><value>예시 터주왕</value></data>
+  <data name="TrophyCatchTimed" xml:space="preserve"><value>{0} 님이 출현 후 {2}분 {3:00}초 만에 {1} ×{4}마리를 낚았습니다!</value></data>
+  <data name="TrophyCatchUntimed" xml:space="preserve"><value>{0} 님이 {1} ×{2}마리를 낚았습니다!</value></data>
+  <data name="TrophyCatchUnavailable" xml:space="preserve"><value>일부 어획 정보를 확인할 수 없습니다({0}). 위치 미리보기는 사용할 수 있습니다.</value></data>
 </root>

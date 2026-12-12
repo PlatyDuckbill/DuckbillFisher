@@ -19,6 +19,7 @@ internal sealed record FishPreferencesView(int Revision, int Session, bool HasCh
     internal ulong CharacterId { get; init; }
     public bool SpawnAlertsEnabled { get; init; }
     public bool CurrentSpotAlertsEnabled { get; init; } = true;
+    public TrophyCatchSettings TrophyCatch { get; init; } = new();
     public int SpawnAlertLeadMinutes { get; init; } = SpawnAlertScheduler.DefaultLeadMinutes;
     public XivChatType SpawnAlertChannel { get; init; } = XivChatType.SystemMessage;
     public int SpawnAlertSound { get; init; }
@@ -85,6 +86,7 @@ internal sealed class FishPreferences : IDisposable
     private CompactViewSettings? pendingCompact;
     private SpawnScheduleSettings? pendingSchedule;
     private TimerEdit? pendingTimer;
+    private (TrophyCatchSettings Settings, int Session, int RestoreRevision)? pendingTrophyCatch;
     private bool? pendingSpotFishHideCaught;
     private string? pendingCustomSoundPath;
     private Version? pendingChangelogVersion;
@@ -339,6 +341,14 @@ internal sealed class FishPreferences : IDisposable
             if (!disposed && writable && path.Length <= 4096) pendingCustomSoundPath = path;
     }
 
+    public void SetTrophyCatch(TrophyCatchSettings settings, int expectedSession, int restoreRevision)
+    {
+        lock (gate)
+            if (!disposed && writable && settings.IsValid() && expectedSession == view.Session &&
+                restoreRevision == view.SettingsRestoreRevision)
+                pendingTrophyCatch = (settings, expectedSession, restoreRevision);
+    }
+
     // Called only after the KR registration contract/item/session checks, never by a guide scan or manual edit.
     public void OnFishRegistered(uint fishId, int expectedSession)
     {
@@ -533,6 +543,7 @@ internal sealed class FishPreferences : IDisposable
                     pendingCompact = null;
                     pendingSchedule = null;
                     pendingTimer = null;
+                    pendingTrophyCatch = null;
                     pendingSpotFishHideCaught = null;
                     pendingCustomSoundPath = null;
                     CancelPersonalEdits();
@@ -541,10 +552,19 @@ internal sealed class FishPreferences : IDisposable
                     foreach (var edit in manualEdits) pending.Enqueue(edit);
                 }
             }
-            if (pending.Count == 0 && pendingPersonal.Count == 0 && pendingAlerts is null && pendingFishAlerts.Count == 0 && pendingCatalog is null && pendingPreset is null && pendingInterface is null && pendingUiScale is null && pendingTheme is null && pendingAppearance is null && pendingCompact is null && pendingSchedule is null && pendingTimer is null && pendingSpotFishHideCaught is null && pendingCustomSoundPath is null && pendingChangelogVersion is null)
+            if (pending.Count == 0 && pendingPersonal.Count == 0 && pendingAlerts is null && pendingFishAlerts.Count == 0 && pendingCatalog is null && pendingPreset is null && pendingInterface is null && pendingUiScale is null && pendingTheme is null && pendingAppearance is null && pendingCompact is null && pendingSchedule is null && pendingTimer is null && pendingTrophyCatch is null && pendingSpotFishHideCaught is null && pendingCustomSoundPath is null && pendingChangelogVersion is null)
                 return;
             var candidate = CopyConfiguration();
             var changed = false;
+            if (pendingTrophyCatch is { } trophy)
+            {
+                if (trophy.Session == view.Session && trophy.RestoreRevision == view.SettingsRestoreRevision)
+                {
+                    changed |= candidate.TrophyCatch != trophy.Settings;
+                    candidate.TrophyCatch = trophy.Settings;
+                }
+                pendingTrophyCatch = null;
+            }
             var timerEdited = pendingTimer is { } queuedTimer && queuedTimer.Session == view.Session && queuedTimer.RestoreRevision == view.SettingsRestoreRevision;
             var personalEdited = pendingPersonal.Count > 0;
             FishPersonalResult? personalResult = null;
@@ -770,6 +790,7 @@ internal sealed class FishPreferences : IDisposable
             CollectionSavedUtc = backup?.UpdatedUtc,
             CharacterId = characterId, SpawnAlertsEnabled = configuration.SpawnAlertsEnabled,
             CurrentSpotAlertsEnabled = configuration.CurrentSpotAlertsEnabled,
+            TrophyCatch = configuration.TrophyCatch,
             SpawnAlertLeadMinutes = configuration.SpawnAlertLeadMinutes,
             SpawnAlertChannel = (XivChatType)configuration.SpawnAlertChannelId, SpawnAlertSound = configuration.SpawnAlertSound,
             CustomAlertSoundPath = configuration.CustomAlertSoundPath,
@@ -800,6 +821,7 @@ internal sealed class FishPreferences : IDisposable
         Characters = configuration.Characters.ToDictionary(pair => pair.Key, pair => new Dictionary<uint, bool>(pair.Value)),
         SpawnAlertsEnabled = configuration.SpawnAlertsEnabled,
         CurrentSpotAlertsEnabled = configuration.CurrentSpotAlertsEnabled,
+        TrophyCatch = configuration.TrophyCatch,
         SpawnAlertLeadMinutes = configuration.SpawnAlertLeadMinutes,
         SpawnAlertChannelId = configuration.SpawnAlertChannelId, SpawnAlertSound = configuration.SpawnAlertSound,
         CustomAlertSoundPath = configuration.CustomAlertSoundPath,
@@ -856,6 +878,7 @@ internal sealed class FishPreferences : IDisposable
             pendingCompact = null;
             pendingSchedule = null;
             pendingTimer = null;
+            pendingTrophyCatch = null;
             pendingSpotFishHideCaught = null;
             pendingCustomSoundPath = null;
             pendingChangelogVersion = null;

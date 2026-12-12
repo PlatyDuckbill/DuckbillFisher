@@ -12,6 +12,7 @@ internal sealed class CommonSettingsBackup
     public required HashSet<uint> Favorites { get; set; } = [];
     public required bool SpawnAlertsEnabled { get; set; }
     public bool CurrentSpotAlertsEnabled { get; set; } = true;
+    public TrophyCatchSettings TrophyCatch { get; set; } = new();
     public required int SpawnAlertLeadMinutes { get; set; } = SpawnAlertScheduler.DefaultLeadMinutes;
     public required ushort SpawnAlertChannelId { get; set; } = (ushort)XivChatType.SystemMessage;
     public required int SpawnAlertSound { get; set; }
@@ -39,6 +40,7 @@ internal sealed class CommonSettingsBackup
     {
         Favorites = [.. value.Favorites], SpawnAlertsEnabled = value.SpawnAlertsEnabled,
         CurrentSpotAlertsEnabled = value.CurrentSpotAlertsEnabled,
+        TrophyCatch = value.TrophyCatch,
         SpawnAlertLeadMinutes = value.SpawnAlertLeadMinutes, SpawnAlertChannelId = value.SpawnAlertChannelId,
         SpawnAlertSound = value.SpawnAlertSound, CustomAlertSoundPath = value.CustomAlertSoundPath,
         SpawnAlertAudience = value.SpawnAlertAudience, RemoveFavoriteOnRegistration = value.RemoveFavoriteOnRegistration,
@@ -55,6 +57,7 @@ internal sealed class CommonSettingsBackup
         target.Favorites = [.. Favorites];
         target.SpawnAlertsEnabled = SpawnAlertsEnabled;
         target.CurrentSpotAlertsEnabled = CurrentSpotAlertsEnabled;
+        target.TrophyCatch = TrophyCatch;
         target.SpawnAlertLeadMinutes = SpawnAlertLeadMinutes;
         target.SpawnAlertChannelId = SpawnAlertChannelId;
         target.SpawnAlertSound = SpawnAlertSound;
@@ -80,7 +83,7 @@ internal sealed class CommonSettingsBackup
 
     public bool IsValid(int version)
     {
-        if (!FishPersonalRecord.ValidEntries(PersonalRecords) || Favorites is null || Catalog?.IsValid() != true || Compact?.IsValid() != true ||
+        if (TrophyCatch?.IsValid() != true || !FishPersonalRecord.ValidEntries(PersonalRecords) || Favorites is null || Catalog?.IsValid() != true || Compact?.IsValid() != true ||
             Schedule?.IsValid() != true || Timer?.IsValid() != true || FishAlertLeadMinutes is null ||
             CatalogPresets is null || CatalogPresets.Count > CatalogPreset.MaxCount ||
             CatalogPresets.Any(preset => preset is null || preset.Id == Guid.Empty ||
