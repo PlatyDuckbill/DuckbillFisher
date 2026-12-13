@@ -31,26 +31,9 @@
 | 최근 별도 Debug | .cache/item-tooltip-kr-build/DuckbillFisher.dll · 글로벌 .cache/item-tooltip-global-build/DuckbillFisher.dll (어종 아이템 툴팁 수집 체크) |
 | 0.10.8.0 고정 Release | .cache/release-validation/0.10.8.0/DuckbillFisher.dll · artifacts/share/0.10.8.0/DuckbillFisher-0.10.8.0.zip · Release480491436 공개 |
 | 0.10.7.2 고정 Release | .cache/release-validation/0.10.7.2/DuckbillFisher.dll · artifacts/share/0.10.7.2/DuckbillFisher-0.10.7.2.zip · Release480261311 공개 |
-| 0.10.7.1 고정 Release | .cache/release-validation/0.10.7.1/DuckbillFisher.dll · artifacts/share/0.10.7.1/DuckbillFisher-0.10.7.1.zip · Release480146546 공개 |
-| 0.10.7.0 고정 Release | .cache/release-validation/0.10.7.0/DuckbillFisher.dll · artifacts/share/0.10.7.0/DuckbillFisher-0.10.7.0.zip · Release479265605 공개 |
-| 0.10.6.0 고정 Release | .cache/release-validation/0.10.6.0/DuckbillFisher.dll · artifacts/share/0.10.6.0/DuckbillFisher-0.10.6.0.zip · Release475507193 공개 |
-| 0.10.5.2 고정 Release | .cache/release-validation/0.10.5.2/DuckbillFisher.dll · artifacts/share/0.10.5.2/DuckbillFisher-0.10.5.2.zip · Release458075415 공개 |
-| 0.10.5.1 고정 Release | .cache/release-validation/0.10.5.1/DuckbillFisher.dll · artifacts/share/0.10.5.1/DuckbillFisher-0.10.5.1.zip · Release448610250 공개 |
-| 0.10.5.0 고정 Release | .cache/release-validation/0.10.5.0/DuckbillFisher.dll · artifacts/share/0.10.5.0/DuckbillFisher-0.10.5.0.zip · Release447316908 공개 |
-| 0.10.4.0 고정 Release | .cache/release-validation/0.10.4.0/DuckbillFisher.dll · artifacts/share/0.10.4.0/DuckbillFisher-0.10.4.0.zip · Release447082107 공개 |
-| 0.10.3.0 고정 Release | .cache/release-validation/0.10.3.0/DuckbillFisher.dll · artifacts/share/0.10.3.0/DuckbillFisher-0.10.3.0.zip · Release447057672 공개 |
-| 0.10.2.0 고정 Release | .cache/release-validation/0.10.2.0/DuckbillFisher.dll · artifacts/share/0.10.2.0/DuckbillFisher-0.10.2.0.zip · Release446164726 공개 |
-| 0.10.1.0 고정 Release | .cache/release-validation/0.10.1.0/DuckbillFisher.dll · artifacts/share/0.10.1.0/DuckbillFisher-0.10.1.0.zip · Release446130476 공개 |
-| 0.10.0.2 고정 Release | .cache/release-validation/0.10.0.2/DuckbillFisher.dll · artifacts/share/0.10.0.2/DuckbillFisher-0.10.0.2.zip · Release446066338 공개 |
-| 0.10.0.1 고정 Release | .cache/release-validation/0.10.0.1-final/DuckbillFisher.dll · artifacts/share/0.10.0.1-final/DuckbillFisher-0.10.0.1.zip · Release445981172 공개 |
-| 0.10.0.0 고정 Release | .cache/release-validation/0.10.0.0/DuckbillFisher.dll · artifacts/share/0.10.0.0/DuckbillFisher-0.10.0.0.zip · Release445678721 공개 |
-| 0.9.0.0 고정 Release 추출본 | .cache/release-validation/0.9.0.0-rc2/DuckbillFisher.dll · Release436487263 |
-| 0.9.0.0 고정 ZIP | artifacts/share/0.9.0.0-rc2/DuckbillFisher-0.9.0.0.zip · SHA256 536DB092BE1F8B5DEE6C6D651DE502DE838A946F31C22CAD1EF8AEBE6418C84B |
-| 이전0.8.0.0 고정 Release 추출본 | .cache/release-validation/0.8.0.0/DuckbillFisher.dll · Release435190222 게시 |
-| 0.8.0.0 고정 ZIP | artifacts/share/0.8.0.0/DuckbillFisher-0.8.0.0.zip · SHA256 824959EACC780B1973D9443773F23DF7A917575A9EB91DB90F773EE66C6475B8 |
 | KR 15.0.3.9 대조 보고서 | .cache/compat-15.0.3.9/metadata.json |
 
-0.6.0.1 이전 버전의 추출 DLL/ZIP/해시 경로는 각 [Release 기록](verification/README.md#배포와-호환성)에 있다. 참조/캐시 DLL은 Git에 없다. 다른 PC에서는 정확한 지원 배포판과 실제 경로를 확인한다. 최소 참조가 없다고 현재 참조로 Release를 조용히 대체하지 않는다. 같은 프로젝트의 참조별 빌드는 순서대로 하며 명령은 WORKFLOW에 한 곳만 유지한다.
+표에서 생략한 이전 버전의 추출 DLL/ZIP/해시 경로는 각 [Release 기록](verification/README.md#배포와-호환성)에 있다. 참조/캐시 DLL은 Git에 없다. 다른 PC에서는 정확한 지원 배포판과 실제 경로를 확인한다. 최소 참조가 없다고 현재 참조로 Release를 조용히 대체하지 않는다. 같은 프로젝트의 참조별 빌드는 순서대로 하며 명령은 WORKFLOW에 한 곳만 유지한다.
 
 ## 개발본과 게시본 구분
 
