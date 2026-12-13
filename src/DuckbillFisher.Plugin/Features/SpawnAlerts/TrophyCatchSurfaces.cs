@@ -12,41 +12,44 @@ internal static class TrophyCatchSurfaces
         var draw = ImGui.GetWindowDrawList();
         uint Paint(Vector4 color) => ImGui.GetColorU32(color with { W = color.W * animation.Opacity });
         var width = end.X - start.X;
-        draw.AddRectFilledMultiColor(start, end, Paint(new(.8f, .94f, 1, .09f)),
-            Paint(new(.8f, .94f, 1, .025f)), Paint(new(.8f, .94f, 1, .09f)), Paint(new(.8f, .94f, 1, .025f)));
-        for (var i = 0; i < 5; i++)
+        // A cool frosted upper surface and deeper lower edge give the mist some depth.
+        draw.AddRectFilledMultiColor(start, end, Paint(new(.8f, .94f, 1, .1f)),
+            Paint(new(.8f, .94f, 1, .035f)), Paint(new(.01f, .04f, .09f, .16f)), Paint(new(.01f, .04f, .09f, .1f)));
+        for (var i = 0; i < 3; i++)
         {
-            var x = start.X + width * (i + .5f) / 5 + unit * MathF.Sin((float)age * .8f + i) * .3f;
+            var x = start.X + width * (.18f + i * .32f) + unit * MathF.Sin((float)age * .65f + i) * .25f;
             var y = i % 2 == 0 ? start.Y : end.Y;
-            draw.AddCircleFilled(new(x, y), unit * (1.8f + i % 3 * .5f), Paint(new(.78f, .92f, 1, .028f)), 48);
+            MistGlow(draw, new(x, y), new(width * .2f, unit * 1.6f), .035f * animation.Opacity);
         }
-        draw.AddRect(start + new Vector2(unit * .18f), end - new Vector2(unit * .18f),
-            Paint(new(.8f, .94f, 1, .42f)), unit * .45f);
+        // One separated inner rim replaces the two nearly coincident outlines.
+        draw.AddRect(start + new Vector2(unit * .38f), end - new Vector2(unit * .38f),
+            Paint(new(.8f, .94f, 1, legendary ? .38f : .26f)), unit * .28f, ImDrawFlags.None, unit * .045f);
+        draw.AddLine(start + new Vector2(unit * .8f, unit * .14f), new(fish.X + unit * 2, start.Y + unit * .14f),
+            Paint(new(.82f, .95f, 1, .7f)), unit * .06f);
+        draw.AddLine(new(icon.X - unit * 2, start.Y + unit * .14f), new(end.X - unit * .8f, start.Y + unit * .14f),
+            Paint(new(.82f, .95f, 1, .7f)), unit * .06f);
 
-        // Soft water light behind both pieces of artwork gives the item the same weight as the rising fish.
-        // Nested low-alpha discs make a diffuse glow, with no ring or capture marker.
         var duration = legendary ? 4.6f : 3.2f;
         var strength = Math.Clamp((float)age / .2f, 0, 1) * Math.Clamp((duration - (float)age) / .9f, 0, 1);
-        for (var side = 0; side < 2; side++)
-        {
-            var center = side == 0 ? fish : icon;
-            for (var i = 0; i < 8; i++)
-            {
-                var radius = unit * (3.3f - i * .3f) * (legendary ? 1.2f : 1);
-                var alpha = (legendary ? .011f : .007f) * (.35f + strength * .65f) + animation.Flash * .008f;
-                draw.AddCircleFilled(center, radius, Paint(new(.6f, .88f, 1, alpha)), 48);
-            }
-        }
-        // Broad, short washes of reflected water light celebrate the catch without a sweeping stripe.
+        var alpha = ((legendary ? .14f : .09f) * (.35f + strength * .65f) + animation.Flash * .06f) * animation.Opacity;
+        var size = legendary ? 1.2f : 1;
+        MistGlow(draw, fish, new Vector2(unit * 3.4f, unit * 2.2f) * size, alpha);
+        MistGlow(draw, icon, new Vector2(unit * 2.9f, unit * 2.5f) * size, alpha * .9f);
+
+        // Reflections brighten the illustrations and fade inward, leaving the caption's contrast steady.
+        var middle = (fish.X + icon.X) / 2;
+        var leftEnd = Math.Min(middle, fish.X + unit * 2.1f);
+        var rightStart = Math.Max(middle, icon.X - unit * 2.3f);
         var swells = legendary ? 3 : 2;
         for (var i = 0; i < swells; i++)
         {
             var p = (float)(age - .18 - i * .4);
             if (p is < 0 or > .95f) continue;
-            var alpha = MathF.Sin(p / .95f * MathF.PI) * (legendary ? .12f : .075f);
-            draw.AddRectFilledMultiColor(start, end, Paint(new(.55f, .84f, 1, alpha)),
-                Paint(new(.7f, .92f, 1, alpha * .15f)), Paint(new(.7f, .92f, 1, alpha)),
-                Paint(new(.55f, .84f, 1, alpha * .15f)));
+            var wash = MathF.Sin(p / .95f * MathF.PI) * (legendary ? .12f : .075f);
+            draw.AddRectFilledMultiColor(start, new(leftEnd, end.Y), Paint(new(.55f, .84f, 1, wash)),
+                Paint(new(.7f, .92f, 1, 0)), Paint(new(.7f, .92f, 1, 0)), Paint(new(.55f, .84f, 1, wash * .65f)));
+            draw.AddRectFilledMultiColor(new(rightStart, start.Y), end, Paint(new(.55f, .84f, 1, 0)),
+                Paint(new(.7f, .92f, 1, wash * .75f)), Paint(new(.7f, .92f, 1, wash)), Paint(new(.55f, .84f, 1, 0)));
         }
     }
 
@@ -120,6 +123,44 @@ internal static class TrophyCatchSurfaces
             var x = start.X + (width + band) * animation.Sweep - band;
             draw.AddRectFilledMultiColor(new(x, start.Y), new(x + band, end.Y),
                 Glow(0), Glow(.16f), Glow(.015f), Glow(0));
+        }
+    }
+
+    private static void MistGlow(ImDrawListPtr draw, Vector2 center, Vector2 radius, float opacity)
+    {
+        // A single shared mesh interpolates alpha continuously instead of stacking translucent discs.
+        const int rings = 6, segments = 40;
+        draw.PrimReserve(segments * 3 + (rings - 1) * segments * 6, 1 + rings * segments);
+        var first = draw.VtxCurrentIdx;
+        var uv = ImGui.GetFontTexUvWhitePixel();
+        void Triangle(int a, int b, int c)
+        {
+            draw.PrimWriteIdx((ushort)(first + a));
+            draw.PrimWriteIdx((ushort)(first + b));
+            draw.PrimWriteIdx((ushort)(first + c));
+        }
+        for (var i = 0; i < segments; i++) Triangle(0, 1 + i, 1 + (i + 1) % segments);
+        for (var ring = 1; ring < rings; ring++)
+        {
+            var inner = 1 + (ring - 1) * segments;
+            var outer = 1 + ring * segments;
+            for (var i = 0; i < segments; i++)
+            {
+                var next = (i + 1) % segments;
+                Triangle(inner + i, outer + i, outer + next);
+                Triangle(inner + i, outer + next, inner + next);
+            }
+        }
+        draw.PrimWriteVtx(center, uv, ImGui.GetColorU32(new Vector4(.6f, .88f, 1, opacity)));
+        for (var ring = 1; ring <= rings; ring++)
+        {
+            var fraction = ring / (float)rings;
+            var color = ImGui.GetColorU32(new Vector4(.6f, .88f, 1, opacity * (1 - fraction) * (1 - fraction)));
+            for (var i = 0; i < segments; i++)
+            {
+                var angle = i * MathF.Tau / segments;
+                draw.PrimWriteVtx(center + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * radius * fraction, uv, color);
+            }
         }
     }
 }

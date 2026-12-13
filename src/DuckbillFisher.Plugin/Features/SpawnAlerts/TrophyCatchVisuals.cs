@@ -55,10 +55,13 @@ internal static class TrophyCatchVisuals
             Glow(legendary ? .25f : .12f), Glow(.025f), Paint(new(.025f, .035f, .06f, .12f)), Glow(.025f));
         draw.AddRect(start, end, Glow((legendary ? .9f : .64f) + animation.Flash * .2f),
             radius, ImDrawFlags.None, unit * (legendary ? .17f : .12f));
-        var inset = new Vector2(unit * .22f);
-        draw.AddRect(start + inset, end - inset, Glow(.6f), radius * .65f, ImDrawFlags.None, unit * .045f);
-        draw.AddLine(start + new Vector2(unit * .8f, unit * .12f), new(end.X - unit * .8f, start.Y + unit * .12f),
-            Glow(.9f), unit * .1f);
+        if (!fishing)
+        {
+            var inset = new Vector2(unit * .22f);
+            draw.AddRect(start + inset, end - inset, Glow(.6f), radius * .65f, ImDrawFlags.None, unit * .045f);
+            draw.AddLine(start + new Vector2(unit * .8f, unit * .12f), new(end.X - unit * .8f, start.Y + unit * .12f),
+                Glow(.9f), unit * .1f);
+        }
         draw.PushClipRect(start + Vector2.One, end - Vector2.One, true);
         if (fishing)
         {
@@ -97,7 +100,7 @@ internal static class TrophyCatchVisuals
 
         Span<Vector2> vertices = stackalloc Vector2[FishVertices.Length];
         for (var i = 0; i < vertices.Length; i++) vertices[i] = pose.Point(FishVertices[i].X, FishVertices[i].Y);
-        DrawFishBody(draw, vertices, Paint(new(.9f * focus, .96f * focus, focus, 1)));
+        DrawFishBody(draw, vertices, focus, animation.Opacity);
         draw.AddCircleFilled(pose.Point(.43f, -.07f), pose.Size * .045f, Paint(new(.035f, .12f, .27f, 1)), 12);
     }
 
@@ -164,11 +167,16 @@ internal static class TrophyCatchVisuals
             velocity *= 1.15f;
             var position = origin + velocity * p + new Vector2(0, gravity * p * p);
             var falling = Vector2.Normalize(velocity + new Vector2(0, gravity * 2 * p));
-            var thickness = unit * .065f * (legendary ? 1.25f : 1) * .72f;
+            var thickness = unit * .065f * (legendary ? 1.25f : 1) * .72f * (.82f + height * .34f);
             var trail = unit * (.1f + spread * .12f) * .45f;
-            var opacity = Math.Clamp(p / .045f, 0, 1) * MathF.Pow(1 - p / lifetime, .75f) * animation.Opacity;
+            var distance = Math.Min(Math.Min(position.X - min.X, max.X - position.X),
+                Math.Min(position.Y - min.Y, max.Y - position.Y));
+            var edgeFade = Math.Clamp(distance / (unit * .4f), 0, 1);
+            if (edgeFade <= 0) continue;
+            var opacity = Math.Clamp(p / .045f, 0, 1) * MathF.Pow(1 - p / lifetime, .75f) * animation.Opacity * edgeFade;
             var color = ImGui.GetColorU32(new Vector4(.72f + height * .18f, .9f + height * .08f, 1, opacity * .95f));
-            draw.AddLine(position - falling * trail, position, color, thickness);
+            if (i % 7 == 0) draw.AddCircleFilled(position, thickness * .85f, color, 8);
+            else draw.AddLine(position - falling * trail, position, color, thickness);
         }
         draw.PopClipRect();
     }
@@ -191,10 +199,11 @@ internal static class TrophyCatchVisuals
             var b = new Vector2(start.X + width * .32f, y + MathF.Sin(phase + 1.4f) * unit * .8f);
             var c = new Vector2(start.X + width * .7f, y + MathF.Sin(phase + 3.2f) * unit * .7f);
             var d = new Vector2(end.X, y + MathF.Sin(phase + 4.6f) * unit * .25f);
+            var surface = i == ribbons / 2 ? .4f : 1;
             draw.AddBezierCubic(a, b, c, d, ImGui.GetColorU32(new Vector4(.2f, .65f, 1,
-                strength * (legendary ? .1f : .06f))), unit * (legendary ? .95f : .8f));
+                strength * surface * (legendary ? .1f : .06f))), unit * (legendary ? .95f : .8f));
             draw.AddBezierCubic(a, b, c, d, ImGui.GetColorU32(new Vector4(.5f, .85f, 1,
-                strength * (legendary ? .18f : .11f))), unit * .06f);
+                strength * surface * (legendary ? .18f : .11f))), unit * .06f);
         }
         for (var edge = 0; edge < 2; edge++)
         {
@@ -234,7 +243,7 @@ internal static class TrophyCatchVisuals
         }
     }
 
-    private static void DrawFishBody(ImDrawListPtr draw, ReadOnlySpan<Vector2> vertices, uint color)
+    private static void DrawFishBody(ImDrawListPtr draw, ReadOnlySpan<Vector2> vertices, float focus, float opacity)
     {
         // Shared vertices avoid alpha accumulation and AA seams between body, fins and tail.
         draw.PrimReserve(72 + FishBoundary.Length * 6, vertices.Length + FishBoundary.Length);
@@ -255,7 +264,13 @@ internal static class TrophyCatchVisuals
             Triangle(FishBoundary[i], vertices.Length + i, vertices.Length + next);
             Triangle(FishBoundary[i], vertices.Length + next, FishBoundary[next]);
         }
-        foreach (var vertex in vertices) draw.PrimWriteVtx(vertex, uv, color);
+        uint Color(int index, float alpha)
+        {
+            var light = Math.Clamp(.55f - FishVertices[index].Y * 1.3f, 0, 1);
+            var tint = Vector3.Lerp(new(.58f, .78f, .91f), new(.93f, .98f, 1), light) * focus;
+            return ImGui.GetColorU32(new Vector4(tint, alpha));
+        }
+        for (var i = 0; i < vertices.Length; i++) draw.PrimWriteVtx(vertices[i], uv, Color(i, opacity));
         for (var i = 0; i < FishBoundary.Length; i++)
         {
             var previous = vertices[FishBoundary[(i + FishBoundary.Length - 1) % FishBoundary.Length]];
@@ -265,7 +280,7 @@ internal static class TrophyCatchVisuals
             var after = Vector2.Normalize(next - current);
             var normal = (new Vector2(before.Y, -before.X) + new Vector2(after.Y, -after.X)) * .5f;
             var offset = normal * Math.Min(2, .75f / Math.Max(.25f, normal.LengthSquared()));
-            draw.PrimWriteVtx(current + offset, uv, color & 0x00FFFFFFu);
+            draw.PrimWriteVtx(current + offset, uv, Color(FishBoundary[i], 0));
         }
     }
 
