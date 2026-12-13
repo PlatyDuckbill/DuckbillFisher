@@ -15,15 +15,15 @@ internal sealed class ChangelogWindow : Window
     // Keep the confirmed candidate unchanged when it is published.
     private static readonly ReleaseNotes[] PublishedReleases =
     [
-        // The user requested one merged catch-celebration entry for 0.10.7.0 and 0.10.7.1.
-        new(new(0, 10, 7, 1),
+        // Keep the existing catch-celebration text; the user requested only a version increment for 0.10.7.2.
+        new(new(0, 10, 7, 2),
         [
             (FontAwesomeIcon.Fish, T.ChangelogCatchBanners),
             (FontAwesomeIcon.Users, T.ChangelogCatchAudience),
             (FontAwesomeIcon.Star, T.ChangelogCatchPresentations),
             (FontAwesomeIcon.ArrowsAlt, T.ChangelogCatchPreview),
             (FontAwesomeIcon.VolumeUp, T.ChangelogCatchSounds),
-        ], new DateTimeOffset(2026, 12, 13, 6, 14, 18, TimeSpan.Zero), FeatureTitle: T.ChangelogCatchCelebrationsTitle, FeatureIcon: FontAwesomeIcon.Fish),
+        ], new DateTimeOffset(2026, 12, 13, 9, 28, 45, TimeSpan.Zero), FeatureTitle: T.ChangelogCatchCelebrationsTitle, FeatureIcon: FontAwesomeIcon.Fish),
         new(new(0, 10, 6, 0),
         [
             (FontAwesomeIcon.BookOpen, T.ChangelogGuideAutoSync),
