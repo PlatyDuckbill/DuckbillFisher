@@ -6,10 +6,11 @@ namespace DuckbillFisher.Plugin;
 
 internal static class TrophyCatchSurfaces
 {
-    public static void DrawMist(Vector2 start, Vector2 end, float unit, double age, float opacity)
+    public static void DrawMist(Vector2 start, Vector2 end, Vector2 fish, Vector2 icon, float unit, bool legendary,
+        double age, TrophyCatchAnimation animation)
     {
         var draw = ImGui.GetWindowDrawList();
-        uint Paint(Vector4 color) => ImGui.GetColorU32(color with { W = color.W * opacity });
+        uint Paint(Vector4 color) => ImGui.GetColorU32(color with { W = color.W * animation.Opacity });
         var width = end.X - start.X;
         draw.AddRectFilledMultiColor(start, end, Paint(new(.8f, .94f, 1, .09f)),
             Paint(new(.8f, .94f, 1, .025f)), Paint(new(.8f, .94f, 1, .09f)), Paint(new(.8f, .94f, 1, .025f)));
@@ -21,6 +22,32 @@ internal static class TrophyCatchSurfaces
         }
         draw.AddRect(start + new Vector2(unit * .18f), end - new Vector2(unit * .18f),
             Paint(new(.8f, .94f, 1, .42f)), unit * .45f);
+
+        // Soft water light behind both pieces of artwork gives the item the same weight as the rising fish.
+        // Nested low-alpha discs make a diffuse glow, with no ring or capture marker.
+        var duration = legendary ? 4.6f : 3.2f;
+        var strength = Math.Clamp((float)age / .2f, 0, 1) * Math.Clamp((duration - (float)age) / .9f, 0, 1);
+        for (var side = 0; side < 2; side++)
+        {
+            var center = side == 0 ? fish : icon;
+            for (var i = 0; i < 8; i++)
+            {
+                var radius = unit * (3.3f - i * .3f) * (legendary ? 1.2f : 1);
+                var alpha = (legendary ? .011f : .007f) * (.35f + strength * .65f) + animation.Flash * .008f;
+                draw.AddCircleFilled(center, radius, Paint(new(.6f, .88f, 1, alpha)), 48);
+            }
+        }
+        // Broad, short washes of reflected water light celebrate the catch without a sweeping stripe.
+        var swells = legendary ? 3 : 2;
+        for (var i = 0; i < swells; i++)
+        {
+            var p = (float)(age - .18 - i * .4);
+            if (p is < 0 or > .95f) continue;
+            var alpha = MathF.Sin(p / .95f * MathF.PI) * (legendary ? .12f : .075f);
+            draw.AddRectFilledMultiColor(start, end, Paint(new(.55f, .84f, 1, alpha)),
+                Paint(new(.7f, .92f, 1, alpha * .15f)), Paint(new(.7f, .92f, 1, alpha)),
+                Paint(new(.55f, .84f, 1, alpha * .15f)));
+        }
     }
 
     public static void DrawAchievement(Vector2 start, Vector2 end, Vector2 icon, float unit, bool legendary,

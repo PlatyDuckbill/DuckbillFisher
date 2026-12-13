@@ -1339,16 +1339,15 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="TrophyStyleAchievement" xml:space="preserve"><value>Golden achievement</value></data>
   <data name="TrophyStyleFishing" xml:space="preserve"><value>Angler's catch</value></data>
   <data name="TrophyStyleAchievementHint" xml:space="preserve"><value>Warm gold, layered borders and flowing edge highlights celebrate each catch. Legendary catches add a larger fish icon, a crown, corner ornaments and three rich swells of light.</value></data>
-  <data name="TrophyStyleFishingHint" xml:space="preserve"><value>A fish is pulled through silver mist, scattering bright, fine spray. Rippling light flows across the banner, with the fish item icon on the right. Legendary catches celebrate with larger artwork, a crown and three rich splashes.</value></data>
+  <data name="TrophyStyleFishingHint" xml:space="preserve"><value>A fish rises through silver mist, scattering bright, fine spray. Water light blooms behind the silhouette and fish icon, with rich rippling highlights and droplets across the banner. Legendary catches celebrate with larger artwork, a crown and three swells of light and spray.</value></data>
   <data name="TrophyPreviewRepeat" xml:space="preserve"><value>Repeat</value></data>
   <data name="TrophyPreviewLegendary" xml:space="preserve"><value>Legendary fish</value></data>
-  <data name="TrophySoundEnabled" xml:space="preserve"><value>Play catch celebration sound</value></data>
+  <data name="TrophySoundEnabled" xml:space="preserve"><value>Play</value></data>
   <data name="TrophySound" xml:space="preserve"><value>Celebration sound</value></data>
-  <data name="TrophySoundA" xml:space="preserve"><value>System celebration A</value></data>
-  <data name="TrophySoundB" xml:space="preserve"><value>System celebration B</value></data>
-  <data name="TrophySoundC" xml:space="preserve"><value>System celebration C</value></data>
-  <data name="TrophySoundHint" xml:space="preserve"><value>Three short game-owned sounds, approximately 1–2 seconds, played on the System sounds bus. Uses the game's System sounds volume and mute settings. Simultaneous catches produce one sound; repeated sounds are separated by at least 2.2 seconds. Listen lets you compare even with catch sound disabled.</value></data>
-  <data name="TrophySoundPreview" xml:space="preserve"><value>Listen</value></data>
+  <data name="TrophySoundA" xml:space="preserve"><value>Celebration A</value></data>
+  <data name="TrophySoundB" xml:space="preserve"><value>Celebration B</value></data>
+  <data name="TrophySoundC" xml:space="preserve"><value>Celebration C</value></data>
+  <data name="TrophySoundHint" xml:space="preserve"><value>Play the selected celebration with catches and banner previews. Turning Play off also silences previews. Changing the sound replays it with the banner. Uses the game’s System sounds volume and mute settings. Simultaneous catches share one sound, with at least 2.2 seconds between sounds.</value></data>
   <data name="TrophySoundStatus" xml:space="preserve"><value>Sound status: {0}</value></data>
   <data name="TrophyScale" xml:space="preserve"><value>Banner size</value></data>
   <data name="TrophyScaleReset" xml:space="preserve"><value>Default size</value></data>

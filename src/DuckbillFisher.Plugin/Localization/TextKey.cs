@@ -1277,7 +1277,6 @@ internal enum TextKey
     TrophySoundB,
     TrophySoundC,
     TrophySoundHint,
-    TrophySoundPreview,
     TrophySoundStatus,
     ChangelogCatchCelebrationsTitle,
     ChangelogCatchBanners,

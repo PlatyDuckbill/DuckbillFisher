@@ -151,7 +151,7 @@ internal sealed class TrophyCatchBanner : Window
             start.Y + (layout.Height - layout.Icon) / 2);
         var iconCenter = iconStart + new Vector2(layout.Icon / 2);
         var fishCenter = start + new Vector2(layout.Padding + layout.Symbol / 2, layout.Height / 2);
-        TrophyCatchVisuals.Draw(start, end, fishing ? fishCenter : iconCenter, unit, notice, age, animation);
+        TrophyCatchVisuals.Draw(start, end, fishCenter, iconCenter, unit, notice, age, animation);
         draw.AddRectFilled(iconStart - new Vector2(unit * .2f), iconStart + new Vector2(layout.Icon + unit * .2f),
             Paint(accent with { W = .09f }), unit * .25f);
         draw.AddRect(iconStart - new Vector2(unit * .2f), iconStart + new Vector2(layout.Icon + unit * .2f),

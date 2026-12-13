@@ -1,5 +1,4 @@
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface;
 using DuckbillFisher.Core;
 using DuckbillFisher.Plugin.Localization;
 using T = DuckbillFisher.Plugin.Localization.TextKey;
@@ -47,15 +46,11 @@ internal sealed class TrophyCatchPanel(TrophyCatchObserver observer, TrophyCatch
             var styles = new[] { TrophyCatchStyle.FishingIntense, TrophyCatchStyle.AchievementIntense };
             var style = Math.Max(0, Array.IndexOf(styles, settings.Style));
             var names = new[] { UiText.Get(T.TrophyStyleFishing), UiText.Get(T.TrophyStyleAchievement) };
-            ImGui.SetNextItemWidth(Math.Max(1, Math.Min(ImGui.GetContentRegionAvail().X - ImGui.GetFontSize() - ImGui.GetStyle().ItemSpacing.X,
-                ImGui.GetFontSize() * 22)));
+            ImGui.SetNextItemWidth(Math.Max(1, Math.Min(ImGui.GetContentRegionAvail().X, ImGui.GetFontSize() * 22)));
             var styleChanged = GameThemeChrome.Combo("###TrophyCatchStyle", ref style, names, names.Length);
             changed |= styleChanged; replay |= styleChanged;
             settings = settings with { Style = styles[style] };
             var hint = UiText.Get(style == 0 ? T.TrophyStyleFishingHint : T.TrophyStyleAchievementHint);
-            UiWidgets.Tooltip(hint);
-            SameLineIfFits(ImGui.GetFontSize());
-            UiWidgets.Icon(FontAwesomeIcon.QuestionCircle);
             UiWidgets.Tooltip(hint);
 
             Field(T.TrophyScale, stacked);
@@ -83,40 +78,34 @@ internal sealed class TrophyCatchPanel(TrophyCatchObserver observer, TrophyCatch
             { settings = settings with { OffsetX = 0, OffsetY = 0 }; changed = true; }
             UiWidgets.Tooltip(UiText.Get(T.TrophyCatchPositionHint));
 
+            Field(T.TrophySound, stacked);
+            UiWidgets.Tooltip(UiText.Get(T.TrophySoundHint));
+            var soundEnabled = settings.SoundEnabled;
+            changed |= ImGui.Checkbox(UiText.Label(T.TrophySoundEnabled, "TrophyCatchSoundEnabled"), ref soundEnabled);
+            UiWidgets.Tooltip(UiText.Get(T.TrophySoundHint));
+            SameLineIfFits(ImGui.GetFontSize() * 12);
+            var sound = (int)settings.Sound;
+            var soundNames = new[] { UiText.Get(T.TrophySoundA), UiText.Get(T.TrophySoundB), UiText.Get(T.TrophySoundC) };
+            ImGui.SetNextItemWidth(Math.Max(1, Math.Min(ImGui.GetContentRegionAvail().X, ImGui.GetFontSize() * 18)));
+            var soundChanged = GameThemeChrome.Combo("###TrophyCatchSound", ref sound, soundNames, soundNames.Length);
+            changed |= soundChanged;
+            replay |= soundChanged && soundEnabled;
+            settings = settings with { SoundEnabled = soundEnabled, Sound = (TrophyCatchSound)sound };
+            UiWidgets.Tooltip(UiText.Get(T.TrophySoundHint));
+            if (sounds.State is not (TrophySoundState.Waiting or TrophySoundState.Ready or TrophySoundState.Played))
+                ImGui.TextWrapped(UiText.Get(T.TrophySoundStatus, sounds.State));
+
             Field(T.TrophyPreviewTitle, stacked);
             replay |= UiWidgets.Button(UiText.Label(T.TrophyCatchPreview, "TrophyCatchPreview"));
             SameLineIfFits(T.TrophyCatchPreviewStop);
             if (UiWidgets.Button(UiText.Label(T.TrophyCatchPreviewStop, "TrophyCatchPreviewStop"))) StopPreview();
+            SameLineIfFits(T.TrophyPreviewLegendary, true);
             replay |= ImGui.Checkbox(UiText.Label(T.TrophyPreviewLegendary, "TrophyPreviewLegendary"), ref legendary);
             SameLineIfFits(T.TrophyPreviewRepeat, true);
             replay |= ImGui.Checkbox(UiText.Label(T.TrophyPreviewRepeat, "TrophyPreviewRepeat"), ref repeat);
             ImGui.EndTable();
         }
 
-        ImGui.Spacing();
-        ImGui.Separator();
-        ImGui.Spacing();
-        var soundEnabled = settings.SoundEnabled;
-        changed |= ImGui.Checkbox(UiText.Label(T.TrophySoundEnabled, "TrophyCatchSoundEnabled"), ref soundEnabled);
-        settings = settings with { SoundEnabled = soundEnabled };
-        UiWidgets.Tooltip(UiText.Get(T.TrophySoundHint));
-        if (BeginFields("TrophyCatchAudio", labelWidth, out var audioStacked))
-        {
-            Field(T.TrophySound, audioStacked);
-            var sound = (int)settings.Sound;
-            var names = new[] { UiText.Get(T.TrophySoundA), UiText.Get(T.TrophySoundB), UiText.Get(T.TrophySoundC) };
-            WidthBeside(T.TrophySoundPreview);
-            changed |= GameThemeChrome.Combo("###TrophyCatchSound", ref sound, names, names.Length);
-            settings = settings with { Sound = (TrophyCatchSound)sound };
-            UiWidgets.Tooltip(UiText.Get(T.TrophySoundHint));
-            SameLineIfFits(T.TrophySoundPreview);
-            if (UiWidgets.Button(UiText.Label(T.TrophySoundPreview, "TrophySoundPreview")))
-                sounds.Preview(settings.Sound, legendary, personal.Session, personal.SettingsRestoreRevision);
-            UiWidgets.Tooltip(UiText.Get(T.TrophySoundHint));
-            if (sounds.State is not (TrophySoundState.Waiting or TrophySoundState.Ready or TrophySoundState.Played))
-                ImGui.TextWrapped(UiText.Get(T.TrophySoundStatus, sounds.State));
-            ImGui.EndTable();
-        }
         if (changed) preferences.SetTrophyCatch(settings, personal.Session, personal.SettingsRestoreRevision);
         if (replay)
         {
@@ -130,7 +119,10 @@ internal sealed class TrophyCatchPanel(TrophyCatchObserver observer, TrophyCatch
 
     private static bool BeginFields(string id, float labelWidth, out bool stacked)
     {
-        stacked = ImGui.GetContentRegionAvail().X < labelWidth + ImGui.GetFontSize() * 18 + ImGui.GetStyle().CellPadding.X * 4;
+        var previewWidth = ButtonWidth(T.TrophyCatchPreview) + ButtonWidth(T.TrophyCatchPreviewStop)
+            + CheckboxWidth(T.TrophyPreviewLegendary) + CheckboxWidth(T.TrophyPreviewRepeat) + ImGui.GetStyle().ItemSpacing.X * 3;
+        stacked = ImGui.GetContentRegionAvail().X < labelWidth + Math.Max(previewWidth, ImGui.GetFontSize() * 18)
+            + ImGui.GetStyle().CellPadding.X * 4;
         if (!ImGui.BeginTable(id, stacked ? 1 : 2, ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.NoSavedSettings)) return false;
         if (!stacked) ImGui.TableSetupColumn("###Label", ImGuiTableColumnFlags.WidthFixed, labelWidth);
         ImGui.TableSetupColumn("###Control", ImGuiTableColumnFlags.WidthStretch);
@@ -166,8 +158,9 @@ internal sealed class TrophyCatchPanel(TrophyCatchObserver observer, TrophyCatch
 
     private static float ButtonWidth(T key) => ImGui.CalcTextSize(UiText.Get(key)).X + ImGui.GetStyle().FramePadding.X * 2;
 
-    private static void SameLineIfFits(T key, bool checkbox = false) => SameLineIfFits(checkbox
-        ? ImGui.CalcTextSize(UiText.Get(key)).X + ImGui.GetFrameHeight() + ImGui.GetStyle().ItemInnerSpacing.X : ButtonWidth(key));
+    private static float CheckboxWidth(T key) => ImGui.CalcTextSize(UiText.Get(key)).X + ImGui.GetFrameHeight() + ImGui.GetStyle().ItemInnerSpacing.X;
+
+    private static void SameLineIfFits(T key, bool checkbox = false) => SameLineIfFits(checkbox ? CheckboxWidth(key) : ButtonWidth(key));
 
     private static void SameLineIfFits(float width)
     {

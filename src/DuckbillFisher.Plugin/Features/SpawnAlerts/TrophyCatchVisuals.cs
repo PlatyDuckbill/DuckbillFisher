@@ -37,7 +37,7 @@ internal static class TrophyCatchVisuals
         ? legendary ? Vector4.Lerp(new(.76f, .9f, 1, 1), Vector4.One, .45f) : new(.76f, .9f, 1, 1)
         : legendary ? new(1, .88f, .55f, 1) : new(1, .78f, .4f, 1);
 
-    public static void Draw(Vector2 start, Vector2 end, Vector2 center, float unit, TrophyCatchNotice notice,
+    public static void Draw(Vector2 start, Vector2 end, Vector2 fishCenter, Vector2 iconCenter, float unit, TrophyCatchNotice notice,
         double age, TrophyCatchAnimation animation)
     {
         var draw = ImGui.GetWindowDrawList();
@@ -62,11 +62,11 @@ internal static class TrophyCatchVisuals
         draw.PushClipRect(start + Vector2.One, end - Vector2.One, true);
         if (fishing)
         {
-            TrophyCatchSurfaces.DrawMist(start, end, unit, age, animation.Opacity);
+            TrophyCatchSurfaces.DrawMist(start, end, fishCenter, iconCenter, unit, legendary, age, animation);
             DrawBannerWater(start, end, unit, legendary, age, animation);
         }
         else
-            TrophyCatchSurfaces.DrawAchievement(start, end, center, unit, legendary, accent, age, animation);
+            TrophyCatchSurfaces.DrawAchievement(start, end, iconCenter, unit, legendary, accent, age, animation);
         if (legendary) DrawRoyalFrame(start, end, unit, accent, animation);
         draw.PopClipRect();
     }
@@ -177,23 +177,24 @@ internal static class TrophyCatchVisuals
         double age, TrophyCatchAnimation animation)
     {
         var draw = ImGui.GetWindowDrawList();
-        var duration = legendary ? 3.4f : 2.4f;
+        var duration = legendary ? 4.6f : 3.2f;
         var strength = Math.Clamp((float)age / .25f, 0, 1) * Math.Clamp((duration - (float)age) / .8f, 0, 1) * animation.Opacity;
         if (strength <= 0) return;
         // Broad, faint water light links the illustration and reward across the surface, behind all text.
-        for (var i = 0; i < 3; i++)
+        var ribbons = legendary ? 4 : 3;
+        for (var i = 0; i < ribbons; i++)
         {
             var phase = (float)age * 1.7f + i * 2.1f;
-            var y = start.Y + (end.Y - start.Y) * (.2f + i * .29f);
+            var y = start.Y + (end.Y - start.Y) * ((i + .6f) / ribbons);
             var width = end.X - start.X;
             var a = new Vector2(start.X, y + MathF.Sin(phase) * unit * .25f);
             var b = new Vector2(start.X + width * .32f, y + MathF.Sin(phase + 1.4f) * unit * .8f);
             var c = new Vector2(start.X + width * .7f, y + MathF.Sin(phase + 3.2f) * unit * .7f);
             var d = new Vector2(end.X, y + MathF.Sin(phase + 4.6f) * unit * .25f);
             draw.AddBezierCubic(a, b, c, d, ImGui.GetColorU32(new Vector4(.2f, .65f, 1,
-                strength * (legendary ? .065f : .035f))), unit * .7f);
+                strength * (legendary ? .1f : .06f))), unit * (legendary ? .95f : .8f));
             draw.AddBezierCubic(a, b, c, d, ImGui.GetColorU32(new Vector4(.5f, .85f, 1,
-                strength * (legendary ? .12f : .07f))), unit * .045f);
+                strength * (legendary ? .18f : .11f))), unit * .06f);
         }
         for (var edge = 0; edge < 2; edge++)
         {
@@ -212,21 +213,22 @@ internal static class TrophyCatchVisuals
             {
                 var fraction = i / 48f;
                 var glint = .45f + .55f * MathF.Pow(MathF.Sin(fraction * 9 - (float)age * 2.5f), 2);
-                var color = ImGui.GetColorU32(new Vector4(.48f, .84f, 1, strength * glint * (legendary ? .7f : .48f)));
-                draw.AddLine(Wave(fraction), Wave((i + 1) / 48f), color, unit * .085f);
+                var color = ImGui.GetColorU32(new Vector4(.65f, .9f, 1, strength * glint * (legendary ? .95f : .7f)));
+                draw.AddLine(Wave(fraction), Wave((i + 1) / 48f), color, unit * .1f);
             }
-            var count = legendary ? 40 : 14;
+            var count = legendary ? 48 : 20;
             for (var i = 0; i < count; i++)
             {
                 var fraction = (i * 37 % 101) / 100f;
-                var bornAt = .18 + fraction * .55 + i % (legendary ? 4 : 2) * .18;
+                var bornAt = .18 + fraction * .55 + i % (legendary ? 3 : 2) * .36;
                 var p = (float)(age - bornAt);
-                if (p is < 0 or > .7f) continue;
+                var life = legendary ? 1.9f : 1.35f;
+                if (p < 0 || p > life) continue;
                 var position = Wave(fraction) + new Vector2(unit * p * (i % 2 == 0 ? .65f : -.45f),
-                    unit * (top ? p * .65f + p * p : -p * 1.7f + p * p * 1.8f));
-                var opacity = strength * MathF.Sin(p / .7f * MathF.PI) * (legendary ? .85f : .65f);
-                var color = ImGui.GetColorU32(new Vector4(.75f, .94f, 1, opacity));
-                draw.AddLine(position - new Vector2(unit * .05f, unit * .13f), position, color, unit * .085f);
+                    unit * (top ? p * .2f + p * p * .14f : -p * .85f + p * p * .5f));
+                var opacity = strength * MathF.Sin(p / life * MathF.PI) * (legendary ? .95f : .8f);
+                var color = ImGui.GetColorU32(new Vector4(.82f, .97f, 1, opacity));
+                draw.AddLine(position - new Vector2(unit * .05f, unit * .13f), position, color, unit * .1f);
             }
             draw.PopClipRect();
         }

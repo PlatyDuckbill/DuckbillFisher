@@ -1339,16 +1339,15 @@
   <data name="TrophyStyleAchievement" xml:space="preserve"><value>금빛 업적</value></data>
   <data name="TrophyStyleFishing" xml:space="preserve"><value>낚시의 순간</value></data>
   <data name="TrophyStyleAchievementHint" xml:space="preserve"><value>따뜻한 금빛 바탕과 겹 테두리, 가장자리를 흐르는 빛과 반짝임으로 어획을 축하합니다. 터주왕은 더 큰 어종 아이콘·왕관·모서리 장식과 세 차례의 풍부한 빛으로 구분합니다.</value></data>
-  <data name="TrophyStyleFishingHint" xml:space="preserve"><value>은빛 물안개 속에서 물고기가 낚여 올라오며 밝고 고운 물보라가 흩어집니다. 배너 전체에 물결빛이 흐르고 오른쪽에는 해당 어종 아이콘을 표시합니다. 터주왕은 더 큰 그림·왕관과 세 차례의 풍부한 물보라로 축하합니다.</value></data>
+  <data name="TrophyStyleFishingHint" xml:space="preserve"><value>은빛 물안개 속에서 물고기가 낚여 올라오며 밝고 고운 물보라가 흩어집니다. 실루엣과 어종 아이콘 뒤에 물빛이 번지고 배너 전체에 풍부한 물결빛과 작은 물방울이 이어집니다. 터주왕은 더 큰 그림·왕관과 세 차례의 물빛·물보라로 크게 축하합니다.</value></data>
   <data name="TrophyPreviewRepeat" xml:space="preserve"><value>반복 재생</value></data>
   <data name="TrophyPreviewLegendary" xml:space="preserve"><value>터주왕</value></data>
-  <data name="TrophySoundEnabled" xml:space="preserve"><value>어획 축하 효과음 재생</value></data>
+  <data name="TrophySoundEnabled" xml:space="preserve"><value>재생</value></data>
   <data name="TrophySound" xml:space="preserve"><value>축하 효과음</value></data>
-  <data name="TrophySoundA" xml:space="preserve"><value>시스템 축하음 A</value></data>
-  <data name="TrophySoundB" xml:space="preserve"><value>시스템 축하음 B</value></data>
-  <data name="TrophySoundC" xml:space="preserve"><value>시스템 축하음 C</value></data>
-  <data name="TrophySoundHint" xml:space="preserve"><value>게임에 포함된 약1~2초의 짧은 효과음 세 가지를 시스템 메시지 음량 분류로 재생합니다. 게임의 해당 음량·음소거 설정을 따릅니다. 동시 어획은 한 번만 울리고 재생 사이에 최소2.2초 간격을 둡니다. 미리듣기는 어획 효과음을 꺼도 비교할 수 있습니다.</value></data>
-  <data name="TrophySoundPreview" xml:space="preserve"><value>미리듣기</value></data>
+  <data name="TrophySoundA" xml:space="preserve"><value>축하음 A</value></data>
+  <data name="TrophySoundB" xml:space="preserve"><value>축하음 B</value></data>
+  <data name="TrophySoundC" xml:space="preserve"><value>축하음 C</value></data>
+  <data name="TrophySoundHint" xml:space="preserve"><value>어획 배너와 미리보기에 선택한 축하음을 함께 재생합니다. 재생을 끄면 미리보기에서도 소리가 나지 않습니다. 음원을 바꾸면 배너와 함께 다시 재생합니다. 게임의 시스템 메시지 음량·음소거 설정을 따르며, 동시에 잡은 물고기는 한 번만 울리고 소리 사이에는 최소2.2초 간격을 둡니다.</value></data>
   <data name="TrophySoundStatus" xml:space="preserve"><value>효과음 상태: {0}</value></data>
   <data name="TrophyScale" xml:space="preserve"><value>배너 크기</value></data>
   <data name="TrophyScaleReset" xml:space="preserve"><value>크기 기본값</value></data>
