@@ -1353,9 +1353,9 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="TrophyScale" xml:space="preserve"><value>Banner size</value></data>
   <data name="TrophyScaleReset" xml:space="preserve"><value>Default size</value></data>
   <data name="ChangelogCatchCelebrationsTitle" xml:space="preserve"><value>Catch celebrations</value></data>
-  <data name="ChangelogCatchBanners" xml:space="preserve"><value>Celebrate big and legendary catches by you or nearby players with animated banners.</value></data>
+  <data name="ChangelogCatchBanners" xml:space="preserve"><value>Celebrate big and legendary catches by you or nearby players with fish names and icons in animated banners.</value></data>
   <data name="ChangelogCatchAudience" xml:space="preserve"><value>Choose whose catches appear: yourself, party members, friends, or everyone.</value></data>
-  <data name="ChangelogCatchPresentations" xml:space="preserve"><value>Choose between Angler’s catch and Golden achievement celebrations.</value></data>
-  <data name="ChangelogCatchPreview" xml:space="preserve"><value>Preview banners while adjusting their size and position.</value></data>
-  <data name="ChangelogCatchSounds" xml:space="preserve"><value>Choose a short celebration sound that follows the game's System sounds volume.</value></data>
+  <data name="ChangelogCatchPresentations" xml:space="preserve"><value>Choose Angler's catch or Golden achievement, with richer celebrations for legendary fish.</value></data>
+  <data name="ChangelogCatchPreview" xml:space="preserve"><value>Preview banners and adjust their size and position in one place.</value></data>
+  <data name="ChangelogCatchSounds" xml:space="preserve"><value>Choose a celebration sound and hear it together with the banner preview.</value></data>
 </root>

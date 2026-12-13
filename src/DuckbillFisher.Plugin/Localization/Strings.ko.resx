@@ -1353,9 +1353,9 @@
   <data name="TrophyScale" xml:space="preserve"><value>배너 크기</value></data>
   <data name="TrophyScaleReset" xml:space="preserve"><value>크기 기본값</value></data>
   <data name="ChangelogCatchCelebrationsTitle" xml:space="preserve"><value>어획 축하 알림</value></data>
-  <data name="ChangelogCatchBanners" xml:space="preserve"><value>나와 주변 플레이어의 터주·터주왕 어획을 화면 배너로 확인할 수 있습니다.</value></data>
+  <data name="ChangelogCatchBanners" xml:space="preserve"><value>나와 주변 플레이어의 터주·터주왕 어획을 어종 이름과 아이콘이 담긴 배너로 확인할 수 있습니다.</value></data>
   <data name="ChangelogCatchAudience" xml:space="preserve"><value>나·파티원·친구·전체 중 어획 표시 범위를 선택할 수 있습니다.</value></data>
-  <data name="ChangelogCatchPresentations" xml:space="preserve"><value>낚시의 순간과 금빛 업적 중 원하는 어획 연출을 선택할 수 있습니다.</value></data>
-  <data name="ChangelogCatchPreview" xml:space="preserve"><value>배너를 미리 재생하며 크기와 위치를 조절할 수 있습니다.</value></data>
-  <data name="ChangelogCatchSounds" xml:space="preserve"><value>시스템 메시지 음량을 따르는 짧은 축하 효과음을 선택할 수 있습니다.</value></data>
+  <data name="ChangelogCatchPresentations" xml:space="preserve"><value>낚시의 순간과 금빛 업적을 선택하고 터주왕을 더 화려한 연출로 축하할 수 있습니다.</value></data>
+  <data name="ChangelogCatchPreview" xml:space="preserve"><value>한곳에서 배너를 미리 보며 크기와 위치를 조절할 수 있습니다.</value></data>
+  <data name="ChangelogCatchSounds" xml:space="preserve"><value>축하 효과음을 선택하고 배너 미리보기와 함께 들을 수 있습니다.</value></data>
 </root>
