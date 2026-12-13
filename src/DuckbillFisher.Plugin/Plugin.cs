@@ -91,7 +91,8 @@ public sealed class Plugin : IDalamudPlugin
         fishingObserver = new FishingActivityProbe(conditions, clientState, playerState, framework, chat,
             dataManager, fishPreferences, activityReader);
         fishCollection = new FishCollectionObserver(fishPreferences, fishCatalog, collectionReader, dataManager, gameGui, chat, framework, log);
-        fishTooltipCollection = new(gameGui, framework, addonLifecycle, fishCatalog, fishPreferences, fishCollection);
+        fishTooltipCollection = new(gameGui, framework, addonLifecycle, fishCatalog, fishPreferences, fishCollection,
+            dataManager, textureProvider, log);
         guideOpener = new FishGuideOpenService(gameGui, clientState, playerState, framework, fishPreferences, fishCatalog, collectionReader,
             fishCollection, conditions, addonLifecycle, log);
         fishGuide.GuideSyncReport = guideOpener.CreateReport;

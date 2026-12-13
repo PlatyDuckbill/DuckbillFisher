@@ -29,7 +29,7 @@
 | 조건·등급 자료 검증 | Core FishingDatasetReader, Plugin FishingData | 오프라인 도구/런타임 공통 계약·필수값/중복/참조/해시 검사 |
 | 캐릭터 설정·필터 | FishPreferences, CatalogSettings, CatalogPreset, CatalogFilter, CatalogQuery | UI 요청 큐/세션 확인/저장·결과 캐시 |
 | 수집 관찰 | FishCollectionObserver, NativeFishCollectionReader | 도감 전체 대조와 검증된 등록 로그, 수동 상태와 분리 |
-| 게임 아이템 툴팁 수집 체크 | FishTooltipCollection, NativeFishTooltipReader | 공개 HoveredItem의 Item ID를 캐시한 도감 어종 색인과 연결하고 기존 Collection 판정을 공유한다. Framework에서 ItemDetail의 공개 헤더/아이콘 컴포넌트 형태·아이콘 ID·좌표를 검사해 관리 값만 복사한다. Draw는 세션/수집 상태·단조150ms 신선도를 확인하고 금색 체크만 그린다. 호버 변경/생성/폐기·언로드에서 표본/구독을 정리하며 네이티브 쓰기·자체 후크는 없다 |
+| 게임 아이템 툴팁 수집 체크 | FishTooltipCollection, FishTooltipCheckImage, NativeFishTooltipReader | 공개 HoveredItem의 Item ID를 캐시한 도감 어종 색인과 연결하고 기존 Collection 판정을 공유한다. Framework에서 설치 ULD/텍스처 영역을1회 읽고 ItemDetail의 아이콘·수집 이미지 노드/part·배치를 교차 검사해 관리 값만 복사한다. 이미 게임 체크가 보이면 중복을 생략한다. Draw는 세션/수집 상태·단조150ms 신선도를 확인하고 Dalamud 공유 텍스처로 원본 체크를 그린다. 호버 변경/생성/폐기·언로드에서 표본/구독을 정리하며 네이티브 쓰기·자체 후크는 없다 |
 | 수집 현황 | CollectionProgress, CollectionProgressPanel, CollectionProgressFishWindow | Framework 집계·선택한 확장팩/지역/먼바다 배열만 준비, 행·수집 revision·수동 상태·세션 변경 시 재계산. 목록1개 재사용·보이는 행만 렌더링·범위 교체/닫기 때 캐시 해제. Draw는 snapshot 표시 |
 | 출현 일정표 | Core FishingForecast.Enumerate/EnumerateCalendar, Plugin SpawnSchedule, SpawnScheduleCalendar, SpawnSchedulePanel | 일반30일/달력32일 분리. Framework 대상 필터링·선택 날짜 회차 캐시, 관리 입력만 취소 가능한 작업에서 계산. 월 데이터는 압축 UTC 구간 배열, UI는 보이는 행/날짜 칸만 표시 |
 | 터주작 추천 | Core FishRecommendations/FishRecommendationSelection, Plugin FishRecommendationService/RecommendationText/FishRecommendationPanel | 일정·요구량/빈도 snapshot 수집과 탭별 선별·정렬 분리. 단일 취소 작업자·UTC 캐시·요청 세대. UI는 표시/명시 요청만 담당 |

@@ -3,6 +3,7 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
+using Dalamud.Interface.Textures;
 using Dalamud.Plugin.Services;
 using Dalamud.Utility;
 using DuckbillFisher.Core;
@@ -20,6 +21,12 @@ internal sealed class FishTooltipCollection : IDisposable
     private readonly FishPreferences preferences;
     private readonly FishCollectionObserver collection;
     private readonly NativeFishTooltipReader reader;
+    private readonly IDataManager data;
+    private readonly ITextureProvider textures;
+    private readonly IPluginLog log;
+    private FishTooltipCheckImage? checkImage;
+    private ISharedImmediateTexture? checkTexture;
+    private bool imageLoaded;
     private readonly object gate = new();
     private IReadOnlyList<FishGuideRow>? rows;
     private Dictionary<uint, FishGuideRow> byItem = [];
@@ -27,10 +34,12 @@ internal sealed class FishTooltipCollection : IDisposable
     private bool disposed;
 
     public FishTooltipCollection(IGameGui gui, IFramework framework, IAddonLifecycle lifecycle,
-        FishCatalog catalog, FishPreferences preferences, FishCollectionObserver collection)
+        FishCatalog catalog, FishPreferences preferences, FishCollectionObserver collection,
+        IDataManager data, ITextureProvider textures, IPluginLog log)
     {
         this.gui = gui; this.framework = framework; this.lifecycle = lifecycle;
         this.catalog = catalog; this.preferences = preferences; this.collection = collection;
+        this.data = data; this.textures = textures; this.log = log;
         reader = new(gui, framework);
         gui.HoveredItemChanged += OnHoveredItemChanged;
         lifecycle.RegisterListener(AddonEvent.PreFinalize, "ItemDetail", OnReset);
@@ -49,6 +58,13 @@ internal sealed class FishTooltipCollection : IDisposable
             if (disposed) return;
             var personal = preferences.View;
             if (!personal.HasCharacter) return;
+            if (!imageLoaded)
+            {
+                imageLoaded = true;
+                checkImage = FishTooltipCheckImage.Read(data, log);
+                if (checkImage is not null) checkTexture = textures.GetFromGame(checkImage.Path);
+            }
+            if (checkImage is null) return;
             var currentRows = catalog.View.Rows;
             if (!ReferenceEquals(rows, currentRows))
             {
@@ -63,7 +79,7 @@ internal sealed class FishTooltipCollection : IDisposable
             var id = ItemUtil.GetBaseId((uint)raw).Item1;
             if (!ItemUtil.IsNormalItem(id) || !byItem.TryGetValue(id, out var fish) || fish.IconId == 0 ||
                 personal.Collection(fish.FishParameterId, collection.View) != CollectionStatus.Caught) return;
-            var reading = reader.Read(fish.IconId);
+            var reading = reader.Read(fish.IconId, checkImage);
             if (reading.State == FishTooltipState.Ready)
                 marker = new(personal.Session, fish.FishParameterId, Stopwatch.GetTimestamp(), reading.Position, reading.Size);
         }
@@ -74,29 +90,16 @@ internal sealed class FishTooltipCollection : IDisposable
         Marker? current;
         lock (gate) current = marker;
         var personal = preferences.View;
-        if (current is null || current.Session != personal.Session || !personal.HasCharacter ||
+        if (current is null || checkImage is null || current.Session != personal.Session || !personal.HasCharacter ||
             Stopwatch.GetElapsedTime(current.SampledAt).TotalSeconds > 0.15 ||
             personal.Collection(current.FishId, collection.View) != CollectionStatus.Caught) return;
         var viewport = ImGui.GetMainViewport();
         var end = current.Position + current.Size;
         if (current.Position.X < 0 || current.Position.Y < 0 || end.X > viewport.Size.X || end.Y > viewport.Size.Y) return;
-        var scale = Math.Clamp(Math.Min(current.Size.X, current.Size.Y) / 40, 0.5f, 3);
-        var anchor = viewport.Pos + end - new Vector2(3) * scale;
-        var a = anchor + new Vector2(-12, -6) * scale;
-        var b = anchor + new Vector2(-8, -2) * scale;
-        var c = anchor + new Vector2(-2, -9) * scale;
-        var draw = ImGui.GetForegroundDrawList(viewport);
-        var outline = ImGui.GetColorU32(new Vector4(0.25f, 0.17f, 0.04f, 1));
-        var gold = ImGui.GetColorU32(new Vector4(0.96f, 0.73f, 0.16f, 1));
-        var highlight = ImGui.GetColorU32(new Vector4(1, 0.94f, 0.59f, 1));
-        // Match the reference's small gold tick, with a dark edge and a light upper bevel.
-        draw.AddLine(a, b, outline, 5 * scale);
-        draw.AddLine(b, c, outline, 5 * scale);
-        draw.AddLine(a, b, gold, 3 * scale);
-        draw.AddLine(b, c, gold, 3 * scale);
-        var bevel = new Vector2(0, -0.7f) * scale;
-        draw.AddLine(a + bevel, b + bevel, highlight, scale);
-        draw.AddLine(b + bevel, c + bevel, highlight, scale);
+        var texture = checkTexture?.GetWrapOrDefault();
+        if (texture is null) return;
+        ImGui.GetForegroundDrawList(viewport).AddImage(texture.Handle, viewport.Pos + current.Position,
+            viewport.Pos + end, checkImage.Uv0, checkImage.Uv1);
     }
 
     public void Dispose()
