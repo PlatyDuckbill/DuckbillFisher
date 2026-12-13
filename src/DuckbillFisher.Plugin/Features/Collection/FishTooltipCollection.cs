@@ -81,7 +81,7 @@ internal sealed class FishTooltipCollection : IDisposable
         var end = current.Position + current.Size;
         if (current.Position.X < 0 || current.Position.Y < 0 || end.X > viewport.Size.X || end.Y > viewport.Size.Y) return;
         var scale = Math.Clamp(Math.Min(current.Size.X, current.Size.Y) / 40, 0.5f, 3);
-        var anchor = viewport.Pos + end;
+        var anchor = viewport.Pos + end - new Vector2(3) * scale;
         var a = anchor + new Vector2(-12, -6) * scale;
         var b = anchor + new Vector2(-8, -2) * scale;
         var c = anchor + new Vector2(-2, -9) * scale;
