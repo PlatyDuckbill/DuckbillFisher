@@ -22,9 +22,9 @@ internal static class TrophyCatchVisuals
 
     public static bool IsFishing(TrophyCatchStyle style) => style is TrophyCatchStyle.Fishing or TrophyCatchStyle.FishingIntense;
     public const double CatchImpactSeconds = .6;
-    public static TrophyCatchAnimation Animation(TrophyCatchStyle style, double age)
+    public static TrophyCatchAnimation Animation(TrophyCatchStyle style, double age, int durationSeconds)
     {
-        var animation = TrophyCatchAnimation.At(age);
+        var animation = TrophyCatchAnimation.At(age, durationSeconds);
         return IsFishing(style) ? animation with
         {
             // Show both sides together; reserve the motion for the line and the struggling fish.
@@ -134,6 +134,7 @@ internal static class TrophyCatchVisuals
         var draw = ImGui.GetWindowDrawList();
         // Keep the larger splash in the fishing illustration, away from the name and the item icon.
         draw.PushClipRect(min, max, true);
+        if (legendary) DrawLegendaryImpact(draw, center, iconSize, unit, age, animation);
         var count = legendary ? 384 : 84;
         var gravity = unit * (legendary ? 11.5f : 9);
         for (var i = 0; i < count; i++)
@@ -179,6 +180,47 @@ internal static class TrophyCatchVisuals
             else draw.AddLine(position - falling * trail, position, color, thickness);
         }
         draw.PopClipRect();
+    }
+
+    private static void DrawLegendaryImpact(ImDrawListPtr draw, Vector2 center, float iconSize, float unit,
+        double age, TrophyCatchAnimation animation)
+    {
+        var impactAge = (float)(age - CatchImpactSeconds);
+        if (impactAge is < 0 or > 1.65f) return;
+        var origin = center + new Vector2(0, iconSize * .29f);
+        // Two spreading water rings belong to one catch impact; their timing does not stretch with the hold.
+        for (var ring = 0; ring < 2; ring++)
+        {
+            var progress = (impactAge - ring * .22f) / 1.4f;
+            if (progress is < 0 or > 1) continue;
+            var opacity = Math.Clamp(progress / .08f, 0, 1) * MathF.Pow(1 - progress, 1.4f) * animation.Opacity;
+            var radius = new Vector2(iconSize * (.12f + progress * .43f), unit * (.12f + progress * .5f));
+            for (var segment = 0; segment < 36; segment++)
+            {
+                var angle = MathF.Tau * segment / 36;
+                var next = MathF.Tau * (segment + 1) / 36;
+                var a = origin + new Vector2(MathF.Cos(angle) * radius.X, MathF.Sin(angle) * radius.Y);
+                var b = origin + new Vector2(MathF.Cos(next) * radius.X, MathF.Sin(next) * radius.Y);
+                var color = ImGui.GetColorU32(new Vector4(.65f, .91f, 1, opacity * (.45f + .35f * (1 + MathF.Sin(angle)) / 2)));
+                draw.AddLine(a, b, color, unit * .075f);
+            }
+        }
+        // Broad translucent arcs make a crest behind the fine spray without adding more particles.
+        var lift = Math.Clamp(impactAge / .45f, 0, 1);
+        var sprayAlpha = MathF.Sin(Math.Clamp(impactAge / 1.1f, 0, 1) * MathF.PI) * animation.Opacity;
+        if (sprayAlpha <= 0) return;
+        for (var side = -1; side <= 1; side += 2)
+            for (var strand = 0; strand < 5; strand++)
+            {
+                var spread = unit * (1 + strand * .42f) * lift * side;
+                var height = unit * (1.7f + strand * .36f) * lift;
+                var end = origin + new Vector2(spread, -height * .6f + impactAge * unit * .55f);
+                var bend = origin + new Vector2(spread * .35f, -height);
+                var color = ImGui.GetColorU32(new Vector4(.58f, .86f, 1, sprayAlpha * .24f));
+                draw.AddBezierCubic(origin, bend, bend + new Vector2(spread * .4f, 0), end, color, unit * .24f);
+                draw.AddBezierCubic(origin, bend, bend + new Vector2(spread * .4f, 0), end,
+                    ImGui.GetColorU32(new Vector4(.86f, .97f, 1, sprayAlpha * .65f)), unit * .055f);
+            }
     }
 
     private static void DrawBannerWater(Vector2 start, Vector2 end, float unit, bool legendary,
@@ -289,7 +331,7 @@ internal static class TrophyCatchVisuals
     {
         var draw = ImGui.GetWindowDrawList();
         uint Glow(float alpha) => ImGui.GetColorU32(accent with { W = alpha * animation.Opacity });
-        // The corner ornaments remain after the entrance, preserving the grade difference for all six seconds.
+        // The corner ornaments remain for the configured hold, preserving the grade difference.
         for (var i = 0; i < 4; i++)
         {
             var right = i % 2 != 0;
@@ -305,7 +347,8 @@ internal static class TrophyCatchVisuals
         }
     }
 
-    public static void DrawCrown(Vector2 center, float unit, Vector4 accent, TrophyCatchAnimation animation)
+    public static void DrawCrown(Vector2 center, float unit, Vector4 accent, TrophyCatchAnimation animation,
+        double age, bool shimmer)
     {
         var draw = ImGui.GetWindowDrawList();
         uint Paint(Vector4 color) => ImGui.GetColorU32(color with { W = color.W * animation.Opacity });
@@ -317,5 +360,14 @@ internal static class TrophyCatchVisuals
         draw.AddTriangleFilled(Point(0, -.32f), Point(-.23f, .16f), Point(.23f, .16f), color);
         draw.AddTriangleFilled(Point(.36f, -.19f), Point(.05f, .16f), Point(.29f, .16f), color);
         draw.AddRectFilled(Point(-.29f, .12f), Point(.29f, .26f), color, unit * .035f);
+        if (shimmer)
+        {
+            var pulse = MathF.Pow(Math.Max(0, MathF.Sin((float)age * 2.2f)), 6);
+            var glint = Point(.25f, -.29f);
+            var light = Paint(new(1, .95f, .63f, pulse * .9f));
+            draw.AddCircleFilled(center, unit * .68f, Paint(accent with { W = .06f + pulse * .05f }), 24);
+            draw.AddLine(glint - new Vector2(unit * .16f, 0), glint + new Vector2(unit * .16f, 0), light, unit * .035f);
+            draw.AddLine(glint - new Vector2(0, unit * .23f), glint + new Vector2(0, unit * .23f), light, unit * .035f);
+        }
     }
 }

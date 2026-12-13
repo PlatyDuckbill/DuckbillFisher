@@ -1,6 +1,6 @@
 # 세션 인수인계
 
-갱신: 2026-12-13. 현재 사실/확인 대기는 [STATUS](STATUS.md), 버전별 근거는 [검증 색인](verification/README.md)에 둔다.
+갱신: 2026-12-14. 현재 사실/확인 대기는 [STATUS](STATUS.md), 버전별 근거는 [검증 색인](verification/README.md)에 둔다.
 
 ## 재개 순서
 
@@ -28,7 +28,7 @@
 | upstream 컴파일 참조 | .cache/upstream-15.0.3.6/refs/ · build/dalamud-reference.json 고정 해시 |
 | SDK/대상 | global.json 최소 10.0.101(latestFeature, 이 PC 10.0.402) · Dalamud SDK15.0.0 · x64/net10.0-windows |
 | 정규 개발 DLL | DUCKBILL_ROOT/src/DuckbillFisher.Plugin/bin/Debug/DuckbillFisher.dll |
-| 최근 별도 Debug | .cache/item-tooltip-kr-build/DuckbillFisher.dll · 글로벌 .cache/item-tooltip-global-build/DuckbillFisher.dll (어종 아이템 툴팁 수집 체크) |
+| 최근 별도 Debug | .cache/trophy-duration-kr-build/DuckbillFisher.dll · 글로벌 .cache/trophy-duration-global-build/DuckbillFisher.dll (배너 표시 시간/파란 터주왕 보강) |
 | 0.10.8.0 고정 Release | .cache/release-validation/0.10.8.0/DuckbillFisher.dll · artifacts/share/0.10.8.0/DuckbillFisher-0.10.8.0.zip · Release480491436 공개 |
 | 0.10.7.2 고정 Release | .cache/release-validation/0.10.7.2/DuckbillFisher.dll · artifacts/share/0.10.7.2/DuckbillFisher-0.10.7.2.zip · Release480261311 공개 |
 | KR 15.0.3.9 대조 보고서 | .cache/compat-15.0.3.9/metadata.json |

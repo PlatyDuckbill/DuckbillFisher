@@ -12,18 +12,21 @@ public enum TrophyCatchStyle
 }
 public enum TrophyCatchSound { CelebrationA, CelebrationB, CelebrationC }
 
-/// <summary>One six-second presentation, driven by the observer's monotonic elapsed time.</summary>
+/// <summary>Fixed-speed entry/exit around a configurable hold, driven by monotonic elapsed time.</summary>
 public readonly record struct TrophyCatchAnimation(float Opacity, float Reveal, float Flash, float Sweep)
 {
-    public const double DurationSeconds = 6;
+    public const int DefaultDurationSeconds = 10;
+    public const int MinDurationSeconds = 4;
+    public const int MaxDurationSeconds = 20;
 
-    public static TrophyCatchAnimation At(double seconds)
+    public static TrophyCatchAnimation At(double seconds, double durationSeconds = DefaultDurationSeconds)
     {
-        if (!double.IsFinite(seconds) || seconds < 0 || seconds >= DurationSeconds) return default;
+        if (!double.IsFinite(seconds) || !double.IsFinite(durationSeconds) ||
+            durationSeconds is < MinDurationSeconds or > MaxDurationSeconds || seconds < 0 || seconds >= durationSeconds) return default;
         static float Unit(double value) => (float)Math.Clamp(value, 0, 1);
         var enter = Unit(seconds / .48);
         var reveal = 1 - MathF.Pow(1 - enter, 3);
-        var exit = Unit((DurationSeconds - seconds) / .6);
+        var exit = Unit((durationSeconds - seconds) / .6);
         var flash = Unit(1 - Math.Abs(seconds - .3) / .3);
         return new(Math.Min(Unit(seconds / .16), exit * exit), reveal, flash,
             Unit((seconds - .35) / 1.05));

@@ -12,7 +12,10 @@ namespace DuckbillFisher.Plugin;
 
 internal enum TrophyCatchState { Waiting, Ready, Partial, LogUnavailable }
 internal sealed record TrophyCatchNotice(long Id, uint IconId, FishGrade Grade, TrophyCatchStyle Style,
-    UiMessage? Timing, long StartedAt, UiMessage FishTitle, UiMessage Catcher);
+    UiMessage? Timing, long StartedAt, UiMessage FishTitle, UiMessage Catcher)
+{
+    public int DurationSeconds { get; init; } = TrophyCatchAnimation.DefaultDurationSeconds;
+}
 internal sealed record TrophyCatchView(TrophyCatchState State, IReadOnlyList<TrophyCatchNotice> Notices, bool Preview,
     TrophyCatchNotice? PreviewNotice = null);
 
@@ -179,7 +182,7 @@ internal sealed class TrophyCatchObserver : IDisposable
             previewNotice = null;
             pending.Clear(); notices.Clear(); recent.Clear();
         }
-        notices.RemoveAll(notice => Age(notice.StartedAt) >= TrophyCatchAnimation.DurationSeconds);
+        notices.RemoveAll(notice => Age(notice.StartedAt) >= notice.DurationSeconds);
         foreach (var key in recent.Where(pair => Age(pair.Value) >= 2).Select(pair => pair.Key).ToArray()) recent.Remove(key);
         while (pending.TryDequeue(out var caught))
         {
@@ -210,17 +213,17 @@ internal sealed class TrophyCatchObserver : IDisposable
             if (fish.Details is { Spot: { } spot } detail && spot.TerritoryId == territory)
                 elapsed = TrophyCatchAlerts.SinceOpening(caught.Utc, FishingAvailability.Find(caught.Utc, detail.Rule, spot.WeatherRates));
             if (notices.Count == 3) notices.RemoveAt(0);
-            var notice = CreateNotice(++sequence, fish, caught.Name, caught.Quantity, elapsed);
+            var notice = CreateNotice(++sequence, fish, caught.Name, caught.Quantity, elapsed, settings);
             notices.Add(notice);
             Presented?.Invoke(notice, session, restoreRevision);
         }
         if (!preview) { previewNotice = null; replayPreview = false; }
-        else if (previewNotice is { } previous && Age(previous.StartedAt) >= TrophyCatchAnimation.DurationSeconds)
+        else if (previewNotice is { } previous && Age(previous.StartedAt) >= previous.DurationSeconds)
         { previewNotice = null; replayPreview |= repeatPreview; }
         if (preview && replayPreview && (previewLegendary ? previewFish : previewBigFish) is { } sample)
         {
             previewNotice = CreateNotice(--previewSequence, sample,
-                Live(personal) ? player.CharacterName : new UiMessage(T.TrophyCatchPreviewPlayer), 1, TimeSpan.FromSeconds(204));
+                Live(personal) ? player.CharacterName : new UiMessage(T.TrophyCatchPreviewPlayer), 1, TimeSpan.FromSeconds(204), settings);
             replayPreview = false;
             Presented?.Invoke(previewNotice, session, restoreRevision);
         }
@@ -229,12 +232,13 @@ internal sealed class TrophyCatchObserver : IDisposable
             view = new(state, notices.ToArray(), preview, previewNotice);
     }
 
-    private TrophyCatchNotice CreateNotice(long id, FishGuideRow fish, object angler, int quantity, TimeSpan? elapsed) =>
-        new(id, fish.IconId, fish.Grade, preferences.View.TrophyCatch.Style,
+    private TrophyCatchNotice CreateNotice(long id, FishGuideRow fish, object angler, int quantity, TimeSpan? elapsed,
+        TrophyCatchSettings settings) =>
+        new(id, fish.IconId, fish.Grade, settings.Style,
             elapsed is { } duration ? new(T.TrophyCatchElapsed, (int)duration.TotalMinutes, duration.Seconds) : null,
             clock.GetTimestamp(), quantity == 1 ? new(T.TrophyCatchFishTitle, fish.Name)
                 : new(T.TrophyCatchFishQuantity, fish.Name, quantity),
-            TrophyCatchCopy.Catcher(fish.Grade, fish.Name, angler));
+            TrophyCatchCopy.Catcher(fish.Grade, fish.Name, angler)) { DurationSeconds = settings.DurationSeconds };
 
     public void Dispose()
     {

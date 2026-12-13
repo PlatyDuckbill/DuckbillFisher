@@ -1313,7 +1313,7 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="ChangelogSpotAlertConvenience" xml:space="preserve"><value>Find alerts for uncaught big fish at your current fishing hole under Settings → Fishing convenience.</value></data>
   <data name="TrophyCatchTitle" xml:space="preserve"><value>Big fish catch banner</value></data>
   <data name="TrophyCatchEnabled" xml:space="preserve"><value>Show big fish and legendary fish catches</value></data>
-  <data name="TrophyCatchHint" xml:space="preserve"><value>Displays confirmed catches by selected nearby players on your screen for 6 seconds. Works while the main screen is closed and on any job. Elapsed real time is shown only when the fish's own time and weather appearance start is known; personal Intuition and Fish Eyes are not inferred. The position preview uses your name and a catalog fish with the same appearance as a live banner. It does not record a catch.</value></data>
+  <data name="TrophyCatchHint" xml:space="preserve"><value>Displays confirmed catches by selected nearby players on your screen for the selected duration. Works while the main screen is closed and on any job. Elapsed real time is shown only when the fish's own time and weather appearance start is known; personal Intuition and Fish Eyes are not inferred. The position preview uses your name and a catalog fish with the same appearance as a live banner. It does not record a catch.</value></data>
   <data name="TrophyCatchAudience" xml:space="preserve"><value>Show catches by</value></data>
   <data name="TrophyCatchSelf" xml:space="preserve"><value>Me</value></data>
   <data name="TrophyCatchParty" xml:space="preserve"><value>Party</value></data>
@@ -1340,7 +1340,7 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="TrophyStyleAchievement" xml:space="preserve"><value>Golden achievement</value></data>
   <data name="TrophyStyleFishing" xml:space="preserve"><value>Angler's catch</value></data>
   <data name="TrophyStyleAchievementHint" xml:space="preserve"><value>Warm gold, layered borders and flowing edge highlights celebrate each catch. Legendary catches add a larger fish icon, a crown, corner ornaments and three rich swells of light.</value></data>
-  <data name="TrophyStyleFishingHint" xml:space="preserve"><value>A fish rises through silver mist, scattering bright, fine spray. Water light blooms behind the silhouette and fish icon, with rich rippling highlights and droplets across the banner. Legendary catches celebrate with larger artwork, a crown and three swells of light and spray.</value></data>
+  <data name="TrophyStyleFishingHint" xml:space="preserve"><value>A fish rises through silver mist, scattering bright, fine spray. Legendary catches add a large water crest and spreading ripples, followed by a shimmering gold crown, flowing edge light and gentle sparkles around the illustrations.</value></data>
   <data name="TrophyPreviewRepeat" xml:space="preserve"><value>Repeat</value></data>
   <data name="TrophyPreviewLegendary" xml:space="preserve"><value>Legendary fish</value></data>
   <data name="TrophySoundEnabled" xml:space="preserve"><value>Play</value></data>
@@ -1352,6 +1352,10 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="TrophySoundStatus" xml:space="preserve"><value>Sound status: {0}</value></data>
   <data name="TrophyScale" xml:space="preserve"><value>Banner size</value></data>
   <data name="TrophyScaleReset" xml:space="preserve"><value>Default size</value></data>
+  <data name="TrophyDuration" xml:space="preserve"><value>Display time</value></data>
+  <data name="TrophyDurationFormat" xml:space="preserve"><value>%d sec</value></data>
+  <data name="TrophyDurationReset" xml:space="preserve"><value>Default time</value></data>
+  <data name="TrophyDurationHint" xml:space="preserve"><value>Show each banner for {0}–{1} seconds, including its entrance and fade. Entrance and fade speed stay the same. Changes apply to new banners and restart the preview.</value></data>
   <data name="ChangelogCatchCelebrationsTitle" xml:space="preserve"><value>Catch celebrations</value></data>
   <data name="ChangelogCatchBanners" xml:space="preserve"><value>Celebrate big and legendary catches by you or nearby players with fish names and icons in animated banners.</value></data>
   <data name="ChangelogCatchAudience" xml:space="preserve"><value>Choose whose catches appear: yourself, party members, friends, or everyone.</value></data>

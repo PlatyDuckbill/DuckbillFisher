@@ -27,7 +27,7 @@ internal sealed class TrophyCatchPanel(TrophyCatchObserver observer, TrophyCatch
         settings = settings with { Enabled = enabled };
         UiWidgets.Tooltip(UiText.Get(T.TrophyCatchHint));
         ImGui.Spacing();
-        var labelWidth = new[] { T.TrophyCatchAudience, T.TrophyStyle, T.TrophyScale, T.TrophyCatchPosition,
+        var labelWidth = new[] { T.TrophyCatchAudience, T.TrophyStyle, T.TrophyScale, T.TrophyDuration, T.TrophyCatchPosition,
             T.TrophyPreviewTitle, T.TrophySound }.Max(key => ImGui.CalcTextSize(UiText.Get(key)).X);
         var replay = false;
         if (BeginFields("TrophyCatchAppearance", labelWidth, out var stacked))
@@ -61,6 +61,19 @@ internal sealed class TrophyCatchPanel(TrophyCatchObserver observer, TrophyCatch
             if (UiWidgets.Button(UiText.Label(T.TrophyScaleReset, "TrophyScaleReset")))
             { scale = TrophyCatchSettings.DefaultScalePercent; changed = true; }
             settings = settings with { ScalePercent = scale };
+
+            Field(T.TrophyDuration, stacked);
+            var duration = settings.DurationSeconds;
+            WidthBeside(T.TrophyDurationReset);
+            var durationChanged = ImGui.SliderInt("###TrophyCatchDuration", ref duration,
+                TrophyCatchAnimation.MinDurationSeconds, TrophyCatchAnimation.MaxDurationSeconds, UiText.Get(T.TrophyDurationFormat));
+            UiWidgets.Tooltip(UiText.Get(T.TrophyDurationHint, TrophyCatchAnimation.MinDurationSeconds, TrophyCatchAnimation.MaxDurationSeconds));
+            SameLineIfFits(T.TrophyDurationReset);
+            if (UiWidgets.Button(UiText.Label(T.TrophyDurationReset, "TrophyDurationReset")))
+            { duration = TrophyCatchAnimation.DefaultDurationSeconds; durationChanged = true; }
+            changed |= durationChanged;
+            replay |= durationChanged;
+            settings = settings with { DurationSeconds = duration };
 
             Field(T.TrophyCatchPosition, stacked);
             UiWidgets.Tooltip(UiText.Get(T.TrophyCatchPositionHint));

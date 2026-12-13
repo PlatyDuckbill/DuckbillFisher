@@ -85,7 +85,7 @@ internal sealed class TrophyCatchBanner : Window
             var notice = Notice(i);
             var layout = Measure(notice, width);
             var age = observer.Age(notice.StartedAt);
-            var animation = TrophyCatchVisuals.Animation(notice.Style, age);
+            var animation = TrophyCatchVisuals.Animation(notice.Style, age, notice.DurationSeconds);
             if (animation.Opacity > 0)
                 Entry(origin, width - unit * .6f, notice, layout, age, animation);
             origin.Y += layout.Height + unit * .5f;
@@ -162,7 +162,7 @@ internal sealed class TrophyCatchBanner : Window
         if (legendary)
             TrophyCatchVisuals.DrawCrown(iconCenter + new Vector2(layout.Icon / 2 - unit * .3f, -layout.Icon / 2 + unit * .3f),
                 unit * 1.35f, fishing ? new Vector4(1, .82f, .2f, 1) : accent, fishing ? animation with
-                { Opacity = animation.Opacity * Math.Clamp((float)(age - .5) / .24f, 0, 1) } : animation);
+                { Opacity = animation.Opacity * Math.Clamp((float)(age - .5) / .24f, 0, 1) } : animation, age, fishing);
         if (fishing)
             TrophyCatchVisuals.DrawFishingIcon(fishCenter, layout.Symbol, unit, notice, age, animation,
                 start + Vector2.One, new Vector2(start.X + layout.Padding * 1.75f + layout.Symbol, end.Y - 1));

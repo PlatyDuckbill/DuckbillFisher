@@ -51,6 +51,47 @@ internal static class TrophyCatchSurfaces
             draw.AddRectFilledMultiColor(new(rightStart, start.Y), end, Paint(new(.55f, .84f, 1, 0)),
                 Paint(new(.7f, .92f, 1, wash * .75f)), Paint(new(.7f, .92f, 1, wash)), Paint(new(.55f, .84f, 1, 0)));
         }
+        if (legendary) DrawLegendaryHold(start, end, fish, icon, unit, age, animation.Opacity);
+    }
+
+    private static void DrawLegendaryHold(Vector2 start, Vector2 end, Vector2 fish, Vector2 icon, float unit,
+        double age, float opacity)
+    {
+        var strength = Math.Clamp((float)(age - 1.6) / .6f, 0, 1) * opacity;
+        if (strength <= 0) return;
+        var draw = ImGui.GetWindowDrawList();
+        // Steady endpoint glow and slow edge reflections keep a long hold alive around the reading area.
+        var pulse = .75f + .25f * MathF.Sin((float)age * 1.4f);
+        MistGlow(draw, fish, new Vector2(unit * 2.8f, unit * 2.1f), strength * pulse * .055f);
+        MistGlow(draw, icon, new Vector2(unit * 2.6f, unit * 2.2f), strength * pulse * .05f);
+        for (var edge = 0; edge < 2; edge++)
+        {
+            var phase = (float)((age - 1.6) / 4.2 + edge * .5) % 1;
+            var y = edge == 0 ? start.Y + unit * .18f : end.Y - unit * .18f;
+            for (var tail = 0; tail < 12; tail++)
+            {
+                var fraction = phase - tail * .012f;
+                if (edge != 0) fraction = 1 - fraction;
+                if (fraction is < 0 or > 1) continue;
+                var x = start.X + unit * .65f + (end.X - start.X - unit * 1.3f) * fraction;
+                var alpha = strength * MathF.Pow(1 - tail / 12f, 2) * .65f;
+                draw.AddLine(new(x - unit * .18f, y), new(x + unit * .18f, y),
+                    ImGui.GetColorU32(new Vector4(.76f, .94f, 1, alpha)), unit * .075f);
+            }
+        }
+        for (var side = 0; side < 2; side++)
+            for (var i = 0; i < 4; i++)
+            {
+                var phase = (float)age * 1.6f + i * 1.7f + side * 2.3f;
+                var alpha = MathF.Pow(Math.Max(0, MathF.Sin(phase)), 8) * strength * .48f;
+                var anchor = side == 0 ? fish : icon;
+                var position = anchor + new Vector2((i % 2 == 0 ? -1 : 1) * unit * (1.4f + i * .15f),
+                    (i < 2 ? -1 : 1) * unit * (1 + i * .12f));
+                var color = ImGui.GetColorU32(new Vector4(.8f, .95f, 1, alpha));
+                var size = unit * (.09f + alpha * .08f);
+                draw.AddLine(position - new Vector2(size, 0), position + new Vector2(size, 0), color, unit * .025f);
+                draw.AddLine(position - new Vector2(0, size * 1.5f), position + new Vector2(0, size * 1.5f), color, unit * .025f);
+            }
     }
 
     public static void DrawAchievement(Vector2 start, Vector2 end, Vector2 icon, float unit, bool legendary,

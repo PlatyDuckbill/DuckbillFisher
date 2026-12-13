@@ -1313,7 +1313,7 @@
   <data name="ChangelogSpotAlertConvenience" xml:space="preserve"><value>현재 낚시터의 미수집 터주 출현 알림을 설정의 ‘낚시 편의’에서 켜고 끌 수 있습니다.</value></data>
   <data name="TrophyCatchTitle" xml:space="preserve"><value>터주 어획 배너</value></data>
   <data name="TrophyCatchEnabled" xml:space="preserve"><value>터주·터주왕 어획 표시</value></data>
-  <data name="TrophyCatchHint" xml:space="preserve"><value>선택한 주변 사람의 어획이 확인되면 내 화면에 6초 동안 표시합니다. 메인 화면이 닫혀 있거나 다른 직업이어도 동작합니다. 어종 자체의 시간·날씨 출현 시작을 알 때만 실제 시간 기준 경과를 표시하며, 개인 직감과 물고기의 눈 사용은 추측하지 않습니다. 위치 미리보기는 내 이름과 목록의 어종으로 실제 배너와 같은 모양을 보여 주며 어획 기록을 남기지 않습니다.</value></data>
+  <data name="TrophyCatchHint" xml:space="preserve"><value>선택한 주변 사람의 어획이 확인되면 내 화면에 설정한 시간 동안 표시합니다. 메인 화면이 닫혀 있거나 다른 직업이어도 동작합니다. 어종 자체의 시간·날씨 출현 시작을 알 때만 실제 시간 기준 경과를 표시하며, 개인 직감과 물고기의 눈 사용은 추측하지 않습니다. 위치 미리보기는 내 이름과 목록의 어종으로 실제 배너와 같은 모양을 보여 주며 어획 기록을 남기지 않습니다.</value></data>
   <data name="TrophyCatchAudience" xml:space="preserve"><value>표시 범위</value></data>
   <data name="TrophyCatchSelf" xml:space="preserve"><value>나</value></data>
   <data name="TrophyCatchParty" xml:space="preserve"><value>파티원</value></data>
@@ -1340,7 +1340,7 @@
   <data name="TrophyStyleAchievement" xml:space="preserve"><value>금빛 업적</value></data>
   <data name="TrophyStyleFishing" xml:space="preserve"><value>낚시의 순간</value></data>
   <data name="TrophyStyleAchievementHint" xml:space="preserve"><value>따뜻한 금빛 바탕과 겹 테두리, 가장자리를 흐르는 빛과 반짝임으로 어획을 축하합니다. 터주왕은 더 큰 어종 아이콘·왕관·모서리 장식과 세 차례의 풍부한 빛으로 구분합니다.</value></data>
-  <data name="TrophyStyleFishingHint" xml:space="preserve"><value>은빛 물안개 속에서 물고기가 낚여 올라오며 밝고 고운 물보라가 흩어집니다. 실루엣과 어종 아이콘 뒤에 물빛이 번지고 배너 전체에 풍부한 물결빛과 작은 물방울이 이어집니다. 터주왕은 더 큰 그림·왕관과 세 차례의 물빛·물보라로 크게 축하합니다.</value></data>
+  <data name="TrophyStyleFishingHint" xml:space="preserve"><value>은빛 물안개 속에서 물고기가 낚여 올라오며 밝고 고운 물보라가 흩어집니다. 터주왕은 큰 물보라와 퍼지는 파동으로 등장하고, 노란 왕관의 반짝임·테두리를 흐르는 물빛·양끝 그림 주변의 은은한 반짝임으로 축하를 이어갑니다.</value></data>
   <data name="TrophyPreviewRepeat" xml:space="preserve"><value>반복 재생</value></data>
   <data name="TrophyPreviewLegendary" xml:space="preserve"><value>터주왕</value></data>
   <data name="TrophySoundEnabled" xml:space="preserve"><value>재생</value></data>
@@ -1352,6 +1352,10 @@
   <data name="TrophySoundStatus" xml:space="preserve"><value>효과음 상태: {0}</value></data>
   <data name="TrophyScale" xml:space="preserve"><value>배너 크기</value></data>
   <data name="TrophyScaleReset" xml:space="preserve"><value>크기 기본값</value></data>
+  <data name="TrophyDuration" xml:space="preserve"><value>표시 시간</value></data>
+  <data name="TrophyDurationFormat" xml:space="preserve"><value>%d초</value></data>
+  <data name="TrophyDurationReset" xml:space="preserve"><value>시간 기본값</value></data>
+  <data name="TrophyDurationHint" xml:space="preserve"><value>등장과 소거를 포함해 각 배너를 {0}~{1}초 동안 표시합니다. 등장·소거 속도는 유지합니다. 변경은 새 배너부터 적용하며 미리보기는 다시 재생합니다.</value></data>
   <data name="ChangelogCatchCelebrationsTitle" xml:space="preserve"><value>어획 축하 알림</value></data>
   <data name="ChangelogCatchBanners" xml:space="preserve"><value>나와 주변 플레이어의 터주·터주왕 어획을 어종 이름과 아이콘이 담긴 배너로 확인할 수 있습니다.</value></data>
   <data name="ChangelogCatchAudience" xml:space="preserve"><value>나·파티원·친구·전체 중 어획 표시 범위를 선택할 수 있습니다.</value></data>
