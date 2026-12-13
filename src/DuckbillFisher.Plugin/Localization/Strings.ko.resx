@@ -1330,7 +1330,7 @@
   <data name="TrophyCatchSingle" xml:space="preserve"><value>{0} 님이 {1} 낚시에 성공했습니다!</value></data>
   <data name="TrophyCatchFishTitle" xml:space="preserve"><value>{0}</value></data>
   <data name="TrophyCatchFishQuantity" xml:space="preserve"><value>{0} ×{1}</value></data>
-  <data name="TrophyCatchCatcher" xml:space="preserve"><value>{0} 님의 어획</value></data>
+  <data name="TrophyCatchCatcher" xml:space="preserve"><value>{0} 님, 낚시 성공!</value></data>
   <data name="TrophyPreviewCopy" xml:space="preserve"><value>미리보기 문구 비교</value></data>
   <data name="TrophyPreviewSentence" xml:space="preserve"><value>문장형 · 기존</value></data>
   <data name="TrophyPreviewFishFocus" xml:space="preserve"><value>어종 이름 강조형 · 비교</value></data>

@@ -1330,7 +1330,7 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="TrophyCatchSingle" xml:space="preserve"><value>{0} caught {1}!</value></data>
   <data name="TrophyCatchFishTitle" xml:space="preserve"><value>{0}</value></data>
   <data name="TrophyCatchFishQuantity" xml:space="preserve"><value>{0} ×{1}</value></data>
-  <data name="TrophyCatchCatcher" xml:space="preserve"><value>Caught by {0}</value></data>
+  <data name="TrophyCatchCatcher" xml:space="preserve"><value>{0} landed it!</value></data>
   <data name="TrophyPreviewCopy" xml:space="preserve"><value>Compare preview wording</value></data>
   <data name="TrophyPreviewSentence" xml:space="preserve"><value>Sentence · current</value></data>
   <data name="TrophyPreviewFishFocus" xml:space="preserve"><value>Fish name focus · comparison</value></data>

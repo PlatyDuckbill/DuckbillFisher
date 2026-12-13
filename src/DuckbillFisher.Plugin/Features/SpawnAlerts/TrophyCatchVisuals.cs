@@ -121,12 +121,11 @@ internal static class TrophyCatchVisuals
     }
 
     public static void DrawFishingIcon(Vector2 center, float iconSize, float unit, TrophyCatchNotice notice,
-        double age, TrophyCatchAnimation animation)
+        double age, TrophyCatchAnimation animation, Vector2 splashMin, Vector2 splashMax)
     {
         var draw = ImGui.GetWindowDrawList();
         var intense = IsIntense(notice.Style);
         var legendary = notice.Grade == FishGrade.Legendary;
-        var accent = Accent(notice.Style, legendary);
         var focus = 1 - Math.Clamp((float)(age - 1) / .45f, 0, 1) * .2f;
         uint Paint(Vector4 color) => ImGui.GetColorU32(color with { W = color.W * animation.Opacity });
         var progress = Math.Clamp((float)(age - .06) / .54f, 0, 1);
@@ -147,6 +146,8 @@ internal static class TrophyCatchVisuals
                 (x + .15f) * sine + y * cosine) * size;
         }
 
+        DrawWaterSplash(center, iconSize, unit, legendary, intense, age, animation, splashMin, splashMax);
+
         // The line ends at the fish's mouth and visibly lifts with it.
         var lineEnd = legendary ? 1.6f : 1.3f;
         if (age < lineEnd)
@@ -160,26 +161,45 @@ internal static class TrophyCatchVisuals
                 Paint(new(.86f, .94f, 1, alpha * .8f)), unit * .075f);
         }
 
-        // Short, falling drops follow the pull out of the water; no circular catch stamps or expanding rings.
-        var dropletCount = legendary ? intense ? 22 : 14 : intense ? 10 : 6;
-        for (var i = 0; i < dropletCount; i++)
-        {
-            var p = (float)(age - .12 - i % 4 * .035);
-            if (p is < 0 or > .65f) continue;
-            var direction = i % 2 == 0 ? -1 : 1;
-            var origin = center + new Vector2(0, iconSize * .42f);
-            var velocity = new Vector2(direction * unit * (1.5f + i % 5 * .38f), -unit * (2.8f + i % 7 * .24f));
-            var position = origin + velocity * p + new Vector2(0, unit * 5.5f * p * p);
-            var falling = Vector2.Normalize(velocity + new Vector2(0, unit * 11 * p));
-            var length = unit * (intense ? .17f : .12f);
-            draw.AddLine(position - falling * length, position,
-                Paint(accent with { W = (1 - p / .65f) * .7f }), unit * (intense ? .075f : .055f));
-        }
-
         Span<Vector2> vertices = stackalloc Vector2[FishVertices.Length];
         for (var i = 0; i < vertices.Length; i++) vertices[i] = Point(FishVertices[i].X, FishVertices[i].Y);
         DrawFishBody(draw, vertices, Paint(new(.9f * focus, .96f * focus, focus, 1)));
         draw.AddCircleFilled(Point(.43f, -.07f), size * .045f, Paint(new(.035f, .12f, .27f, 1)), 12);
+    }
+
+    private static void DrawWaterSplash(Vector2 center, float iconSize, float unit, bool legendary, bool intense,
+        double age, TrophyCatchAnimation animation, Vector2 min, Vector2 max)
+    {
+        var draw = ImGui.GetWindowDrawList();
+        // Keep the larger splash in the fishing illustration, away from the name and the item icon.
+        draw.PushClipRect(min, max, true);
+        var count = legendary ? intense ? 256 : 160 : intense ? 56 : 32;
+        var gravity = unit * (legendary ? 11.5f : 9);
+        for (var i = 0; i < count; i++)
+        {
+            // A large opening spray, a following sheet of drops, and a third surge for legendary catches.
+            var surge = i < count * .6f ? 0 : legendary && i >= count * .85f ? 2 : 1;
+            var delay = legendary ? surge * .32f : surge * .2f;
+            var p = (float)(age - .1 - delay - i % 7 * .025);
+            var lifetime = legendary ? 1.25f : .95f;
+            if (p < 0 || p > lifetime) continue;
+            var spread = (i * 37 % 101) / 100f;
+            var height = (i * 61 % 97) / 96f;
+            var direction = i % 2 == 0 ? -1 : 1;
+            var origin = center + new Vector2(direction * iconSize * (i % 5) * .035f, iconSize * .38f);
+            var velocity = new Vector2(direction * unit * (1.2f + spread * (legendary ? 5.4f : 4)),
+                -unit * ((legendary ? 7.2f : 4.8f) + height * (legendary ? 4.5f : 3.2f)));
+            var position = origin + velocity * p + new Vector2(0, gravity * p * p);
+            var falling = Vector2.Normalize(velocity + new Vector2(0, gravity * 2 * p));
+            var large = i % 5 == 0;
+            var thickness = unit * (large ? intense ? .15f : .11f : intense ? .065f : .045f) * (legendary ? 1.25f : 1);
+            var trail = unit * (large ? .3f + spread * .24f : .1f + spread * .12f);
+            var opacity = Math.Clamp(p / .045f, 0, 1) * MathF.Pow(1 - p / lifetime, .75f) * animation.Opacity;
+            var color = ImGui.GetColorU32(new Vector4(large ? .86f : .48f + height * .25f,
+                large ? .97f : .78f + height * .15f, 1, opacity * (large ? .95f : .8f)));
+            draw.AddLine(position - falling * trail, position, color, thickness);
+        }
+        draw.PopClipRect();
     }
 
     private static void DrawFishBody(ImDrawListPtr draw, ReadOnlySpan<Vector2> vertices, uint color)

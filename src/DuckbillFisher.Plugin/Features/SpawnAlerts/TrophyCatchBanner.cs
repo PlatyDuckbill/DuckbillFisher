@@ -98,9 +98,9 @@ internal sealed class TrophyCatchBanner : Window
         float HeaderHeight, float GradeHeight, float MessageHeight, float TextHeight, bool StackedHeader);
 
     private float ItemIconSize(TrophyCatchNotice notice) => Unit *
-        (TrophyCatchVisuals.IsFishing(notice.Style) && notice.Grade == FishGrade.Legendary ? 3.75f : 3.35f);
+        (TrophyCatchVisuals.IsFishing(notice.Style) && notice.Grade == FishGrade.Legendary ? 4.5f : 3.35f);
     private float FishSymbolSize(TrophyCatchNotice notice) => TrophyCatchVisuals.IsFishing(notice.Style)
-        ? Unit * (notice.Grade == FishGrade.Legendary ? 4.2f : 3.35f) : 0;
+        ? Unit * (notice.Grade == FishGrade.Legendary ? 5.8f : 3.8f) : 0;
 
     private float NaturalWidth(TrophyCatchNotice notice)
     {
@@ -171,7 +171,8 @@ internal sealed class TrophyCatchBanner : Window
                 unit * (fishing ? 1.35f : 1), accent, fishing ? animation with
                 { Opacity = animation.Opacity * Math.Clamp((float)(age - .5) / .24f, 0, 1) } : animation);
         if (fishing)
-            TrophyCatchVisuals.DrawFishingIcon(fishCenter, layout.Symbol, unit, notice, age, animation);
+            TrophyCatchVisuals.DrawFishingIcon(fishCenter, layout.Symbol, unit, notice, age, animation,
+                start + Vector2.One, new Vector2(start.X + layout.Padding * 1.75f + layout.Symbol, end.Y - 1));
 
         var textStart = start + new Vector2(layout.Padding * 2 + (fishing ? layout.Symbol : layout.Icon),
             (layout.Height - layout.TextHeight) / 2);
