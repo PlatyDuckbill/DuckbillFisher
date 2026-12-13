@@ -10,7 +10,7 @@ internal static class TrophyCatchVisuals
     public static bool IsIntense(TrophyCatchStyle style) => style is TrophyCatchStyle.AchievementIntense or TrophyCatchStyle.FishingIntense;
     public static bool IsFishing(TrophyCatchStyle style) => style is TrophyCatchStyle.Fishing or TrophyCatchStyle.FishingIntense;
     public static Vector4 Accent(TrophyCatchStyle style, bool legendary) => IsFishing(style)
-        ? legendary ? new(.62f, .87f, 1, 1) : new(.39f, .66f, 1, 1)
+        ? legendary ? new(.8f, .95f, 1, 1) : new(.62f, .87f, 1, 1)
         : legendary ? new(1, .78f, .32f, 1) : new(.65f, .81f, .89f, 1);
 
     public static void Draw(Vector2 start, Vector2 end, Vector2 center, float unit, TrophyCatchNotice notice,
@@ -21,20 +21,20 @@ internal static class TrophyCatchVisuals
         var intense = IsIntense(notice.Style);
         var fishing = IsFishing(notice.Style);
         var accent = Accent(notice.Style, legendary);
-        var strength = legendary ? 1f : .72f;
+        var strength = fishing || legendary ? 1f : .72f;
         uint Paint(Vector4 color) => ImGui.GetColorU32(color with { W = color.W * animation.Opacity });
         uint Glow(float alpha) => Paint(accent with { W = alpha * strength });
         var radius = unit * .32f;
         draw.AddRectFilled(start + new Vector2(0, unit * .2f), end + new Vector2(0, unit * .2f),
             Paint(new(0, 0, 0, .3f)), radius);
         draw.AddRectFilled(start, end, Paint(fishing
-            ? legendary ? new(.018f, .045f, .105f, .97f) : new(.025f, .055f, .13f, .96f)
+            ? legendary ? new(.015f, .045f, .12f, .98f) : new(.018f, .045f, .105f, .97f)
             : new(.035f, .035f, .04f, .95f)), radius);
         draw.AddRectFilledMultiColor(start + Vector2.One, end - Vector2.One,
-            Glow(.12f), Glow(.025f), Paint(new(.025f, .035f, .06f, .12f)), Glow(.025f));
-        draw.AddRect(start, end, Glow((intense ? .64f : .42f) + animation.Flash * .2f),
-            radius, ImDrawFlags.None, unit * (legendary ? .12f : intense ? .075f : .055f));
-        if (legendary)
+            Glow(fishing && legendary ? .25f : .12f), Glow(.025f), Paint(new(.025f, .035f, .06f, .12f)), Glow(.025f));
+        draw.AddRect(start, end, Glow((fishing && legendary ? .9f : intense ? .64f : .42f) + animation.Flash * .2f),
+            radius, ImDrawFlags.None, unit * (fishing ? legendary ? .17f : .12f : legendary ? .12f : intense ? .075f : .055f));
+        if (legendary || fishing)
         {
             var inset = new Vector2(unit * .22f);
             draw.AddRect(start + inset, end - inset, Glow(.6f), radius * .65f, ImDrawFlags.None, unit * .045f);
@@ -42,6 +42,8 @@ internal static class TrophyCatchVisuals
                 Glow(.9f), unit * .1f);
         }
         draw.PushClipRect(start + Vector2.One, end - Vector2.One, true);
+        if (fishing && legendary)
+            DrawRoyalFrame(start, end, unit, accent, age, animation);
 
         if (!fishing)
         {
@@ -133,7 +135,7 @@ internal static class TrophyCatchVisuals
         }
 
         // Only a few launch droplets: the silhouette, rather than a water background, is the focal point.
-        var dropletCount = intense ? 10 : 6;
+        var dropletCount = legendary ? intense ? 22 : 14 : intense ? 10 : 6;
         for (var i = 0; i < dropletCount; i++)
         {
             var p = (float)(age - .12 - i % 3 * .035);
@@ -154,6 +156,18 @@ internal static class TrophyCatchVisuals
                 Paint(accent with { W = (1 - p) * (intense ? .75f : .32f) }), 48, unit * (intense ? .1f : .06f));
         }
 
+        if (legendary)
+        {
+            // Two delayed waves separate the legendary entrance from the single ordinary catch stamp.
+            for (var i = 0; i < 2; i++)
+            {
+                var p = (float)(age - .18 - i * .24) / 1.2f;
+                if (p is < 0 or > 1) continue;
+                draw.AddCircle(center, iconSize * (.28f + p * .25f),
+                    Paint(accent with { W = (1 - p) * (intense ? .8f : .5f) }), 64, unit * (intense ? .11f : .075f));
+            }
+        }
+
         var body = Paint(new(.9f, .96f, 1, .98f));
         draw.AddTriangleFilled(Point(-.95f, -.34f), Point(-.48f, 0), Point(-.95f, .34f), body);
         draw.AddTriangleFilled(Point(-.15f, -.2f), Point(.12f, -.49f), Point(.32f, -.17f), body);
@@ -165,6 +179,39 @@ internal static class TrophyCatchVisuals
         }
         draw.PathFillConvex(body);
         draw.AddCircleFilled(Point(.43f, -.07f), size * .045f, Paint(new(.035f, .12f, .27f, 1)), 12);
+    }
+
+    private static void DrawRoyalFrame(Vector2 start, Vector2 end, float unit, Vector4 accent,
+        double age, TrophyCatchAnimation animation)
+    {
+        var draw = ImGui.GetWindowDrawList();
+        uint Glow(float alpha) => ImGui.GetColorU32(accent with { W = alpha * animation.Opacity });
+        // The corner ornaments remain after the entrance, preserving the grade difference for all six seconds.
+        for (var i = 0; i < 4; i++)
+        {
+            var right = i % 2 != 0;
+            var bottom = i >= 2;
+            var corner = new Vector2(right ? end.X : start.X, bottom ? end.Y : start.Y);
+            var direction = new Vector2(right ? -1 : 1, bottom ? -1 : 1);
+            var inset = corner + direction * unit * .36f;
+            draw.AddLine(inset, inset + new Vector2(direction.X * unit * 1.45f, 0), Glow(.95f), unit * .1f);
+            draw.AddLine(inset, inset + new Vector2(0, direction.Y * unit * .65f), Glow(.95f), unit * .1f);
+            var jewel = corner + new Vector2(direction.X * unit * 2, direction.Y * unit * .36f);
+            draw.AddQuadFilled(jewel - new Vector2(unit * .14f, 0), jewel - new Vector2(0, unit * .2f),
+                jewel + new Vector2(unit * .14f, 0), jewel + new Vector2(0, unit * .2f), Glow(.85f));
+        }
+        for (var i = 0; i < 18; i++)
+        {
+            var p = (float)(age - .12 - i % 6 * .08) / 1.65f;
+            if (p is < 0 or > 1) continue;
+            var x = start.X + (end.X - start.X) * (.1f + .8f * (i / 2f) / 8.5f);
+            var y = i % 2 == 0 ? start.Y + unit * .5f : end.Y - unit * .5f;
+            var position = new Vector2(x + unit * p * .5f, y);
+            var size = unit * (.08f + .08f * MathF.Sin(p * MathF.PI));
+            var color = Glow(MathF.Sin(p * MathF.PI) * .9f);
+            draw.AddLine(position - new Vector2(size * 2, 0), position + new Vector2(size * 2, 0), color, unit * .055f);
+            draw.AddLine(position - new Vector2(0, size * 1.6f), position + new Vector2(0, size * 1.6f), color, unit * .055f);
+        }
     }
 
     public static void DrawCrown(Vector2 center, float unit, Vector4 accent, TrophyCatchAnimation animation)
