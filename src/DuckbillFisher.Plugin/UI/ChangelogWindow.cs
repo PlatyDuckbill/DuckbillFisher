@@ -15,6 +15,11 @@ internal sealed class ChangelogWindow : Window
     // Keep the confirmed candidate unchanged when it is published.
     private static readonly ReleaseNotes[] PublishedReleases =
     [
+        new(new(0, 10, 9, 0),
+        [
+            (FontAwesomeIcon.Clock, T.ChangelogCatchDuration),
+            (FontAwesomeIcon.Star, T.ChangelogCatchLegendaryWater),
+        ], new DateTimeOffset(2026, 12, 13, 16, 3, 0, TimeSpan.Zero)),
         new(new(0, 10, 8, 0), [(FontAwesomeIcon.Check, T.ChangelogFishTooltipCollection)],
             new DateTimeOffset(2026, 12, 13, 13, 43, 38, TimeSpan.Zero)),
         // Keep the existing catch-celebration text; the user requested only a version increment for 0.10.7.2.

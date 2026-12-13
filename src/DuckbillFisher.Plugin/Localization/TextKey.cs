@@ -1290,4 +1290,6 @@ internal enum TextKey
     ChangelogCatchPreview,
     ChangelogCatchSounds,
     ChangelogFishTooltipCollection,
+    ChangelogCatchDuration,
+    ChangelogCatchLegendaryWater,
 }

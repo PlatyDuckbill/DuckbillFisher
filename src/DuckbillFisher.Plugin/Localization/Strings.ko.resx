@@ -1363,4 +1363,6 @@
   <data name="ChangelogCatchPreview" xml:space="preserve"><value>한곳에서 배너를 미리 보며 크기와 위치를 조절할 수 있습니다.</value></data>
   <data name="ChangelogCatchSounds" xml:space="preserve"><value>축하 효과음을 선택하고 배너 미리보기와 함께 들을 수 있습니다.</value></data>
   <data name="ChangelogFishTooltipCollection" xml:space="preserve"><value>수집한 어종을 아이템 툴팁의 체크 표시로 확인할 수 있습니다.</value></data>
+  <data name="ChangelogCatchDuration" xml:space="preserve"><value>어획 배너의 표시 시간을 조절하고 기본 시간으로 되돌릴 수 있습니다.</value></data>
+  <data name="ChangelogCatchLegendaryWater" xml:space="preserve"><value>낚시의 순간 테마에서 터주왕의 물보라·파동·왕관과 반짝임 연출을 더 풍성하게 볼 수 있습니다.</value></data>
 </root>
