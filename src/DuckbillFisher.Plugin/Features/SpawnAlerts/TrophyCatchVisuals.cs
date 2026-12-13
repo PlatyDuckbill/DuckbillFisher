@@ -242,10 +242,12 @@ internal static class TrophyCatchVisuals
             var thickness = unit * (large ? intense ? .15f : .11f : intense ? .065f : .045f) * (legendary ? 1.25f : 1);
             var trail = unit * (large ? .3f + spread * .24f : .1f + spread * .12f);
             if (detail == TrophySplashDetail.Drops) { thickness *= 1.6f; trail *= .8f; }
-            if (detail == TrophySplashDetail.Spray) { thickness *= .6f; trail *= .45f; }
+            if (detail == TrophySplashDetail.Spray) { thickness *= .72f; trail *= .45f; }
             var opacity = Math.Clamp(p / .045f, 0, 1) * MathF.Pow(1 - p / lifetime, .75f) * animation.Opacity;
-            var color = ImGui.GetColorU32(new Vector4(large ? .86f : .48f + height * .25f,
-                large ? .97f : .78f + height * .15f, 1, opacity * (large ? .95f : .8f)));
+            var color = detail == TrophySplashDetail.Spray
+                ? ImGui.GetColorU32(new Vector4(.72f + height * .18f, .9f + height * .08f, 1, opacity * .95f))
+                : ImGui.GetColorU32(new Vector4(large ? .86f : .48f + height * .25f,
+                    large ? .97f : .78f + height * .15f, 1, opacity * (large ? .95f : .8f)));
             if (detail == TrophySplashDetail.Streams && i % 5 == 0 || detail == TrophySplashDetail.Mixed && i % 7 == 0)
             {
                 var previousAt = Math.Max(0, p - .12f - spread * .08f);
