@@ -81,17 +81,23 @@ internal sealed class FishTooltipCollection : IDisposable
         var end = current.Position + current.Size;
         if (current.Position.X < 0 || current.Position.Y < 0 || end.X > viewport.Size.X || end.Y > viewport.Size.Y) return;
         var scale = Math.Clamp(Math.Min(current.Size.X, current.Size.Y) / 40, 0.5f, 3);
-        var anchor = viewport.Pos + end - new Vector2(4, 5) * scale;
-        var a = anchor + new Vector2(-10, -3) * scale;
-        var b = anchor + new Vector2(-6, 1) * scale;
-        var c = anchor + new Vector2(1, -7) * scale;
+        var center = viewport.Pos + end - new Vector2(10.5f) * scale;
+        var a = center + new Vector2(-6, -0.5f) * scale;
+        var b = center + new Vector2(-2, 4) * scale;
+        var c = center + new Vector2(6, -5) * scale;
         var draw = ImGui.GetForegroundDrawList(viewport);
-        var outline = ImGui.GetColorU32(new Vector4(0.12f, 0.08f, 0.02f, 1));
-        var gold = ImGui.GetColorU32(new Vector4(1, 0.82f, 0.24f, 1));
-        draw.AddLine(a, b, outline, 5 * scale);
-        draw.AddLine(b, c, outline, 5 * scale);
-        draw.AddLine(a, b, gold, 2.5f * scale);
-        draw.AddLine(b, c, gold, 2.5f * scale);
+        var outline = ImGui.GetColorU32(new Vector4(0.04f, 0.03f, 0.01f, 1));
+        var backing = ImGui.GetColorU32(new Vector4(0.10f, 0.08f, 0.04f, 1));
+        var rim = ImGui.GetColorU32(new Vector4(0.84f, 0.63f, 0.18f, 1));
+        var gold = ImGui.GetColorU32(new Vector4(1, 0.92f, 0.45f, 1));
+        // A solid badge keeps bright fish artwork from washing out the collection mark.
+        draw.AddCircleFilled(center, 10.5f * scale, outline, 24);
+        draw.AddCircleFilled(center, 9.5f * scale, backing, 24);
+        draw.AddCircle(center, 9.5f * scale, rim, 24, scale);
+        draw.AddLine(a, b, outline, 5.5f * scale);
+        draw.AddLine(b, c, outline, 5.5f * scale);
+        draw.AddLine(a, b, gold, 3.4f * scale);
+        draw.AddLine(b, c, gold, 3.4f * scale);
     }
 
     public void Dispose()
