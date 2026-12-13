@@ -98,7 +98,9 @@ internal sealed class TrophyCatchObserver : IDisposable
             if (FishingLogBindings.Evaluate(id, sheet?.GetRowOrDefault(id)?.Text.ToMacroString()).State == FishingLogContractState.Valid)
                 validLogs.Add(id);
         foreach (var world in data.GetExcelSheet<World>())
-            if (world.RowId is > 0 and <= ushort.MaxValue && world.IsPublic && !world.Name.IsEmpty)
+            // KR home worlds have IsPublic=false. Validate the named row here; the log's player
+            // identity must still match the local player or one loaded actor by name and home world.
+            if (world.RowId is > 0 and <= ushort.MaxValue && !world.Name.IsEmpty)
                 worlds.Add((ushort)world.RowId);
         state = validLogs.Count == 2 ? TrophyCatchState.Ready : validLogs.Count == 1
             ? TrophyCatchState.Partial : TrophyCatchState.LogUnavailable;
