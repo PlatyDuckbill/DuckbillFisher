@@ -29,6 +29,7 @@
 | SDK/대상 | global.json 최소 10.0.101(latestFeature, 이 PC 10.0.402) · Dalamud SDK15.0.0 · x64/net10.0-windows |
 | 정규 개발 DLL | DUCKBILL_ROOT/src/DuckbillFisher.Plugin/bin/Debug/DuckbillFisher.dll |
 | 최근 별도 Debug | .cache/trophy-mist-refine-kr-build/DuckbillFisher.dll · 글로벌 .cache/trophy-mist-refine-global-build/DuckbillFisher.dll (낚시 테두리/물안개·명암·물보라 경계 다듬기) |
+| 0.10.7.1 고정 후보 | .cache/release-validation/0.10.7.1/DuckbillFisher.dll · artifacts/share/0.10.7.1/DuckbillFisher-0.10.7.1.zip · 게시/추가 실기 방식 대기 |
 | 0.10.7.0 고정 Release | .cache/release-validation/0.10.7.0/DuckbillFisher.dll · artifacts/share/0.10.7.0/DuckbillFisher-0.10.7.0.zip · Release479265605 공개 |
 | 0.10.6.0 고정 Release | .cache/release-validation/0.10.6.0/DuckbillFisher.dll · artifacts/share/0.10.6.0/DuckbillFisher-0.10.6.0.zip · Release475507193 공개 |
 | 0.10.5.2 고정 Release | .cache/release-validation/0.10.5.2/DuckbillFisher.dll · artifacts/share/0.10.5.2/DuckbillFisher-0.10.5.2.zip · Release458075415 공개 |
