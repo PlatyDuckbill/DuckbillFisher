@@ -28,7 +28,7 @@
 | upstream 컴파일 참조 | .cache/upstream-15.0.3.6/refs/ · build/dalamud-reference.json 고정 해시 |
 | SDK/대상 | global.json 최소 10.0.101(latestFeature, 이 PC 10.0.402) · Dalamud SDK15.0.0 · x64/net10.0-windows |
 | 정규 개발 DLL | DUCKBILL_ROOT/src/DuckbillFisher.Plugin/bin/Debug/DuckbillFisher.dll |
-| 최근 별도 Debug | .cache/trophy-icon-grade-kr-build/DuckbillFisher.dll · 글로벌 .cache/trophy-icon-grade-global-build/DuckbillFisher.dll (문구2종 미리보기/축하 보조 문구·터주 기본 물보라/터주왕3차례 대형 물보라·줄 당김/버둥거림·메시 중첩 제거, 기존 일반/강렬·크기·소리/기록 보완 포함) |
+| 최근 별도 Debug | .cache/trophy-icon-grade-kr-build/DuckbillFisher.dll · 글로벌 .cache/trophy-icon-grade-global-build/DuckbillFisher.dll (수면/몸/꼬리 분산 물보라·배너 전체 물결빛/물방울·문구2종 비교·터주/터주왕 강화·메시 중첩 제거, 기존 일반/강렬·크기·소리/기록 보완 포함) |
 | 0.10.7.0 고정 Release | .cache/release-validation/0.10.7.0/DuckbillFisher.dll · artifacts/share/0.10.7.0/DuckbillFisher-0.10.7.0.zip · Release479265605 공개 |
 | 0.10.6.0 고정 Release | .cache/release-validation/0.10.6.0/DuckbillFisher.dll · artifacts/share/0.10.6.0/DuckbillFisher-0.10.6.0.zip · Release475507193 공개 |
 | 0.10.5.2 고정 Release | .cache/release-validation/0.10.5.2/DuckbillFisher.dll · artifacts/share/0.10.5.2/DuckbillFisher-0.10.5.2.zip · Release458075415 공개 |

@@ -67,6 +67,8 @@ internal static class TrophyCatchVisuals
                 Glow(.9f), unit * .1f);
         }
         draw.PushClipRect(start + Vector2.One, end - Vector2.One, true);
+        if (fishing)
+            DrawBannerWater(start, end, unit, legendary, intense, age, animation);
         if (fishing && legendary)
             DrawRoyalFrame(start, end, unit, accent, animation);
 
@@ -128,23 +130,7 @@ internal static class TrophyCatchVisuals
         var legendary = notice.Grade == FishGrade.Legendary;
         var focus = 1 - Math.Clamp((float)(age - 1) / .45f, 0, 1) * .2f;
         uint Paint(Vector4 color) => ImGui.GetColorU32(color with { W = color.W * animation.Opacity });
-        var progress = Math.Clamp((float)(age - .06) / .54f, 0, 1);
-        var lift = progress * progress * (3 - 2 * progress);
-        var struggleDuration = legendary ? 1.65f : 1.3f;
-        var struggle = Math.Clamp(1 - (float)age / struggleDuration, 0, 1);
-        var sway = MathF.Sin((float)age * (legendary ? 23 : 20)) * struggle;
-        var fishCenter = center + new Vector2(sway * iconSize * .025f,
-            (1 - lift) * iconSize * .8f - MathF.Sin(progress * MathF.PI) * iconSize * .12f + sway * iconSize * .025f);
-        var size = iconSize / 1.8f * (.85f + .15f * lift) * (intense ? 1.12f : 1);
-        var angle = -.5f * (1 - progress) + sway * (intense ? .14f : .09f);
-        var sine = MathF.Sin(angle);
-        var cosine = MathF.Cos(angle);
-        Vector2 Point(float x, float y)
-        {
-            y += Math.Max(0, -.53f - x) * MathF.Sin((float)age * 29) * struggle * .4f;
-            return fishCenter + new Vector2((x + .15f) * cosine - y * sine,
-                (x + .15f) * sine + y * cosine) * size;
-        }
+        var pose = FishAt(center, iconSize, legendary, intense, age);
 
         DrawWaterSplash(center, iconSize, unit, legendary, intense, age, animation, splashMin, splashMax);
 
@@ -152,9 +138,9 @@ internal static class TrophyCatchVisuals
         var lineEnd = legendary ? 1.6f : 1.3f;
         if (age < lineEnd)
         {
-            var mouth = Point(.65f, 0);
+            var mouth = pose.Point(.65f, 0);
             var lineStart = new Vector2(center.X + iconSize * .25f, center.Y - iconSize * .62f);
-            var slack = unit * ((1 - lift) * .7f + sway * .07f);
+            var slack = unit * ((1 - pose.Lift) * .7f + pose.Sway * .07f);
             var bend = Vector2.Lerp(lineStart, mouth, .35f) - new Vector2(slack, 0);
             var alpha = Math.Clamp((lineEnd - (float)age) / .3f, 0, 1);
             draw.AddBezierCubic(lineStart, bend, Vector2.Lerp(lineStart, mouth, .75f) - new Vector2(slack * .5f, 0), mouth,
@@ -162,9 +148,33 @@ internal static class TrophyCatchVisuals
         }
 
         Span<Vector2> vertices = stackalloc Vector2[FishVertices.Length];
-        for (var i = 0; i < vertices.Length; i++) vertices[i] = Point(FishVertices[i].X, FishVertices[i].Y);
+        for (var i = 0; i < vertices.Length; i++) vertices[i] = pose.Point(FishVertices[i].X, FishVertices[i].Y);
         DrawFishBody(draw, vertices, Paint(new(.9f * focus, .96f * focus, focus, 1)));
-        draw.AddCircleFilled(Point(.43f, -.07f), size * .045f, Paint(new(.035f, .12f, .27f, 1)), 12);
+        draw.AddCircleFilled(pose.Point(.43f, -.07f), pose.Size * .045f, Paint(new(.035f, .12f, .27f, 1)), 12);
+    }
+
+    private readonly record struct FishPose(Vector2 Center, float Size, float Angle, float Lift, float Sway,
+        float Struggle, double Age)
+    {
+        public Vector2 Point(float x, float y)
+        {
+            y += Math.Max(0, -.53f - x) * MathF.Sin((float)Age * 29) * Struggle * .4f;
+            var sine = MathF.Sin(Angle);
+            var cosine = MathF.Cos(Angle);
+            return Center + new Vector2((x + .15f) * cosine - y * sine, (x + .15f) * sine + y * cosine) * Size;
+        }
+    }
+
+    private static FishPose FishAt(Vector2 center, float iconSize, bool legendary, bool intense, double age)
+    {
+        var progress = Math.Clamp((float)(age - .06) / .54f, 0, 1);
+        var lift = progress * progress * (3 - 2 * progress);
+        var struggle = Math.Clamp(1 - (float)age / (legendary ? 1.65f : 1.3f), 0, 1);
+        var sway = MathF.Sin((float)age * (legendary ? 23 : 20)) * struggle;
+        return new(center + new Vector2(sway * iconSize * .025f,
+                (1 - lift) * iconSize * .8f - MathF.Sin(progress * MathF.PI) * iconSize * .12f + sway * iconSize * .025f),
+            iconSize / 1.8f * (.85f + .15f * lift) * (intense ? 1.12f : 1),
+            -.5f * (1 - progress) + sway * (intense ? .14f : .09f), lift, sway, struggle, age);
     }
 
     private static void DrawWaterSplash(Vector2 center, float iconSize, float unit, bool legendary, bool intense,
@@ -180,15 +190,28 @@ internal static class TrophyCatchVisuals
             // A large opening spray, a following sheet of drops, and a third surge for legendary catches.
             var surge = i < count * .6f ? 0 : legendary && i >= count * .85f ? 2 : 1;
             var delay = legendary ? surge * .32f : surge * .2f;
-            var p = (float)(age - .1 - delay - i % 7 * .025);
+            var emitter = i % 4;
+            var bornAt = .1 + delay + i % 7 * .025 + (emitter == 0 ? 0 : .18);
+            var p = (float)(age - bornAt);
             var lifetime = legendary ? 1.25f : .95f;
             if (p < 0 || p > lifetime) continue;
             var spread = (i * 37 % 101) / 100f;
             var height = (i * 61 % 97) / 96f;
             var direction = i % 2 == 0 ? -1 : 1;
-            var origin = center + new Vector2(direction * iconSize * (i % 5) * .035f, iconSize * .38f);
-            var velocity = new Vector2(direction * unit * (1.2f + spread * (legendary ? 5.4f : 4)),
-                -unit * ((legendary ? 7.2f : 4.8f) + height * (legendary ? 4.5f : 3.2f)));
+            // Sample the fish at emission time, so shed water follows its ascent and tail instead of a fixed fountain.
+            var pose = FishAt(center, iconSize, legendary, intense, bornAt);
+            var origin = emitter switch
+            {
+                0 => center + new Vector2((spread - .5f) * iconSize * .95f, iconSize * (.32f + height * .12f)),
+                1 => pose.Point(-.35f + spread * .75f, .22f),
+                2 => pose.Point(-.82f, direction * .2f),
+                _ => pose.Point(-.2f + spread * .65f, -.22f),
+            };
+            var power = emitter == 0 ? 1 : emitter == 2 ? 1.05f : .85f;
+            var carry = emitter == 0 ? Vector2.Zero
+                : (pose.Center - FishAt(center, iconSize, legendary, intense, bornAt - .025).Center) * 6;
+            var velocity = carry + new Vector2(direction * unit * (1.2f + spread * (legendary ? 5.4f : 4)) * power,
+                -unit * ((legendary ? 7.2f : 4.8f) + height * (legendary ? 4.5f : 3.2f)) * power);
             var position = origin + velocity * p + new Vector2(0, gravity * p * p);
             var falling = Vector2.Normalize(velocity + new Vector2(0, gravity * 2 * p));
             var large = i % 5 == 0;
@@ -200,6 +223,65 @@ internal static class TrophyCatchVisuals
             draw.AddLine(position - falling * trail, position, color, thickness);
         }
         draw.PopClipRect();
+    }
+
+    private static void DrawBannerWater(Vector2 start, Vector2 end, float unit, bool legendary, bool intense,
+        double age, TrophyCatchAnimation animation)
+    {
+        var draw = ImGui.GetWindowDrawList();
+        var duration = legendary ? 3.4f : 2.4f;
+        var strength = Math.Clamp((float)age / .25f, 0, 1) * Math.Clamp((duration - (float)age) / .8f, 0, 1) * animation.Opacity;
+        if (strength <= 0) return;
+        // Broad, faint water light links the illustration and reward across the surface, behind all text.
+        for (var i = 0; i < 3; i++)
+        {
+            var phase = (float)age * 1.7f + i * 2.1f;
+            var y = start.Y + (end.Y - start.Y) * (.2f + i * .29f);
+            var width = end.X - start.X;
+            var a = new Vector2(start.X, y + MathF.Sin(phase) * unit * .25f);
+            var b = new Vector2(start.X + width * .32f, y + MathF.Sin(phase + 1.4f) * unit * .8f);
+            var c = new Vector2(start.X + width * .7f, y + MathF.Sin(phase + 3.2f) * unit * .7f);
+            var d = new Vector2(end.X, y + MathF.Sin(phase + 4.6f) * unit * .25f);
+            draw.AddBezierCubic(a, b, c, d, ImGui.GetColorU32(new Vector4(.2f, .65f, 1,
+                strength * (legendary ? .065f : .035f))), unit * (intense ? .7f : .45f));
+            draw.AddBezierCubic(a, b, c, d, ImGui.GetColorU32(new Vector4(.5f, .85f, 1,
+                strength * (legendary ? .12f : .07f))), unit * .045f);
+        }
+        for (var edge = 0; edge < 2; edge++)
+        {
+            var top = edge == 0;
+            var margin = unit * .72f;
+            draw.PushClipRect(new(start.X, top ? start.Y : end.Y - margin),
+                new(end.X, top ? start.Y + margin : end.Y), true);
+            Vector2 Wave(float fraction)
+            {
+                var drift = (float)age * (top ? -3.5f : 3);
+                var ripple = MathF.Sin(fraction * 18 + drift) * .11f + MathF.Sin(fraction * 31 - drift * .6f) * .045f;
+                return new(start.X + unit * .55f + (end.X - start.X - unit * 1.1f) * fraction,
+                    (top ? start.Y + unit * .4f : end.Y - unit * .4f) + unit * ripple);
+            }
+            for (var i = 0; i < 48; i++)
+            {
+                var fraction = i / 48f;
+                var glint = .45f + .55f * MathF.Pow(MathF.Sin(fraction * 9 - (float)age * 2.5f), 2);
+                var color = ImGui.GetColorU32(new Vector4(.48f, .84f, 1, strength * glint * (legendary ? .7f : .48f)));
+                draw.AddLine(Wave(fraction), Wave((i + 1) / 48f), color, unit * (intense ? .085f : .055f));
+            }
+            var count = legendary ? intense ? 40 : 26 : intense ? 14 : 9;
+            for (var i = 0; i < count; i++)
+            {
+                var fraction = (i * 37 % 101) / 100f;
+                var bornAt = .18 + fraction * .55 + i % (legendary ? 4 : 2) * .18;
+                var p = (float)(age - bornAt);
+                if (p is < 0 or > .7f) continue;
+                var position = Wave(fraction) + new Vector2(unit * p * (i % 2 == 0 ? .65f : -.45f),
+                    unit * (top ? p * .65f + p * p : -p * 1.7f + p * p * 1.8f));
+                var opacity = strength * MathF.Sin(p / .7f * MathF.PI) * (legendary ? .85f : .65f);
+                var color = ImGui.GetColorU32(new Vector4(.75f, .94f, 1, opacity));
+                draw.AddLine(position - new Vector2(unit * .05f, unit * .13f), position, color, unit * (intense ? .085f : .055f));
+            }
+            draw.PopClipRect();
+        }
     }
 
     private static void DrawFishBody(ImDrawListPtr draw, ReadOnlySpan<Vector2> vertices, uint color)

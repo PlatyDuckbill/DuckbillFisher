@@ -1342,7 +1342,7 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="TrophyStyleAchievement" xml:space="preserve"><value>Golden achievement</value></data>
   <data name="TrophyStyleFishing" xml:space="preserve"><value>Angler's catch</value></data>
   <data name="TrophyStyleAchievementHint" xml:space="preserve"><value>A gold-edged ribbon unfolds with a single gleam and sparkling highlights. Selecting a presentation replays it.</value></data>
-  <data name="TrophyStyleFishingHint" xml:space="preserve"><value>A fish is pulled up on a line on the left, briefly wriggling its body and tail as water drops fall. Its item icon appears on the right. Legendary fish have a larger fish, icon and crown, a longer struggle and brighter borders. Selecting a presentation plays it once; enable Repeat preview to loop.</value></data>
+  <data name="TrophyStyleFishingHint" xml:space="preserve"><value>A fish is pulled up on the left, wriggling as water splashes from several points. Rippling light and small droplets flow across the background and along the ribbon's edges, with the fish's item icon on the right. Legendary fish add a larger fish, icon and crown, richer splashes and brighter borders. Selecting a presentation plays it once; enable Repeat preview to loop.</value></data>
   <data name="TrophyPreviewRepeat" xml:space="preserve"><value>Repeat preview</value></data>
   <data name="TrophyPreviewLegendary" xml:space="preserve"><value>Preview legendary fish</value></data>
   <data name="TrophySoundEnabled" xml:space="preserve"><value>Play catch celebration sound</value></data>
@@ -1356,7 +1356,7 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="TrophyStyleAchievementIntense" xml:space="preserve"><value>Golden achievement · intense</value></data>
   <data name="TrophyStyleFishingIntense" xml:space="preserve"><value>Angler's catch · intense</value></data>
   <data name="TrophyStyleAchievementIntenseHint" xml:space="preserve"><value>A crisp gold flash, a single ribbon of light and a brief icon emphasis. Plays once unless Repeat preview is enabled.</value></data>
-  <data name="TrophyStyleFishingIntenseHint" xml:space="preserve"><value>The line tightens and pulls a fish up on the left. It briefly struggles as water drops fall, with its item icon on the right. Legendary fish add a larger fish, icon and crown, a longer struggle, more droplets and brighter borders with corner ornaments. Plays once unless Repeat preview is enabled.</value></data>
+  <data name="TrophyStyleFishingIntenseHint" xml:space="preserve"><value>The line tightens and pulls the fish up, scattering large splashes from the water, its body and its tail. Rippling light and droplets flow across the background and along the ribbon's edges, with its item icon on the right. Legendary catches celebrate with larger artwork and a crown, repeated rich splashes, longer rippling light and bright corner ornaments. Plays once unless Repeat preview is enabled.</value></data>
   <data name="TrophyScale" xml:space="preserve"><value>Banner size</value></data>
   <data name="TrophyScaleReset" xml:space="preserve"><value>Default size</value></data>
   <data name="ChangelogCatchCelebrationsTitle" xml:space="preserve"><value>Catch celebrations</value></data>
