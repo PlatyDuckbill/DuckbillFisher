@@ -9,8 +9,6 @@ internal sealed class TrophyCatchPanel(TrophyCatchObserver observer, TrophyCatch
 {
     private bool preview;
     private bool repeat, legendary = true;
-    private TrophyCatchPreviewOptions comparison = TrophyCatchPreviewOptions.Presets[0];
-    private int previewPreset;
     private int session = -1, restoreRevision = -1;
     private long lastDraw;
 
@@ -37,23 +35,15 @@ internal sealed class TrophyCatchPanel(TrophyCatchObserver observer, TrophyCatch
         changed |= settings.Audience != audience;
         settings = settings with { Audience = audience };
         UiWidgets.Tooltip(UiText.Get(T.TrophyCatchAudienceHint));
-        var styles = new[] { TrophyCatchStyle.Achievement, TrophyCatchStyle.AchievementIntense,
-            TrophyCatchStyle.Fishing, TrophyCatchStyle.FishingIntense };
+        var styles = new[] { TrophyCatchStyle.FishingIntense, TrophyCatchStyle.AchievementIntense };
         var style = Math.Max(0, Array.IndexOf(styles, settings.Style));
-        var styleNames = new[] { UiText.Get(T.TrophyStyleAchievement), UiText.Get(T.TrophyStyleAchievementIntense),
-            UiText.Get(T.TrophyStyleFishing), UiText.Get(T.TrophyStyleFishingIntense) };
+        var styleNames = new[] { UiText.Get(T.TrophyStyleFishing), UiText.Get(T.TrophyStyleAchievement) };
         ImGui.TextUnformatted(UiText.Get(T.TrophyStyle));
         ImGui.SetNextItemWidth(Math.Min(ImGui.GetContentRegionAvail().X, ImGui.GetFontSize() * 20));
         var replay = GameThemeChrome.Combo("###TrophyCatchStyle", ref style, styleNames, styleNames.Length);
         changed |= replay;
         settings = settings with { Style = styles[style] };
-        ImGui.TextWrapped(UiText.Get(settings.Style switch
-        {
-            TrophyCatchStyle.AchievementIntense => T.TrophyStyleAchievementIntenseHint,
-            TrophyCatchStyle.Fishing => T.TrophyStyleFishingHint,
-            TrophyCatchStyle.FishingIntense => T.TrophyStyleFishingIntenseHint,
-            _ => T.TrophyStyleAchievementHint,
-        }));
+        ImGui.TextWrapped(UiText.Get(style == 0 ? T.TrophyStyleFishingHint : T.TrophyStyleAchievementHint));
         var scale = settings.ScalePercent;
         ImGui.TextUnformatted(UiText.Get(T.TrophyScale));
         ImGui.SetNextItemWidth(Math.Min(ImGui.GetContentRegionAvail().X, ImGui.GetFontSize() * 20));
@@ -83,7 +73,6 @@ internal sealed class TrophyCatchPanel(TrophyCatchObserver observer, TrophyCatch
         changed |= ImGui.InputInt(UiText.Label(T.TrophyCatchOffsetY, "TrophyCatchOffsetY"), ref y, 5, 50);
         settings = settings with { OffsetX = Math.Clamp(x, -4000, 4000), OffsetY = Math.Clamp(y, -4000, 4000) };
         UiWidgets.Tooltip(UiText.Get(T.TrophyCatchPositionHint));
-        replay |= DrawComparison(settings);
         replay |= ImGui.Checkbox(UiText.Label(T.TrophyPreviewRepeat, "TrophyPreviewRepeat"), ref repeat);
         SameLineIfFits(T.TrophyPreviewLegendary, true);
         replay |= ImGui.Checkbox(UiText.Label(T.TrophyPreviewLegendary, "TrophyPreviewLegendary"), ref legendary);
@@ -97,55 +86,11 @@ internal sealed class TrophyCatchPanel(TrophyCatchObserver observer, TrophyCatch
         if (replay)
         {
             preview = true;
-            observer.ReplayPreview(repeat, legendary, comparison, personal.Session, personal.SettingsRestoreRevision);
+            observer.ReplayPreview(repeat, legendary, personal.Session, personal.SettingsRestoreRevision);
         }
         if (preview) observer.Preview(personal.Session, personal.SettingsRestoreRevision);
         if (enabled && observer.View.State is TrophyCatchState.LogUnavailable or TrophyCatchState.Partial)
             ImGui.TextWrapped(UiText.Get(T.TrophyCatchUnavailable, observer.View.State));
-    }
-
-    private bool DrawComparison(TrophyCatchSettings settings)
-    {
-        var changed = false;
-        var fishing = TrophyCatchVisuals.IsFishing(settings.Style);
-        ImGui.TextWrapped(UiText.Get(T.TrophyPreviewLabHint));
-        ImGui.BeginDisabled(!fishing);
-        var preset = previewPreset;
-        var selected = ComparisonCombo(T.TrophyPreviewPreset, "TrophyPreviewPreset", ref preset, TrophyCatchPreviewOptions.PresetNames);
-        if (UiWidgets.Button(UiText.Label(T.TrophyPreviewPrevious, "TrophyPreviewPrevious")))
-        { preset = (previewPreset + TrophyCatchPreviewOptions.Presets.Length - 1) % TrophyCatchPreviewOptions.Presets.Length; selected = true; }
-        SameLineIfFits(T.TrophyPreviewNext);
-        if (UiWidgets.Button(UiText.Label(T.TrophyPreviewNext, "TrophyPreviewNext")))
-        { preset = previewPreset >= TrophyCatchPreviewOptions.Presets.Length ? 0
-            : (previewPreset + 1) % TrophyCatchPreviewOptions.Presets.Length; selected = true; }
-        if (selected)
-        {
-            previewPreset = preset;
-            if (preset < TrophyCatchPreviewOptions.Presets.Length) comparison = TrophyCatchPreviewOptions.Presets[preset];
-            changed = true;
-        }
-        var design = (int)comparison.Design;
-        var splash = (int)comparison.Splash;
-        var custom = ComparisonCombo(T.TrophyPreviewDesign, "TrophyPreviewDesign", ref design, TrophyCatchPreviewOptions.DesignNames);
-        custom |= ComparisonCombo(T.TrophyPreviewSplash, "TrophyPreviewSplash", ref splash, TrophyCatchPreviewOptions.SplashNames);
-        ImGui.EndDisabled();
-        var copy = (int)comparison.Copy;
-        custom |= ComparisonCombo(T.TrophyPreviewCopy, "TrophyPreviewCopy", ref copy, TrophyCatchPreviewOptions.CopyNames);
-        UiWidgets.Tooltip(UiText.Get(T.TrophyPreviewCopyHint));
-        if (custom)
-        {
-            comparison = new((TrophyBannerDesign)design, (TrophySplashDetail)splash, (TrophyCopyTone)copy);
-            previewPreset = TrophyCatchPreviewOptions.Presets.Length;
-        }
-        return changed || custom;
-    }
-
-    private static bool ComparisonCombo(T key, string id, ref int selected, TextKey[] choices)
-    {
-        ImGui.TextUnformatted(UiText.Get(key));
-        var names = choices.Select(key => UiText.Get(key)).ToArray();
-        ImGui.SetNextItemWidth(Math.Min(ImGui.GetContentRegionAvail().X, ImGui.GetFontSize() * 23));
-        return GameThemeChrome.Combo($"###{id}", ref selected, names, names.Length);
     }
 
     private static void Audience(T key, TrophyCatchAudience flag, ref TrophyCatchAudience audience)

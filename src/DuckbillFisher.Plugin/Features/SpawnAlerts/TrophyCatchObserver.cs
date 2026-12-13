@@ -11,13 +11,8 @@ using T = DuckbillFisher.Plugin.Localization.TextKey;
 namespace DuckbillFisher.Plugin;
 
 internal enum TrophyCatchState { Waiting, Ready, Partial, LogUnavailable }
-internal sealed record TrophyCatchNotice(long Id, uint IconId, FishGrade Grade, TrophyCatchStyle Style, UiMessage Message,
-    UiMessage? Timing, long StartedAt, UiMessage FishTitle, UiMessage Catcher, TrophyCatchPreviewOptions? Comparison)
-{
-    public bool FishFocus => Comparison is { Copy: not TrophyCopyTone.Sentence };
-    public TrophyBannerDesign Design => Comparison?.Design ?? TrophyBannerDesign.Current;
-    public TrophySplashDetail Splash => Comparison?.Splash ?? TrophySplashDetail.Current;
-}
+internal sealed record TrophyCatchNotice(long Id, uint IconId, FishGrade Grade, TrophyCatchStyle Style,
+    UiMessage? Timing, long StartedAt, UiMessage FishTitle, UiMessage Catcher);
 internal sealed record TrophyCatchView(TrophyCatchState State, IReadOnlyList<TrophyCatchNotice> Notices, bool Preview,
     TrophyCatchNotice? PreviewNotice = null);
 
@@ -56,7 +51,6 @@ internal sealed class TrophyCatchObserver : IDisposable
     private uint territory;
     private long sequence, previewAt, previewSequence;
     private bool replayPreview, repeatPreview, previewLegendary = true;
-    private TrophyCatchPreviewOptions previewOptions;
     private bool initialized, disposed, failed;
 
     public TrophyCatchObserver(IChatGui chat, IFramework framework, IClientState client, IPlayerState player,
@@ -74,13 +68,13 @@ internal sealed class TrophyCatchObserver : IDisposable
     public double Age(long at) => clock.GetElapsedTime(at).TotalSeconds;
     public event Action<TrophyCatchNotice, int, int>? Presented;
 
-    public void ReplayPreview(bool repeat, bool legendary, TrophyCatchPreviewOptions options, int expectedSession, int expectedRestoreRevision)
+    public void ReplayPreview(bool repeat, bool legendary, int expectedSession, int expectedRestoreRevision)
     {
         lock (gate)
         {
             if (disposed || session != expectedSession || restoreRevision != expectedRestoreRevision) return;
             previewAt = clock.GetTimestamp();
-            replayPreview = true; repeatPreview = repeat; previewLegendary = legendary; previewOptions = options;
+            replayPreview = true; repeatPreview = repeat; previewLegendary = legendary;
         }
     }
 
@@ -224,8 +218,7 @@ internal sealed class TrophyCatchObserver : IDisposable
         if (preview && replayPreview && (previewLegendary ? previewFish : previewBigFish) is { } sample)
         {
             previewNotice = CreateNotice(--previewSequence, sample,
-                Live(personal) ? player.CharacterName : new UiMessage(T.TrophyCatchPreviewPlayer), 1, TimeSpan.FromSeconds(204),
-                previewOptions);
+                Live(personal) ? player.CharacterName : new UiMessage(T.TrophyCatchPreviewPlayer), 1, TimeSpan.FromSeconds(204));
             replayPreview = false;
             Presented?.Invoke(previewNotice, session, restoreRevision);
         }
@@ -234,13 +227,12 @@ internal sealed class TrophyCatchObserver : IDisposable
             view = new(state, notices.ToArray(), preview, previewNotice);
     }
 
-    private TrophyCatchNotice CreateNotice(long id, FishGuideRow fish, object angler, int quantity, TimeSpan? elapsed,
-        TrophyCatchPreviewOptions? comparison = null) =>
+    private TrophyCatchNotice CreateNotice(long id, FishGuideRow fish, object angler, int quantity, TimeSpan? elapsed) =>
         new(id, fish.IconId, fish.Grade, preferences.View.TrophyCatch.Style,
-            quantity == 1 ? new(T.TrophyCatchSingle, angler, fish.Name) : new(T.TrophyCatchUntimed, angler, fish.Name, quantity),
             elapsed is { } duration ? new(T.TrophyCatchElapsed, (int)duration.TotalMinutes, duration.Seconds) : null,
             clock.GetTimestamp(), quantity == 1 ? new(T.TrophyCatchFishTitle, fish.Name)
-                : new(T.TrophyCatchFishQuantity, fish.Name, quantity), new(comparison?.CatcherKey ?? T.TrophyCatchCatcher, angler), comparison);
+                : new(T.TrophyCatchFishQuantity, fish.Name, quantity),
+            new(preferences.View.TrophyCatch.Style is TrophyCatchStyle.Fishing or TrophyCatchStyle.FishingIntense ? T.TrophyCatcherPoetic : T.TrophyCatchCatcher, angler));
 
     public void Dispose()
     {

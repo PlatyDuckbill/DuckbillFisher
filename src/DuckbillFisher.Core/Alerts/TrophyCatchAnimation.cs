@@ -2,9 +2,10 @@ namespace DuckbillFisher.Core;
 
 public enum TrophyCatchStyle
 {
+    // Values 0..3 remain readable for existing settings/backups; normalization selects 4 or 5.
     Achievement = 0,
-    [Obsolete("Read-only legacy value; normalized to Achievement.")] Aether = 1,
-    [Obsolete("Read-only legacy value; normalized to Achievement.")] Spotlight = 2,
+    [Obsolete("Read-only legacy value; normalized to AchievementIntense.")] Aether = 1,
+    [Obsolete("Read-only legacy value; normalized to AchievementIntense.")] Spotlight = 2,
     Fishing = 3,
     AchievementIntense = 4,
     FishingIntense = 5,

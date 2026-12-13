@@ -20,7 +20,6 @@ internal static class TrophyCatchVisuals
     private static readonly int[] FishBoundary =
         [22, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 23, 24];
 
-    public static bool IsIntense(TrophyCatchStyle style) => style is TrophyCatchStyle.AchievementIntense or TrophyCatchStyle.FishingIntense;
     public static bool IsFishing(TrophyCatchStyle style) => style is TrophyCatchStyle.Fishing or TrophyCatchStyle.FishingIntense;
     public const double CatchImpactSeconds = .6;
     public static TrophyCatchAnimation Animation(TrophyCatchStyle style, double age)
@@ -34,106 +33,41 @@ internal static class TrophyCatchVisuals
             Sweep = 1,
         } : animation;
     }
-    public static Vector4 Accent(TrophyCatchStyle style, bool legendary, TrophyBannerDesign design = TrophyBannerDesign.Current)
-    {
-        if (!IsFishing(style)) return legendary ? new(1, .78f, .32f, 1) : new(.65f, .81f, .89f, 1);
-        var color = design switch
-        {
-            TrophyBannerDesign.Lagoon => new Vector4(.32f, .88f, 1, 1),
-            TrophyBannerDesign.Mist => new Vector4(.76f, .9f, 1, 1),
-            TrophyBannerDesign.Abyss => new Vector4(.32f, .61f, 1, 1),
-            TrophyBannerDesign.Storm => new Vector4(.4f, .8f, 1, 1),
-            TrophyBannerDesign.Trophy => new Vector4(.78f, .91f, 1, 1),
-            _ => new Vector4(.62f, .87f, 1, 1),
-        };
-        return legendary ? design == TrophyBannerDesign.Current ? new(.8f, .95f, 1, 1)
-            : Vector4.Lerp(color, Vector4.One, .45f) : color;
-    }
+    public static Vector4 Accent(TrophyCatchStyle style, bool legendary) => IsFishing(style)
+        ? legendary ? Vector4.Lerp(new(.76f, .9f, 1, 1), Vector4.One, .45f) : new(.76f, .9f, 1, 1)
+        : legendary ? new(1, .88f, .55f, 1) : new(1, .78f, .4f, 1);
 
     public static void Draw(Vector2 start, Vector2 end, Vector2 center, float unit, TrophyCatchNotice notice,
         double age, TrophyCatchAnimation animation)
     {
         var draw = ImGui.GetWindowDrawList();
         var legendary = notice.Grade == FishGrade.Legendary;
-        var intense = IsIntense(notice.Style);
         var fishing = IsFishing(notice.Style);
-        var accent = Accent(notice.Style, legendary, notice.Design);
-        var strength = fishing || legendary ? 1f : .72f;
+        var accent = Accent(notice.Style, legendary);
         uint Paint(Vector4 color) => ImGui.GetColorU32(color with { W = color.W * animation.Opacity });
-        uint Glow(float alpha) => Paint(accent with { W = alpha * strength });
-        var radius = unit * (fishing ? notice.Design switch
-        { TrophyBannerDesign.Lagoon => .85f, TrophyBannerDesign.Mist => .6f, TrophyBannerDesign.Abyss => .12f, _ => .32f } : .32f);
+        uint Glow(float alpha) => Paint(accent with { W = alpha });
+        var radius = unit * .6f;
         draw.AddRectFilled(start + new Vector2(0, unit * .2f), end + new Vector2(0, unit * .2f),
             Paint(new(0, 0, 0, .3f)), radius);
-        draw.AddRectFilled(start, end, Paint(fishing
-            ? TrophyCatchPreviewDesigns.Background(notice.Design, legendary)
-            : new(.035f, .035f, .04f, .95f)), radius);
+        draw.AddRectFilled(start, end, Paint(fishing ? new(.12f, .18f, .24f, .96f)
+            : new(.12f, .085f, .045f, .97f)), radius);
         draw.AddRectFilledMultiColor(start + Vector2.One, end - Vector2.One,
-            Glow(fishing && legendary ? .25f : .12f), Glow(.025f), Paint(new(.025f, .035f, .06f, .12f)), Glow(.025f));
-        draw.AddRect(start, end, Glow((fishing && legendary ? .9f : intense ? .64f : .42f) + animation.Flash * .2f),
-            radius, ImDrawFlags.None, unit * (fishing ? legendary ? .17f : .12f : legendary ? .12f : intense ? .075f : .055f));
-        if (legendary || fishing)
-        {
-            var inset = new Vector2(unit * .22f);
-            draw.AddRect(start + inset, end - inset, Glow(.6f), radius * .65f, ImDrawFlags.None, unit * .045f);
-            draw.AddLine(start + new Vector2(unit * .8f, unit * .12f), new(end.X - unit * .8f, start.Y + unit * .12f),
-                Glow(.9f), unit * .1f);
-        }
+            Glow(legendary ? .25f : .12f), Glow(.025f), Paint(new(.025f, .035f, .06f, .12f)), Glow(.025f));
+        draw.AddRect(start, end, Glow((legendary ? .9f : .64f) + animation.Flash * .2f),
+            radius, ImDrawFlags.None, unit * (legendary ? .17f : .12f));
+        var inset = new Vector2(unit * .22f);
+        draw.AddRect(start + inset, end - inset, Glow(.6f), radius * .65f, ImDrawFlags.None, unit * .045f);
+        draw.AddLine(start + new Vector2(unit * .8f, unit * .12f), new(end.X - unit * .8f, start.Y + unit * .12f),
+            Glow(.9f), unit * .1f);
         draw.PushClipRect(start + Vector2.One, end - Vector2.One, true);
         if (fishing)
-            TrophyCatchPreviewDesigns.Draw(start, end, unit, notice.Design, accent, age, animation.Opacity);
-        if (fishing)
-            DrawBannerWater(start, end, unit, legendary, intense, age, animation);
-        if (fishing && legendary)
-            DrawRoyalFrame(start, end, unit, accent, animation);
-
-        if (!fishing)
         {
-            // Strong gold uses one clean light ribbon, not radial beams or confetti.
-            if (intense && age is > .12 and < .95)
-            {
-                var impact = MathF.Sin((float)(age - .12) / .83f * MathF.PI);
-                var bandStart = new Vector2(center.X, center.Y - unit * .6f);
-                var bandEnd = new Vector2(end.X, center.Y + unit * .6f);
-                draw.AddRectFilledMultiColor(bandStart, bandEnd, Glow(impact * .18f), Glow(0), Glow(0), Glow(impact * .18f));
-                draw.AddLine(new(start.X + unit * .8f, start.Y + unit * .17f),
-                    new(end.X - unit * .8f, start.Y + unit * .17f), Glow(.35f + impact * .6f), unit * .08f);
-            }
-            draw.AddLine(start + new Vector2(unit, 1), new(end.X - unit, start.Y + 1), Glow(.7f), unit * .06f);
-            draw.AddLine(new(start.X + unit, end.Y - 2), end - new Vector2(unit, 2), Glow(.22f));
-            var diamond = new Vector2(end.X - unit * .55f, (start.Y + end.Y) / 2);
-            draw.AddQuadFilled(diamond - new Vector2(unit * .11f, 0), diamond - new Vector2(0, unit * .24f),
-                diamond + new Vector2(unit * .11f, 0), diamond + new Vector2(0, unit * .24f), Glow(.6f));
-            if (!intense)
-            {
-                // Retain the ordinary version's small sparkle treatment.
-                var count = legendary ? 28 : 14;
-                for (var i = 0; i < count; i++)
-                {
-                    var p = (float)(age - .12 - i % 5 * .035);
-                    if (p is < 0 or > 1.65f) continue;
-                    var angle = i * 2.399963f;
-                    var distance = unit * (1.4f + p * (1.8f + i % 7 * .65f));
-                    var position = center + new Vector2(MathF.Cos(angle) * distance * 1.55f + p * unit * 1.8f,
-                        MathF.Sin(angle) * distance * .6f - p * unit * .22f);
-                    var opacity = MathF.Pow(1 - p / 1.65f, 2) * .65f;
-                    var size = unit * (i % 4 == 0 ? .075f : .035f);
-                    draw.AddCircleFilled(position, size, Glow(opacity), 8);
-                    if (i % 4 == 0)
-                    {
-                        draw.AddLine(position - new Vector2(size * 2.5f, 0), position + new Vector2(size * 2.5f, 0), Glow(opacity * .7f));
-                        draw.AddLine(position - new Vector2(0, size * 2.5f), position + new Vector2(0, size * 2.5f), Glow(opacity * .7f));
-                    }
-                }
-            }
+            TrophyCatchSurfaces.DrawMist(start, end, unit, age, animation.Opacity);
+            DrawBannerWater(start, end, unit, legendary, age, animation);
         }
-        if (animation.Sweep is > 0 and < 1)
-        {
-            var band = unit * (intense ? 4 : 3);
-            var x = start.X + (end.X - start.X + band) * animation.Sweep - band;
-            draw.AddRectFilledMultiColor(new(x, start.Y), new(x + band, end.Y),
-                Glow(0), Glow(intense ? .19f : .1f), Glow(.015f), Glow(0));
-        }
+        else
+            TrophyCatchSurfaces.DrawAchievement(start, end, center, unit, legendary, accent, age, animation);
+        if (legendary) DrawRoyalFrame(start, end, unit, accent, animation);
         draw.PopClipRect();
     }
 
@@ -141,13 +75,12 @@ internal static class TrophyCatchVisuals
         double age, TrophyCatchAnimation animation, Vector2 splashMin, Vector2 splashMax)
     {
         var draw = ImGui.GetWindowDrawList();
-        var intense = IsIntense(notice.Style);
         var legendary = notice.Grade == FishGrade.Legendary;
         var focus = 1 - Math.Clamp((float)(age - 1) / .45f, 0, 1) * .2f;
         uint Paint(Vector4 color) => ImGui.GetColorU32(color with { W = color.W * animation.Opacity });
-        var pose = FishAt(center, iconSize, legendary, intense, age);
+        var pose = FishAt(center, iconSize, legendary, age);
 
-        DrawWaterSplash(center, iconSize, unit, legendary, intense, notice.Splash, age, animation, splashMin, splashMax);
+        DrawWaterSplash(center, iconSize, unit, legendary, age, animation, splashMin, splashMax);
 
         // The line ends at the fish's mouth and visibly lifts with it.
         var lineEnd = legendary ? 1.6f : 1.3f;
@@ -180,7 +113,7 @@ internal static class TrophyCatchVisuals
         }
     }
 
-    private static FishPose FishAt(Vector2 center, float iconSize, bool legendary, bool intense, double age)
+    private static FishPose FishAt(Vector2 center, float iconSize, bool legendary, double age)
     {
         var progress = Math.Clamp((float)(age - .06) / .54f, 0, 1);
         var lift = progress * progress * (3 - 2 * progress);
@@ -188,24 +121,17 @@ internal static class TrophyCatchVisuals
         var sway = MathF.Sin((float)age * (legendary ? 23 : 20)) * struggle;
         return new(center + new Vector2(sway * iconSize * .025f,
                 (1 - lift) * iconSize * .8f - MathF.Sin(progress * MathF.PI) * iconSize * .12f + sway * iconSize * .025f),
-            iconSize / 1.8f * (.85f + .15f * lift) * (intense ? 1.12f : 1),
-            -.5f * (1 - progress) + sway * (intense ? .14f : .09f), lift, sway, struggle, age);
+            iconSize / 1.8f * (.85f + .15f * lift) * 1.12f,
+            -.5f * (1 - progress) + sway * .14f, lift, sway, struggle, age);
     }
 
-    private static void DrawWaterSplash(Vector2 center, float iconSize, float unit, bool legendary, bool intense,
-        TrophySplashDetail detail, double age, TrophyCatchAnimation animation, Vector2 min, Vector2 max)
+    private static void DrawWaterSplash(Vector2 center, float iconSize, float unit, bool legendary,
+        double age, TrophyCatchAnimation animation, Vector2 min, Vector2 max)
     {
         var draw = ImGui.GetWindowDrawList();
         // Keep the larger splash in the fishing illustration, away from the name and the item icon.
         draw.PushClipRect(min, max, true);
-        var count = legendary ? intense ? 256 : 160 : intense ? 56 : 32;
-        count = detail switch
-        {
-            TrophySplashDetail.Drops => count * 3 / 4,
-            TrophySplashDetail.Spray => Math.Min(384, count * 3 / 2),
-            TrophySplashDetail.Mixed => Math.Min(320, count * 5 / 4),
-            _ => count,
-        };
+        var count = legendary ? 384 : 84;
         var gravity = unit * (legendary ? 11.5f : 9);
         for (var i = 0; i < count; i++)
         {
@@ -222,7 +148,7 @@ internal static class TrophyCatchVisuals
             // The direction seed is independent of emitter=i%4, so each source can throw water to both sides.
             var direction = i * 53 % 101 < 50 ? -1 : 1;
             // Sample the fish at emission time, so shed water follows its ascent and tail instead of a fixed fountain.
-            var pose = FishAt(center, iconSize, legendary, intense, bornAt);
+            var pose = FishAt(center, iconSize, legendary, bornAt);
             var origin = emitter switch
             {
                 0 => center + new Vector2((spread - .5f) * iconSize * .95f, iconSize * (.32f + height * .12f)),
@@ -232,54 +158,22 @@ internal static class TrophyCatchVisuals
             };
             var power = emitter == 0 ? 1 : emitter == 2 ? 1.05f : .85f;
             var carry = emitter == 0 ? Vector2.Zero
-                : (pose.Center - FishAt(center, iconSize, legendary, intense, bornAt - .025).Center) * 6;
+                : (pose.Center - FishAt(center, iconSize, legendary, bornAt - .025).Center) * 6;
             var velocity = carry + new Vector2(direction * unit * (1.2f + spread * (legendary ? 5.4f : 4)) * power,
                 -unit * ((legendary ? 7.2f : 4.8f) + height * (legendary ? 4.5f : 3.2f)) * power);
-            if (detail == TrophySplashDetail.Spray) velocity *= 1.15f;
+            velocity *= 1.15f;
             var position = origin + velocity * p + new Vector2(0, gravity * p * p);
             var falling = Vector2.Normalize(velocity + new Vector2(0, gravity * 2 * p));
-            var large = detail == TrophySplashDetail.Drops || detail != TrophySplashDetail.Spray && i % 5 == 0;
-            var thickness = unit * (large ? intense ? .15f : .11f : intense ? .065f : .045f) * (legendary ? 1.25f : 1);
-            var trail = unit * (large ? .3f + spread * .24f : .1f + spread * .12f);
-            if (detail == TrophySplashDetail.Drops) { thickness *= 1.6f; trail *= .8f; }
-            if (detail == TrophySplashDetail.Spray) { thickness *= .72f; trail *= .45f; }
+            var thickness = unit * .065f * (legendary ? 1.25f : 1) * .72f;
+            var trail = unit * (.1f + spread * .12f) * .45f;
             var opacity = Math.Clamp(p / .045f, 0, 1) * MathF.Pow(1 - p / lifetime, .75f) * animation.Opacity;
-            var color = detail == TrophySplashDetail.Spray
-                ? ImGui.GetColorU32(new Vector4(.72f + height * .18f, .9f + height * .08f, 1, opacity * .95f))
-                : ImGui.GetColorU32(new Vector4(large ? .86f : .48f + height * .25f,
-                    large ? .97f : .78f + height * .15f, 1, opacity * (large ? .95f : .8f)));
-            if (detail == TrophySplashDetail.Streams && i % 5 == 0 || detail == TrophySplashDetail.Mixed && i % 7 == 0)
-            {
-                var previousAt = Math.Max(0, p - .12f - spread * .08f);
-                var previous = origin + velocity * previousAt + new Vector2(0, gravity * previousAt * previousAt);
-                var duration = p - previousAt;
-                var tangent = velocity + new Vector2(0, gravity * 2 * previousAt);
-                var endTangent = velocity + new Vector2(0, gravity * 2 * p);
-                draw.AddBezierCubic(previous, previous + tangent * duration / 3,
-                    position - endTangent * duration / 3, position, color, thickness);
-            }
-            else if (large || detail == TrophySplashDetail.Mixed && i % 3 == 0)
-                DrawDroplet(draw, position, falling, Math.Max(thickness * .8f, unit * .045f), trail, color);
-            else
-                draw.AddLine(position - falling * trail, position, color, thickness);
+            var color = ImGui.GetColorU32(new Vector4(.72f + height * .18f, .9f + height * .08f, 1, opacity * .95f));
+            draw.AddLine(position - falling * trail, position, color, thickness);
         }
         draw.PopClipRect();
     }
 
-    private static void DrawDroplet(ImDrawListPtr draw, Vector2 position, Vector2 direction, float radius, float trail, uint color)
-    {
-        var normal = new Vector2(-direction.Y, direction.X);
-        // One convex teardrop, with a rounded head and tapered trail rather than a rectangular spark.
-        draw.PathLineTo(position + direction * radius);
-        draw.PathLineTo(position + direction * radius * .6f + normal * radius * .8f);
-        draw.PathLineTo(position + normal * radius);
-        draw.PathLineTo(position - direction * Math.Max(trail, radius * 1.6f));
-        draw.PathLineTo(position - normal * radius);
-        draw.PathLineTo(position + direction * radius * .6f - normal * radius * .8f);
-        draw.PathFillConvex(color);
-    }
-
-    private static void DrawBannerWater(Vector2 start, Vector2 end, float unit, bool legendary, bool intense,
+    private static void DrawBannerWater(Vector2 start, Vector2 end, float unit, bool legendary,
         double age, TrophyCatchAnimation animation)
     {
         var draw = ImGui.GetWindowDrawList();
@@ -297,7 +191,7 @@ internal static class TrophyCatchVisuals
             var c = new Vector2(start.X + width * .7f, y + MathF.Sin(phase + 3.2f) * unit * .7f);
             var d = new Vector2(end.X, y + MathF.Sin(phase + 4.6f) * unit * .25f);
             draw.AddBezierCubic(a, b, c, d, ImGui.GetColorU32(new Vector4(.2f, .65f, 1,
-                strength * (legendary ? .065f : .035f))), unit * (intense ? .7f : .45f));
+                strength * (legendary ? .065f : .035f))), unit * .7f);
             draw.AddBezierCubic(a, b, c, d, ImGui.GetColorU32(new Vector4(.5f, .85f, 1,
                 strength * (legendary ? .12f : .07f))), unit * .045f);
         }
@@ -319,9 +213,9 @@ internal static class TrophyCatchVisuals
                 var fraction = i / 48f;
                 var glint = .45f + .55f * MathF.Pow(MathF.Sin(fraction * 9 - (float)age * 2.5f), 2);
                 var color = ImGui.GetColorU32(new Vector4(.48f, .84f, 1, strength * glint * (legendary ? .7f : .48f)));
-                draw.AddLine(Wave(fraction), Wave((i + 1) / 48f), color, unit * (intense ? .085f : .055f));
+                draw.AddLine(Wave(fraction), Wave((i + 1) / 48f), color, unit * .085f);
             }
-            var count = legendary ? intense ? 40 : 26 : intense ? 14 : 9;
+            var count = legendary ? 40 : 14;
             for (var i = 0; i < count; i++)
             {
                 var fraction = (i * 37 % 101) / 100f;
@@ -332,7 +226,7 @@ internal static class TrophyCatchVisuals
                     unit * (top ? p * .65f + p * p : -p * 1.7f + p * p * 1.8f));
                 var opacity = strength * MathF.Sin(p / .7f * MathF.PI) * (legendary ? .85f : .65f);
                 var color = ImGui.GetColorU32(new Vector4(.75f, .94f, 1, opacity));
-                draw.AddLine(position - new Vector2(unit * .05f, unit * .13f), position, color, unit * (intense ? .085f : .055f));
+                draw.AddLine(position - new Vector2(unit * .05f, unit * .13f), position, color, unit * .085f);
             }
             draw.PopClipRect();
         }
