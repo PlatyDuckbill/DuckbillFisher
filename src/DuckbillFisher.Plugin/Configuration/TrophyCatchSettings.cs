@@ -10,7 +10,7 @@ public sealed record TrophyCatchSettings
     public TrophyCatchAudience Audience { get; init; } = TrophyCatchAudience.All;
     public int OffsetX { get; init; }
     public int OffsetY { get; init; }
-    public TrophyCatchStyle Style { get; init; }
+    public TrophyCatchStyle Style { get; init; } = TrophyCatchStyle.FishingIntense;
     public bool SoundEnabled { get; init; } = true;
     public TrophyCatchSound Sound { get; init; }
     public int ScalePercent { get; init; } = DefaultScalePercent;

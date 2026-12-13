@@ -140,15 +140,22 @@ internal sealed class TrophyCatchBanner : Window
         var iconScale = 1 + animation.Flash * (notice.Grade == FishGrade.Legendary
             ? intense ? .12f : .075f : intense ? .08f : .04f);
         var iconSize = layout.Icon * iconScale;
+        var iconCenter = iconStart + new Vector2(layout.Icon / 2);
         if (TrophyCatchVisuals.IsFishing(notice.Style))
-            TrophyCatchVisuals.DrawFishingIcon(iconStart + new Vector2(layout.Icon / 2), layout.Icon, unit, notice, age, animation);
-        else
         {
-            ImGui.SetCursorScreenPos(iconStart - new Vector2((iconSize - layout.Icon) / 2));
-            ImGui.PushStyleVar(ImGuiStyleVar.Alpha, ImGui.GetStyle().Alpha * animation.Opacity);
-            UiWidgets.GameIcon(textures, notice.IconId, iconSize, "");
-            ImGui.PopStyleVar();
+            var pose = TrophyCatchVisuals.FishingIconPose(iconCenter, layout.Icon, age);
+            TrophyCatchVisuals.DrawFishingEffects(iconCenter, layout.Icon, unit, notice, age, animation,
+                (pose.Center, pose.Scale * iconScale));
+            iconCenter = pose.Center;
+            iconSize *= pose.Scale;
         }
+        ImGui.SetCursorScreenPos(iconCenter - new Vector2(iconSize / 2));
+        ImGui.PushStyleVar(ImGuiStyleVar.Alpha, ImGui.GetStyle().Alpha * animation.Opacity);
+        UiWidgets.GameIcon(textures, notice.IconId, iconSize, "");
+        ImGui.PopStyleVar();
+        if (notice.Grade == FishGrade.Legendary)
+            TrophyCatchVisuals.DrawCrown(iconCenter + new Vector2(iconSize / 2 - unit * .12f, -iconSize / 2 + unit * .12f),
+                unit, accent, animation);
 
         var textStart = start + new Vector2(layout.Padding * 2 + layout.Icon, layout.Padding);
         var grade = UiText.Get(notice.Grade == FishGrade.Legendary ? T.GradeLegendaryLabel : T.GradeBigLabel);
