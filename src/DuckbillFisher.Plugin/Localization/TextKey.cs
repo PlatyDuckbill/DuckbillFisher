@@ -1285,4 +1285,5 @@ internal enum TextKey
     ChangelogCatchPresentations,
     ChangelogCatchPreview,
     ChangelogCatchSounds,
+    ChangelogFishTooltipCollection,
 }
