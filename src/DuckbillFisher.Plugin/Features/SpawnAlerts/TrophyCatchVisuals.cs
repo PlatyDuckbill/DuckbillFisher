@@ -34,9 +34,21 @@ internal static class TrophyCatchVisuals
             Sweep = 1,
         } : animation;
     }
-    public static Vector4 Accent(TrophyCatchStyle style, bool legendary) => IsFishing(style)
-        ? legendary ? new(.8f, .95f, 1, 1) : new(.62f, .87f, 1, 1)
-        : legendary ? new(1, .78f, .32f, 1) : new(.65f, .81f, .89f, 1);
+    public static Vector4 Accent(TrophyCatchStyle style, bool legendary, TrophyBannerDesign design = TrophyBannerDesign.Current)
+    {
+        if (!IsFishing(style)) return legendary ? new(1, .78f, .32f, 1) : new(.65f, .81f, .89f, 1);
+        var color = design switch
+        {
+            TrophyBannerDesign.Lagoon => new Vector4(.32f, .88f, 1, 1),
+            TrophyBannerDesign.Mist => new Vector4(.76f, .9f, 1, 1),
+            TrophyBannerDesign.Abyss => new Vector4(.32f, .61f, 1, 1),
+            TrophyBannerDesign.Storm => new Vector4(.4f, .8f, 1, 1),
+            TrophyBannerDesign.Trophy => new Vector4(.78f, .91f, 1, 1),
+            _ => new Vector4(.62f, .87f, 1, 1),
+        };
+        return legendary ? design == TrophyBannerDesign.Current ? new(.8f, .95f, 1, 1)
+            : Vector4.Lerp(color, Vector4.One, .45f) : color;
+    }
 
     public static void Draw(Vector2 start, Vector2 end, Vector2 center, float unit, TrophyCatchNotice notice,
         double age, TrophyCatchAnimation animation)
@@ -45,15 +57,16 @@ internal static class TrophyCatchVisuals
         var legendary = notice.Grade == FishGrade.Legendary;
         var intense = IsIntense(notice.Style);
         var fishing = IsFishing(notice.Style);
-        var accent = Accent(notice.Style, legendary);
+        var accent = Accent(notice.Style, legendary, notice.Design);
         var strength = fishing || legendary ? 1f : .72f;
         uint Paint(Vector4 color) => ImGui.GetColorU32(color with { W = color.W * animation.Opacity });
         uint Glow(float alpha) => Paint(accent with { W = alpha * strength });
-        var radius = unit * .32f;
+        var radius = unit * (fishing ? notice.Design switch
+        { TrophyBannerDesign.Lagoon => .85f, TrophyBannerDesign.Mist => .6f, TrophyBannerDesign.Abyss => .12f, _ => .32f } : .32f);
         draw.AddRectFilled(start + new Vector2(0, unit * .2f), end + new Vector2(0, unit * .2f),
             Paint(new(0, 0, 0, .3f)), radius);
         draw.AddRectFilled(start, end, Paint(fishing
-            ? legendary ? new(.015f, .045f, .12f, .98f) : new(.018f, .045f, .105f, .97f)
+            ? TrophyCatchPreviewDesigns.Background(notice.Design, legendary)
             : new(.035f, .035f, .04f, .95f)), radius);
         draw.AddRectFilledMultiColor(start + Vector2.One, end - Vector2.One,
             Glow(fishing && legendary ? .25f : .12f), Glow(.025f), Paint(new(.025f, .035f, .06f, .12f)), Glow(.025f));
@@ -67,6 +80,8 @@ internal static class TrophyCatchVisuals
                 Glow(.9f), unit * .1f);
         }
         draw.PushClipRect(start + Vector2.One, end - Vector2.One, true);
+        if (fishing)
+            TrophyCatchPreviewDesigns.Draw(start, end, unit, notice.Design, accent, age, animation.Opacity);
         if (fishing)
             DrawBannerWater(start, end, unit, legendary, intense, age, animation);
         if (fishing && legendary)
@@ -132,7 +147,7 @@ internal static class TrophyCatchVisuals
         uint Paint(Vector4 color) => ImGui.GetColorU32(color with { W = color.W * animation.Opacity });
         var pose = FishAt(center, iconSize, legendary, intense, age);
 
-        DrawWaterSplash(center, iconSize, unit, legendary, intense, age, animation, splashMin, splashMax);
+        DrawWaterSplash(center, iconSize, unit, legendary, intense, notice.Splash, age, animation, splashMin, splashMax);
 
         // The line ends at the fish's mouth and visibly lifts with it.
         var lineEnd = legendary ? 1.6f : 1.3f;
@@ -178,12 +193,19 @@ internal static class TrophyCatchVisuals
     }
 
     private static void DrawWaterSplash(Vector2 center, float iconSize, float unit, bool legendary, bool intense,
-        double age, TrophyCatchAnimation animation, Vector2 min, Vector2 max)
+        TrophySplashDetail detail, double age, TrophyCatchAnimation animation, Vector2 min, Vector2 max)
     {
         var draw = ImGui.GetWindowDrawList();
         // Keep the larger splash in the fishing illustration, away from the name and the item icon.
         draw.PushClipRect(min, max, true);
         var count = legendary ? intense ? 256 : 160 : intense ? 56 : 32;
+        count = detail switch
+        {
+            TrophySplashDetail.Drops => count * 3 / 4,
+            TrophySplashDetail.Spray => Math.Min(384, count * 3 / 2),
+            TrophySplashDetail.Mixed => Math.Min(320, count * 5 / 4),
+            _ => count,
+        };
         var gravity = unit * (legendary ? 11.5f : 9);
         for (var i = 0; i < count; i++)
         {
@@ -197,7 +219,8 @@ internal static class TrophyCatchVisuals
             if (p < 0 || p > lifetime) continue;
             var spread = (i * 37 % 101) / 100f;
             var height = (i * 61 % 97) / 96f;
-            var direction = i % 2 == 0 ? -1 : 1;
+            // The direction seed is independent of emitter=i%4, so each source can throw water to both sides.
+            var direction = i * 53 % 101 < 50 ? -1 : 1;
             // Sample the fish at emission time, so shed water follows its ascent and tail instead of a fixed fountain.
             var pose = FishAt(center, iconSize, legendary, intense, bornAt);
             var origin = emitter switch
@@ -212,17 +235,46 @@ internal static class TrophyCatchVisuals
                 : (pose.Center - FishAt(center, iconSize, legendary, intense, bornAt - .025).Center) * 6;
             var velocity = carry + new Vector2(direction * unit * (1.2f + spread * (legendary ? 5.4f : 4)) * power,
                 -unit * ((legendary ? 7.2f : 4.8f) + height * (legendary ? 4.5f : 3.2f)) * power);
+            if (detail == TrophySplashDetail.Spray) velocity *= 1.15f;
             var position = origin + velocity * p + new Vector2(0, gravity * p * p);
             var falling = Vector2.Normalize(velocity + new Vector2(0, gravity * 2 * p));
-            var large = i % 5 == 0;
+            var large = detail == TrophySplashDetail.Drops || detail != TrophySplashDetail.Spray && i % 5 == 0;
             var thickness = unit * (large ? intense ? .15f : .11f : intense ? .065f : .045f) * (legendary ? 1.25f : 1);
             var trail = unit * (large ? .3f + spread * .24f : .1f + spread * .12f);
+            if (detail == TrophySplashDetail.Drops) { thickness *= 1.6f; trail *= .8f; }
+            if (detail == TrophySplashDetail.Spray) { thickness *= .6f; trail *= .45f; }
             var opacity = Math.Clamp(p / .045f, 0, 1) * MathF.Pow(1 - p / lifetime, .75f) * animation.Opacity;
             var color = ImGui.GetColorU32(new Vector4(large ? .86f : .48f + height * .25f,
                 large ? .97f : .78f + height * .15f, 1, opacity * (large ? .95f : .8f)));
-            draw.AddLine(position - falling * trail, position, color, thickness);
+            if (detail == TrophySplashDetail.Streams && i % 5 == 0 || detail == TrophySplashDetail.Mixed && i % 7 == 0)
+            {
+                var previousAt = Math.Max(0, p - .12f - spread * .08f);
+                var previous = origin + velocity * previousAt + new Vector2(0, gravity * previousAt * previousAt);
+                var duration = p - previousAt;
+                var tangent = velocity + new Vector2(0, gravity * 2 * previousAt);
+                var endTangent = velocity + new Vector2(0, gravity * 2 * p);
+                draw.AddBezierCubic(previous, previous + tangent * duration / 3,
+                    position - endTangent * duration / 3, position, color, thickness);
+            }
+            else if (large || detail == TrophySplashDetail.Mixed && i % 3 == 0)
+                DrawDroplet(draw, position, falling, Math.Max(thickness * .8f, unit * .045f), trail, color);
+            else
+                draw.AddLine(position - falling * trail, position, color, thickness);
         }
         draw.PopClipRect();
+    }
+
+    private static void DrawDroplet(ImDrawListPtr draw, Vector2 position, Vector2 direction, float radius, float trail, uint color)
+    {
+        var normal = new Vector2(-direction.Y, direction.X);
+        // One convex teardrop, with a rounded head and tapered trail rather than a rectangular spark.
+        draw.PathLineTo(position + direction * radius);
+        draw.PathLineTo(position + direction * radius * .6f + normal * radius * .8f);
+        draw.PathLineTo(position + normal * radius);
+        draw.PathLineTo(position - direction * Math.Max(trail, radius * 1.6f));
+        draw.PathLineTo(position - normal * radius);
+        draw.PathLineTo(position + direction * radius * .6f - normal * radius * .8f);
+        draw.PathFillConvex(color);
     }
 
     private static void DrawBannerWater(Vector2 start, Vector2 end, float unit, bool legendary, bool intense,

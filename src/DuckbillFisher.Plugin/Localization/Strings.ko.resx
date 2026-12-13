@@ -1333,8 +1333,42 @@
   <data name="TrophyCatchCatcher" xml:space="preserve"><value>{0} 님, 낚시 성공!</value></data>
   <data name="TrophyPreviewCopy" xml:space="preserve"><value>미리보기 문구 비교</value></data>
   <data name="TrophyPreviewSentence" xml:space="preserve"><value>문장형 · 기존</value></data>
-  <data name="TrophyPreviewFishFocus" xml:space="preserve"><value>어종 이름 강조형 · 비교</value></data>
-  <data name="TrophyPreviewCopyHint" xml:space="preserve"><value>같은 어종과 연출로 두 문구를 비교합니다. 어종 이름 강조형은 어종 이름을 크게, 낚은 사람을 작은 보조 문구로 표시합니다. 이 선택은 미리보기에만 적용하며 실제 어획은 기존 문장형을 사용합니다.</value></data>
+  <data name="TrophyPreviewFishFocus" xml:space="preserve"><value>낚시 성공 · 이름 강조</value></data>
+  <data name="TrophyPreviewCopyHint" xml:space="preserve"><value>기존 문장형과 어종 이름을 크게 표시하는 여섯 가지 문구를 같은 어종으로 비교합니다. 문구를 바꾸면 처음부터 다시 재생합니다. 이 선택은 미리보기에만 적용하며 실제 어획은 기존 문장형을 사용합니다.</value></data>
+  <data name="TrophyPreviewPreset" xml:space="preserve"><value>추천 비교 조합</value></data>
+  <data name="TrophyPreviewPrevious" xml:space="preserve"><value>이전 조합</value></data>
+  <data name="TrophyPreviewNext" xml:space="preserve"><value>다음 조합</value></data>
+  <data name="TrophyPreviewCustom" xml:space="preserve"><value>직접 조합</value></data>
+  <data name="TrophyPreviewDesign" xml:space="preserve"><value>디자인 비교</value></data>
+  <data name="TrophyPreviewSplash" xml:space="preserve"><value>물보라 비교</value></data>
+  <data name="TrophyPreviewLabHint" xml:space="preserve"><value>추천 조합을 이전/다음으로 하나씩 보거나 디자인·물보라·문구를 직접 조합할 수 있습니다. 디자인·물보라 비교는 낚시 테마에서 사용합니다. 비교 선택은 미리보기 전용이며 저장하지 않습니다. 실제 어획에는 현재 기본 디자인·물보라와 기존 문장형을 사용합니다.</value></data>
+  <data name="TrophyDesignCurrent" xml:space="preserve"><value>A · 현재 기준</value></data>
+  <data name="TrophyDesignLagoon" xml:space="preserve"><value>B · 푸른 물결</value></data>
+  <data name="TrophyDesignMist" xml:space="preserve"><value>C · 은빛 물안개</value></data>
+  <data name="TrophyDesignAbyss" xml:space="preserve"><value>D · 심해</value></data>
+  <data name="TrophyDesignStorm" xml:space="preserve"><value>E · 거친 파도</value></data>
+  <data name="TrophyDesignTrophy" xml:space="preserve"><value>F · 푸른 트로피</value></data>
+  <data name="TrophySplashCurrent" xml:space="preserve"><value>1 · 균형 잡힌 물보라</value></data>
+  <data name="TrophySplashDrops" xml:space="preserve"><value>2 · 굵은 물방울</value></data>
+  <data name="TrophySplashStreams" xml:space="preserve"><value>3 · 길게 휘는 물줄기</value></data>
+  <data name="TrophySplashSpray" xml:space="preserve"><value>4 · 고운 물안개</value></data>
+  <data name="TrophySplashMixed" xml:space="preserve"><value>5 · 겹쳐 터지는 물보라</value></data>
+  <data name="TrophyCopyLanded" xml:space="preserve"><value>낚아 올렸습니다</value></data>
+  <data name="TrophyCopyGreatCatch" xml:space="preserve"><value>멋진 한 수</value></data>
+  <data name="TrophyCopyTriumph" xml:space="preserve"><value>해냈습니다</value></data>
+  <data name="TrophyCopyApplause" xml:space="preserve"><value>박수를</value></data>
+  <data name="TrophyCopyPoetic" xml:space="preserve"><value>물 위로 빛난 한 수</value></data>
+  <data name="TrophyCatcherLanded" xml:space="preserve"><value>{0} 님이 낚아 올렸습니다!</value></data>
+  <data name="TrophyCatcherGreatCatch" xml:space="preserve"><value>{0} 님, 멋진 한 수!</value></data>
+  <data name="TrophyCatcherTriumph" xml:space="preserve"><value>해냈습니다, {0} 님!</value></data>
+  <data name="TrophyCatcherApplause" xml:space="preserve"><value>{0} 님께 박수를!</value></data>
+  <data name="TrophyCatcherPoetic" xml:space="preserve"><value>물 위로 빛난 {0} 님의 한 수</value></data>
+  <data name="TrophyPresetCurrent" xml:space="preserve"><value>1 · 현재 기준</value></data>
+  <data name="TrophyPresetLagoon" xml:space="preserve"><value>2 · 푸른 물결</value></data>
+  <data name="TrophyPresetMist" xml:space="preserve"><value>3 · 은빛 물안개</value></data>
+  <data name="TrophyPresetAbyss" xml:space="preserve"><value>4 · 심해</value></data>
+  <data name="TrophyPresetStorm" xml:space="preserve"><value>5 · 거친 파도</value></data>
+  <data name="TrophyPresetTrophy" xml:space="preserve"><value>6 · 푸른 트로피</value></data>
   <data name="TrophyCatchElapsed" xml:space="preserve"><value>출현 후 {0}분 {1:00}초</value></data>
   <data name="TrophyCatchUntimed" xml:space="preserve"><value>{0} 님이 {1} ×{2}마리를 낚았습니다!</value></data>
   <data name="TrophyCatchUnavailable" xml:space="preserve"><value>일부 어획 정보를 확인할 수 없습니다({0}). 위치 미리보기는 사용할 수 있습니다.</value></data>

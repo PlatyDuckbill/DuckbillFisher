@@ -101,6 +101,12 @@ internal sealed class TrophyCatchBanner : Window
         (TrophyCatchVisuals.IsFishing(notice.Style) && notice.Grade == FishGrade.Legendary ? 4.5f : 3.35f);
     private float FishSymbolSize(TrophyCatchNotice notice) => TrophyCatchVisuals.IsFishing(notice.Style)
         ? Unit * (notice.Grade == FishGrade.Legendary ? 5.8f : 3.8f) : 0;
+    private float Padding(TrophyCatchNotice notice) => Unit *
+        (TrophyCatchVisuals.IsFishing(notice.Style) && notice.Design == TrophyBannerDesign.Mist ? 1 : .8f);
+    private static float MessageSize(TrophyCatchNotice notice) => !notice.FishFocus ? 1.2f
+        : TrophyCatchVisuals.IsFishing(notice.Style) ? notice.Design switch
+        { TrophyBannerDesign.Abyss => 1.7f, TrophyBannerDesign.Storm => 1.6f, TrophyBannerDesign.Trophy => 1.6f,
+            TrophyBannerDesign.Mist => 1.4f, _ => 1.5f } : 1.5f;
 
     private float NaturalWidth(TrophyCatchNotice notice)
     {
@@ -108,21 +114,21 @@ internal sealed class TrophyCatchBanner : Window
         var header = ImGui.CalcTextSize(grade).X * .84f * scale;
         if (notice.Timing is { } timing) header += ImGui.CalcTextSize(timing.Display).X * .84f * scale + Unit * 2;
         var copyWidth = notice.FishFocus
-            ? Math.Max(ImGui.CalcTextSize(notice.FishTitle.Display).X * 1.5f * scale,
+            ? Math.Max(ImGui.CalcTextSize(notice.FishTitle.Display).X * MessageSize(notice) * scale,
                 ImGui.CalcTextSize(notice.Catcher.Display).X * .9f * scale)
             : ImGui.CalcTextSize(notice.Message.Display).X * 1.2f * scale;
         return Math.Max(header, copyWidth) +
-            Unit * (TrophyCatchVisuals.IsFishing(notice.Style) ? 3.8f : 3) + ItemIconSize(notice) + FishSymbolSize(notice);
+            Unit * .6f + Padding(notice) * (TrophyCatchVisuals.IsFishing(notice.Style) ? 4 : 3) + ItemIconSize(notice) + FishSymbolSize(notice);
     }
 
     private Layout Measure(TrophyCatchNotice notice, float width)
     {
         var unit = Unit;
-        var padding = unit * .8f;
+        var padding = Padding(notice);
         var icon = ItemIconSize(notice);
         var symbol = FishSymbolSize(notice);
         var textWidth = Math.Max(1, width - unit * .6f - padding * (symbol > 0 ? 4 : 3) - icon - symbol);
-        var messageScale = (notice.FishFocus ? 1.5f : 1.2f) * scale;
+        var messageScale = MessageSize(notice) * scale;
         var message = notice.FishFocus ? notice.FishTitle.Display : notice.Message.Display;
         var messageHeight = ImGui.CalcTextSize(message, false, textWidth / messageScale).Y * messageScale;
         var catcherHeight = notice.FishFocus
@@ -144,7 +150,7 @@ internal sealed class TrophyCatchBanner : Window
         var draw = ImGui.GetWindowDrawList();
         var unit = Unit;
         var end = start + new Vector2(width, layout.Height);
-        var accent = TrophyCatchVisuals.Accent(notice.Style, notice.Grade == FishGrade.Legendary);
+        var accent = TrophyCatchVisuals.Accent(notice.Style, notice.Grade == FishGrade.Legendary, notice.Design);
         uint Paint(Vector4 color) => ImGui.GetColorU32(color with { W = color.W * animation.Opacity });
         draw.PushClipRect(start, new Vector2(start.X + width * animation.Reveal, end.Y + unit * .25f), true);
         var fishing = TrophyCatchVisuals.IsFishing(notice.Style);
@@ -178,6 +184,10 @@ internal sealed class TrophyCatchBanner : Window
             (layout.Height - layout.TextHeight) / 2);
         var grade = UiText.Get(notice.Grade == FishGrade.Legendary ? T.GradeLegendaryLabel : T.GradeBigLabel);
         var font = ImGui.GetFont();
+        if (fishing && notice.Design is TrophyBannerDesign.Trophy or TrophyBannerDesign.Storm)
+            draw.AddRectFilled(textStart - new Vector2(unit * .18f, unit * .1f),
+                textStart + new Vector2(Math.Min(layout.TextWidth, ImGui.CalcTextSize(grade).X * .84f * scale + unit * .18f),
+                    layout.GradeHeight + unit * .1f), Paint(accent with { W = .12f }), unit * .15f);
         draw.AddText(font, unit * .84f, textStart, Paint(accent), grade, layout.TextWidth);
         if (notice.Timing is { } timing)
         {
@@ -187,7 +197,7 @@ internal sealed class TrophyCatchBanner : Window
             draw.AddText(font, unit * .84f, timingStart, Paint(new(.75f, .77f, .78f, 1)), timing.Display, layout.TextWidth);
         }
         var body = textStart + new Vector2(0, layout.HeaderHeight);
-        draw.AddText(font, unit * (notice.FishFocus ? 1.5f : 1.2f), body, Paint(new(.97f, .96f, .92f, 1)),
+        draw.AddText(font, unit * MessageSize(notice), body, Paint(new(.97f, .96f, .92f, 1)),
             notice.FishFocus ? notice.FishTitle.Display : notice.Message.Display, layout.TextWidth);
         if (notice.FishFocus)
             draw.AddText(font, unit * .9f, body + new Vector2(0, layout.MessageHeight + unit * .3f),

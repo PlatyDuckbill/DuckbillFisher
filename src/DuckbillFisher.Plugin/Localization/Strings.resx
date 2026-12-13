@@ -1333,8 +1333,42 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="TrophyCatchCatcher" xml:space="preserve"><value>{0} landed it!</value></data>
   <data name="TrophyPreviewCopy" xml:space="preserve"><value>Compare preview wording</value></data>
   <data name="TrophyPreviewSentence" xml:space="preserve"><value>Sentence · current</value></data>
-  <data name="TrophyPreviewFishFocus" xml:space="preserve"><value>Fish name focus · comparison</value></data>
-  <data name="TrophyPreviewCopyHint" xml:space="preserve"><value>Compare both wordings with the same fish and presentation. Fish name focus shows a larger fish name with a smaller catcher line. This selection only affects the preview; live catches keep the current sentence.</value></data>
+  <data name="TrophyPreviewFishFocus" xml:space="preserve"><value>Catch success · fish name focus</value></data>
+  <data name="TrophyPreviewCopyHint" xml:space="preserve"><value>Compare the current sentence and six captions with a larger fish name, using the same fish. Changing the wording replays the banner. This selection only affects the preview; live catches keep the current sentence.</value></data>
+  <data name="TrophyPreviewPreset" xml:space="preserve"><value>Suggested comparison</value></data>
+  <data name="TrophyPreviewPrevious" xml:space="preserve"><value>Previous combination</value></data>
+  <data name="TrophyPreviewNext" xml:space="preserve"><value>Next combination</value></data>
+  <data name="TrophyPreviewCustom" xml:space="preserve"><value>Custom combination</value></data>
+  <data name="TrophyPreviewDesign" xml:space="preserve"><value>Compare designs</value></data>
+  <data name="TrophyPreviewSplash" xml:space="preserve"><value>Compare splashes</value></data>
+  <data name="TrophyPreviewLabHint" xml:space="preserve"><value>Step through suggested combinations with Previous/Next, or combine a design, splash and caption yourself. Design and splash comparisons work with fishing presentations. These choices are preview-only and are not saved. Live catches use the current default design and splash with the original sentence.</value></data>
+  <data name="TrophyDesignCurrent" xml:space="preserve"><value>A · Current reference</value></data>
+  <data name="TrophyDesignLagoon" xml:space="preserve"><value>B · Blue lagoon</value></data>
+  <data name="TrophyDesignMist" xml:space="preserve"><value>C · Silver mist</value></data>
+  <data name="TrophyDesignAbyss" xml:space="preserve"><value>D · Deep sea</value></data>
+  <data name="TrophyDesignStorm" xml:space="preserve"><value>E · Rough seas</value></data>
+  <data name="TrophyDesignTrophy" xml:space="preserve"><value>F · Blue trophy</value></data>
+  <data name="TrophySplashCurrent" xml:space="preserve"><value>1 · Balanced splash</value></data>
+  <data name="TrophySplashDrops" xml:space="preserve"><value>2 · Heavy droplets</value></data>
+  <data name="TrophySplashStreams" xml:space="preserve"><value>3 · Curving water trails</value></data>
+  <data name="TrophySplashSpray" xml:space="preserve"><value>4 · Fine mist</value></data>
+  <data name="TrophySplashMixed" xml:space="preserve"><value>5 · Layered splash</value></data>
+  <data name="TrophyCopyLanded" xml:space="preserve"><value>Landed</value></data>
+  <data name="TrophyCopyGreatCatch" xml:space="preserve"><value>A fine catch</value></data>
+  <data name="TrophyCopyTriumph" xml:space="preserve"><value>You did it</value></data>
+  <data name="TrophyCopyApplause" xml:space="preserve"><value>Applause</value></data>
+  <data name="TrophyCopyPoetic" xml:space="preserve"><value>A shining moment</value></data>
+  <data name="TrophyCatcherLanded" xml:space="preserve"><value>Landed by {0}!</value></data>
+  <data name="TrophyCatcherGreatCatch" xml:space="preserve"><value>A fine catch, {0}!</value></data>
+  <data name="TrophyCatcherTriumph" xml:space="preserve"><value>You did it, {0}!</value></data>
+  <data name="TrophyCatcherApplause" xml:space="preserve"><value>A round of applause for {0}!</value></data>
+  <data name="TrophyCatcherPoetic" xml:space="preserve"><value>{0}, a moment to remember.</value></data>
+  <data name="TrophyPresetCurrent" xml:space="preserve"><value>1 · Current reference</value></data>
+  <data name="TrophyPresetLagoon" xml:space="preserve"><value>2 · Blue lagoon</value></data>
+  <data name="TrophyPresetMist" xml:space="preserve"><value>3 · Silver mist</value></data>
+  <data name="TrophyPresetAbyss" xml:space="preserve"><value>4 · Deep sea</value></data>
+  <data name="TrophyPresetStorm" xml:space="preserve"><value>5 · Rough seas</value></data>
+  <data name="TrophyPresetTrophy" xml:space="preserve"><value>6 · Blue trophy</value></data>
   <data name="TrophyCatchElapsed" xml:space="preserve"><value>{0}m {1:00}s since appearance</value></data>
   <data name="TrophyCatchUntimed" xml:space="preserve"><value>{0} caught {1} ×{2}!</value></data>
   <data name="TrophyCatchUnavailable" xml:space="preserve"><value>Some catch observations are unavailable ({0}). The position preview is still available.</value></data>
