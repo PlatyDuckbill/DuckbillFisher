@@ -1331,8 +1331,8 @@
   <data name="TrophyCatchPreviewPlayer" xml:space="preserve"><value>낚시꾼</value></data>
   <data name="TrophyCatchFishTitle" xml:space="preserve"><value>{0}</value></data>
   <data name="TrophyCatchFishQuantity" xml:space="preserve"><value>{0} ×{1}</value></data>
-  <data name="TrophyCatchCatcher" xml:space="preserve"><value>{0} 님, 빛나는 한 수!</value></data>
-  <data name="TrophyCatcherPoetic" xml:space="preserve"><value>물 위로 빛난 {0} 님의 한 수</value></data>
+  <data name="TrophyCatchCatcher" xml:space="preserve"><value>{0} 님이 낚았습니다.</value></data>
+  <data name="TrophyCatcherPoetic" xml:space="preserve"><value>{0} 님이 낚았습니다.</value></data>
   <data name="TrophyCatchElapsed" xml:space="preserve"><value>출현 후 {0}분 {1:00}초</value></data>
   <data name="TrophyCatchUnavailable" xml:space="preserve"><value>일부 어획 정보를 확인할 수 없습니다({0}). 위치 미리보기는 사용할 수 있습니다.</value></data>
   <data name="TrophyStyle" xml:space="preserve"><value>배너 연출</value></data>

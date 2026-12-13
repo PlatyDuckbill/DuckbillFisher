@@ -161,7 +161,7 @@ internal sealed class TrophyCatchBanner : Window
         DrawItemIcon(notice.IconId, iconCenter, iconSize, animation.Opacity);
         if (legendary)
             TrophyCatchVisuals.DrawCrown(iconCenter + new Vector2(layout.Icon / 2 - unit * .3f, -layout.Icon / 2 + unit * .3f),
-                unit * 1.35f, accent, fishing ? animation with
+                unit * 1.35f, fishing ? new Vector4(1, .82f, .2f, 1) : accent, fishing ? animation with
                 { Opacity = animation.Opacity * Math.Clamp((float)(age - .5) / .24f, 0, 1) } : animation);
         if (fishing)
             TrophyCatchVisuals.DrawFishingIcon(fishCenter, layout.Symbol, unit, notice, age, animation,
