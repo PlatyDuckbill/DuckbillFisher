@@ -1323,8 +1323,10 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="TrophyCatchOffsetX" xml:space="preserve"><value>X offset</value></data>
   <data name="TrophyCatchOffsetY" xml:space="preserve"><value>Y offset</value></data>
   <data name="TrophyCatchPositionHint" xml:space="preserve"><value>Offsets in screen pixels from the default upper-center position. Positive X moves right; positive Y moves down. Range: -4000 to 4000. The banner stays within the visible screen. Keep the preview on while adjusting. Closing or leaving settings stops the preview.</value></data>
-  <data name="TrophyCatchPreview" xml:space="preserve"><value>Play / replay banner</value></data>
-  <data name="TrophyCatchPreviewStop" xml:space="preserve"><value>Stop preview</value></data>
+  <data name="TrophyCatchPosition" xml:space="preserve"><value>Banner position</value></data>
+  <data name="TrophyPreviewTitle" xml:space="preserve"><value>Preview</value></data>
+  <data name="TrophyCatchPreview" xml:space="preserve"><value>Play / replay</value></data>
+  <data name="TrophyCatchPreviewStop" xml:space="preserve"><value>Stop</value></data>
   <data name="TrophyCatchResetPosition" xml:space="preserve"><value>Reset position</value></data>
   <data name="TrophyCatchPreviewPlayer" xml:space="preserve"><value>Angler</value></data>
   <data name="TrophyCatchFishTitle" xml:space="preserve"><value>{0}</value></data>
@@ -1338,8 +1340,8 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="TrophyStyleFishing" xml:space="preserve"><value>Angler's catch</value></data>
   <data name="TrophyStyleAchievementHint" xml:space="preserve"><value>Warm gold, layered borders and flowing edge highlights celebrate each catch. Legendary catches add a larger fish icon, a crown, corner ornaments and three rich swells of light.</value></data>
   <data name="TrophyStyleFishingHint" xml:space="preserve"><value>A fish is pulled through silver mist, scattering bright, fine spray. Rippling light flows across the banner, with the fish item icon on the right. Legendary catches celebrate with larger artwork, a crown and three rich splashes.</value></data>
-  <data name="TrophyPreviewRepeat" xml:space="preserve"><value>Repeat preview</value></data>
-  <data name="TrophyPreviewLegendary" xml:space="preserve"><value>Preview legendary fish</value></data>
+  <data name="TrophyPreviewRepeat" xml:space="preserve"><value>Repeat</value></data>
+  <data name="TrophyPreviewLegendary" xml:space="preserve"><value>Legendary fish</value></data>
   <data name="TrophySoundEnabled" xml:space="preserve"><value>Play catch celebration sound</value></data>
   <data name="TrophySound" xml:space="preserve"><value>Celebration sound</value></data>
   <data name="TrophySoundA" xml:space="preserve"><value>System celebration A</value></data>

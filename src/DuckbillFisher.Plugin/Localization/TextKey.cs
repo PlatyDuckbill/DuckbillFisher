@@ -1250,6 +1250,8 @@ internal enum TextKey
     TrophyCatchOffsetX,
     TrophyCatchOffsetY,
     TrophyCatchPositionHint,
+    TrophyCatchPosition,
+    TrophyPreviewTitle,
     TrophyCatchPreview,
     TrophyCatchPreviewStop,
     TrophyCatchResetPosition,
