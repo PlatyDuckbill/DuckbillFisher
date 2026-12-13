@@ -1,0 +1,105 @@
+using System.Diagnostics;
+using System.Numerics;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Game.Addon.Lifecycle;
+using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
+using Dalamud.Plugin.Services;
+using Dalamud.Utility;
+using DuckbillFisher.Core;
+
+namespace DuckbillFisher.Plugin;
+
+/// <summary>Collection check on the game tooltip; draws only managed, recent, session-bound geometry.</summary>
+internal sealed class FishTooltipCollection : IDisposable
+{
+    private sealed record Marker(int Session, uint FishId, long SampledAt, Vector2 Position, Vector2 Size);
+    private readonly IGameGui gui;
+    private readonly IFramework framework;
+    private readonly IAddonLifecycle lifecycle;
+    private readonly FishCatalog catalog;
+    private readonly FishPreferences preferences;
+    private readonly FishCollectionObserver collection;
+    private readonly NativeFishTooltipReader reader;
+    private readonly object gate = new();
+    private IReadOnlyList<FishGuideRow>? rows;
+    private Dictionary<uint, FishGuideRow> byItem = [];
+    private Marker? marker;
+    private bool disposed;
+
+    public FishTooltipCollection(IGameGui gui, IFramework framework, IAddonLifecycle lifecycle,
+        FishCatalog catalog, FishPreferences preferences, FishCollectionObserver collection)
+    {
+        this.gui = gui; this.framework = framework; this.lifecycle = lifecycle;
+        this.catalog = catalog; this.preferences = preferences; this.collection = collection;
+        reader = new(gui, framework);
+        gui.HoveredItemChanged += OnHoveredItemChanged;
+        lifecycle.RegisterListener(AddonEvent.PreFinalize, "ItemDetail", OnReset);
+        lifecycle.RegisterListener(AddonEvent.PostSetup, "ItemDetail", OnReset);
+        framework.Update += Update;
+    }
+
+    private void OnHoveredItemChanged(object? sender, ulong item) { lock (gate) marker = null; }
+    private void OnReset(AddonEvent _, AddonArgs args) { lock (gate) marker = null; }
+
+    private void Update(IFramework _)
+    {
+        lock (gate)
+        {
+            marker = null;
+            if (disposed) return;
+            var personal = preferences.View;
+            if (!personal.HasCharacter) return;
+            var currentRows = catalog.View.Rows;
+            if (!ReferenceEquals(rows, currentRows))
+            {
+                rows = currentRows;
+                // Exclude ambiguous IDs, event items and fish outside the supported collection log.
+                byItem = rows.Where(NativeFishCollectionReader.Supports).Where(row => row.IsNormalItem)
+                    .GroupBy(row => row.ItemId).Where(group => group.Count() == 1)
+                    .ToDictionary(group => group.Key, group => group.Single());
+            }
+            var raw = gui.HoveredItem;
+            if (raw is 0 or > uint.MaxValue) return;
+            var id = ItemUtil.GetBaseId((uint)raw).Item1;
+            if (!ItemUtil.IsNormalItem(id) || !byItem.TryGetValue(id, out var fish) || fish.IconId == 0 ||
+                personal.Collection(fish.FishParameterId, collection.View) != CollectionStatus.Caught) return;
+            var reading = reader.Read(fish.IconId);
+            if (reading.State == FishTooltipState.Ready)
+                marker = new(personal.Session, fish.FishParameterId, Stopwatch.GetTimestamp(), reading.Position, reading.Size);
+        }
+    }
+
+    public void Draw()
+    {
+        Marker? current;
+        lock (gate) current = marker;
+        var personal = preferences.View;
+        if (current is null || current.Session != personal.Session || !personal.HasCharacter ||
+            Stopwatch.GetElapsedTime(current.SampledAt).TotalSeconds > 0.15 ||
+            personal.Collection(current.FishId, collection.View) != CollectionStatus.Caught) return;
+        var viewport = ImGui.GetMainViewport();
+        var end = current.Position + current.Size;
+        if (current.Position.X < 0 || current.Position.Y < 0 || end.X > viewport.Size.X || end.Y > viewport.Size.Y) return;
+        var scale = Math.Clamp(Math.Min(current.Size.X, current.Size.Y) / 40, 0.5f, 3);
+        var anchor = viewport.Pos + end - new Vector2(4, 5) * scale;
+        var a = anchor + new Vector2(-10, -3) * scale;
+        var b = anchor + new Vector2(-6, 1) * scale;
+        var c = anchor + new Vector2(1, -7) * scale;
+        var draw = ImGui.GetForegroundDrawList(viewport);
+        var outline = ImGui.GetColorU32(new Vector4(0.12f, 0.08f, 0.02f, 1));
+        var gold = ImGui.GetColorU32(new Vector4(1, 0.82f, 0.24f, 1));
+        draw.AddLine(a, b, outline, 5 * scale);
+        draw.AddLine(b, c, outline, 5 * scale);
+        draw.AddLine(a, b, gold, 2.5f * scale);
+        draw.AddLine(b, c, gold, 2.5f * scale);
+    }
+
+    public void Dispose()
+    {
+        lock (gate) { disposed = true; marker = null; byItem.Clear(); rows = null; }
+        framework.Update -= Update;
+        gui.HoveredItemChanged -= OnHoveredItemChanged;
+        lifecycle.UnregisterListener(AddonEvent.PreFinalize, "ItemDetail", OnReset);
+        lifecycle.UnregisterListener(AddonEvent.PostSetup, "ItemDetail", OnReset);
+    }
+}

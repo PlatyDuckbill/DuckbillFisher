@@ -26,6 +26,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly SettingsBackup settingsBackup;
     private readonly SettingsBackupPanel backupPanel;
     private readonly FishCollectionObserver fishCollection;
+    private readonly FishTooltipCollection fishTooltipCollection;
     private readonly FishingItemLinkService itemLinks;
     private readonly FishingRegionObserver fishingRegion;
     private readonly SpawnAlerts spawnAlerts;
@@ -90,6 +91,7 @@ public sealed class Plugin : IDalamudPlugin
         fishingObserver = new FishingActivityProbe(conditions, clientState, playerState, framework, chat,
             dataManager, fishPreferences, activityReader);
         fishCollection = new FishCollectionObserver(fishPreferences, fishCatalog, collectionReader, dataManager, gameGui, chat, framework, log);
+        fishTooltipCollection = new(gameGui, framework, addonLifecycle, fishCatalog, fishPreferences, fishCollection);
         guideOpener = new FishGuideOpenService(gameGui, clientState, playerState, framework, fishPreferences, fishCatalog, collectionReader,
             fishCollection, conditions, addonLifecycle, log);
         fishGuide.GuideSyncReport = guideOpener.CreateReport;
@@ -202,6 +204,7 @@ public sealed class Plugin : IDalamudPlugin
         windows.AddWindow(trophyCatchBanner);
         pluginInterface.UiBuilder.Draw += DrawWindows;
         pluginInterface.UiBuilder.Draw += baitFinder.DrawOverlay;
+        pluginInterface.UiBuilder.Draw += fishTooltipCollection.Draw;
         pluginInterface.UiBuilder.OpenMainUi += OpenMainUi;
         pluginInterface.UiBuilder.OpenConfigUi += mainWindow.OpenSettings;
         shortCommandRegistered = commandManager.AddHandler(ShortCommand, commandInfo);
@@ -236,6 +239,7 @@ public sealed class Plugin : IDalamudPlugin
         movementGuard.Dispose();
         pluginInterface.UiBuilder.Draw -= DrawWindows;
         pluginInterface.UiBuilder.Draw -= baitFinder.DrawOverlay;
+        pluginInterface.UiBuilder.Draw -= fishTooltipCollection.Draw;
         pluginInterface.UiBuilder.OpenMainUi -= OpenMainUi;
         pluginInterface.UiBuilder.OpenConfigUi -= mainWindow.OpenSettings;
         commandManager.RemoveHandler(Command);
@@ -272,6 +276,7 @@ public sealed class Plugin : IDalamudPlugin
         guideOpener.Dispose();
         fishCatalog.Dispose();
         fishingMap.Dispose();
+        fishTooltipCollection.Dispose();
         fishCollection.Dispose();
         itemLinks.Dispose();
         fishingRegion.Dispose();
