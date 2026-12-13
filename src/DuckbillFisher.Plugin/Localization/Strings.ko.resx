@@ -1328,6 +1328,13 @@
   <data name="TrophyCatchResetPosition" xml:space="preserve"><value>기본 위치로</value></data>
   <data name="TrophyCatchPreviewPlayer" xml:space="preserve"><value>낚시꾼</value></data>
   <data name="TrophyCatchSingle" xml:space="preserve"><value>{0} 님이 {1} 낚시에 성공했습니다!</value></data>
+  <data name="TrophyCatchFishTitle" xml:space="preserve"><value>{0}</value></data>
+  <data name="TrophyCatchFishQuantity" xml:space="preserve"><value>{0} ×{1}</value></data>
+  <data name="TrophyCatchCatcher" xml:space="preserve"><value>{0} 님의 어획</value></data>
+  <data name="TrophyPreviewCopy" xml:space="preserve"><value>미리보기 문구 비교</value></data>
+  <data name="TrophyPreviewSentence" xml:space="preserve"><value>문장형 · 기존</value></data>
+  <data name="TrophyPreviewFishFocus" xml:space="preserve"><value>어종 이름 강조형 · 비교</value></data>
+  <data name="TrophyPreviewCopyHint" xml:space="preserve"><value>같은 어종과 연출로 두 문구를 비교합니다. 어종 이름 강조형은 어종 이름을 크게, 낚은 사람을 작은 보조 문구로 표시합니다. 이 선택은 미리보기에만 적용하며 실제 어획은 기존 문장형을 사용합니다.</value></data>
   <data name="TrophyCatchElapsed" xml:space="preserve"><value>출현 후 {0}분 {1:00}초</value></data>
   <data name="TrophyCatchUntimed" xml:space="preserve"><value>{0} 님이 {1} ×{2}마리를 낚았습니다!</value></data>
   <data name="TrophyCatchUnavailable" xml:space="preserve"><value>일부 어획 정보를 확인할 수 없습니다({0}). 위치 미리보기는 사용할 수 있습니다.</value></data>

@@ -1328,6 +1328,13 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="TrophyCatchResetPosition" xml:space="preserve"><value>Reset position</value></data>
   <data name="TrophyCatchPreviewPlayer" xml:space="preserve"><value>Angler</value></data>
   <data name="TrophyCatchSingle" xml:space="preserve"><value>{0} caught {1}!</value></data>
+  <data name="TrophyCatchFishTitle" xml:space="preserve"><value>{0}</value></data>
+  <data name="TrophyCatchFishQuantity" xml:space="preserve"><value>{0} ×{1}</value></data>
+  <data name="TrophyCatchCatcher" xml:space="preserve"><value>Caught by {0}</value></data>
+  <data name="TrophyPreviewCopy" xml:space="preserve"><value>Compare preview wording</value></data>
+  <data name="TrophyPreviewSentence" xml:space="preserve"><value>Sentence · current</value></data>
+  <data name="TrophyPreviewFishFocus" xml:space="preserve"><value>Fish name focus · comparison</value></data>
+  <data name="TrophyPreviewCopyHint" xml:space="preserve"><value>Compare both wordings with the same fish and presentation. Fish name focus shows a larger fish name with a smaller catcher line. This selection only affects the preview; live catches keep the current sentence.</value></data>
   <data name="TrophyCatchElapsed" xml:space="preserve"><value>{0}m {1:00}s since appearance</value></data>
   <data name="TrophyCatchUntimed" xml:space="preserve"><value>{0} caught {1} ×{2}!</value></data>
   <data name="TrophyCatchUnavailable" xml:space="preserve"><value>Some catch observations are unavailable ({0}). The position preview is still available.</value></data>

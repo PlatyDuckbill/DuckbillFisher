@@ -9,6 +9,7 @@ internal sealed class TrophyCatchPanel(TrophyCatchObserver observer, TrophyCatch
 {
     private bool preview;
     private bool repeat, legendary = true;
+    private int previewCopy = 1;
     private int session = -1, restoreRevision = -1;
     private long lastDraw;
 
@@ -81,6 +82,11 @@ internal sealed class TrophyCatchPanel(TrophyCatchObserver observer, TrophyCatch
         changed |= ImGui.InputInt(UiText.Label(T.TrophyCatchOffsetY, "TrophyCatchOffsetY"), ref y, 5, 50);
         settings = settings with { OffsetX = Math.Clamp(x, -4000, 4000), OffsetY = Math.Clamp(y, -4000, 4000) };
         UiWidgets.Tooltip(UiText.Get(T.TrophyCatchPositionHint));
+        ImGui.TextUnformatted(UiText.Get(T.TrophyPreviewCopy));
+        var copyNames = new[] { UiText.Get(T.TrophyPreviewSentence), UiText.Get(T.TrophyPreviewFishFocus) };
+        ImGui.SetNextItemWidth(Math.Min(ImGui.GetContentRegionAvail().X, ImGui.GetFontSize() * 20));
+        replay |= GameThemeChrome.Combo("###TrophyPreviewCopy", ref previewCopy, copyNames, copyNames.Length);
+        UiWidgets.Tooltip(UiText.Get(T.TrophyPreviewCopyHint));
         replay |= ImGui.Checkbox(UiText.Label(T.TrophyPreviewRepeat, "TrophyPreviewRepeat"), ref repeat);
         SameLineIfFits(T.TrophyPreviewLegendary, true);
         replay |= ImGui.Checkbox(UiText.Label(T.TrophyPreviewLegendary, "TrophyPreviewLegendary"), ref legendary);
@@ -94,7 +100,7 @@ internal sealed class TrophyCatchPanel(TrophyCatchObserver observer, TrophyCatch
         if (replay)
         {
             preview = true;
-            observer.ReplayPreview(repeat, legendary, personal.Session, personal.SettingsRestoreRevision);
+            observer.ReplayPreview(repeat, legendary, previewCopy == 1, personal.Session, personal.SettingsRestoreRevision);
         }
         if (preview) observer.Preview(personal.Session, personal.SettingsRestoreRevision);
         if (enabled && observer.View.State is TrophyCatchState.LogUnavailable or TrophyCatchState.Partial)

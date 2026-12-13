@@ -9,6 +9,18 @@ internal static class TrophyCatchVisuals
 {
     public static bool IsIntense(TrophyCatchStyle style) => style is TrophyCatchStyle.AchievementIntense or TrophyCatchStyle.FishingIntense;
     public static bool IsFishing(TrophyCatchStyle style) => style is TrophyCatchStyle.Fishing or TrophyCatchStyle.FishingIntense;
+    public const double CatchImpactSeconds = .6;
+    public static TrophyCatchAnimation Animation(TrophyCatchStyle style, double age)
+    {
+        var animation = TrophyCatchAnimation.At(age);
+        return IsFishing(style) ? animation with
+        {
+            // Show both sides together; the catch, icon and gleam now share one landing beat.
+            Reveal = 1,
+            Flash = Math.Clamp(1 - MathF.Abs((float)(age - CatchImpactSeconds)) / .2f, 0, 1),
+            Sweep = Math.Clamp((float)(age - CatchImpactSeconds) / .9f, 0, 1),
+        } : animation;
+    }
     public static Vector4 Accent(TrophyCatchStyle style, bool legendary) => IsFishing(style)
         ? legendary ? new(.8f, .95f, 1, 1) : new(.62f, .87f, 1, 1)
         : legendary ? new(1, .78f, .32f, 1) : new(.65f, .81f, .89f, 1);
@@ -85,9 +97,9 @@ internal static class TrophyCatchVisuals
                 }
             }
         }
-        else if (intense && age is > .22 and < .85)
+        else if (intense && age > CatchImpactSeconds && age < CatchImpactSeconds + .65)
         {
-            var impact = MathF.Sin((float)(age - .22) / .63f * MathF.PI);
+            var impact = MathF.Sin((float)(age - CatchImpactSeconds) / .65f * MathF.PI);
             draw.AddRectFilledMultiColor(new(start.X, center.Y - unit * .45f), new(end.X, center.Y + unit * .45f),
                 Glow(impact * .14f), Glow(0), Glow(0), Glow(impact * .14f));
         }
@@ -109,7 +121,8 @@ internal static class TrophyCatchVisuals
         var intense = IsIntense(notice.Style);
         var legendary = notice.Grade == FishGrade.Legendary;
         var accent = Accent(notice.Style, legendary);
-        uint Paint(Vector4 color) => ImGui.GetColorU32(color with { W = color.W * animation.Opacity });
+        var focus = 1 - Math.Clamp((float)(age - .85) / .45f, 0, 1) * .28f;
+        uint Paint(Vector4 color) => ImGui.GetColorU32(color with { W = color.W * animation.Opacity * focus });
         var progress = Math.Clamp((float)(age - .06) / .54f, 0, 1);
         var lift = 1 - MathF.Pow(1 - progress, 3);
         var back = progress - 1;
@@ -149,9 +162,9 @@ internal static class TrophyCatchVisuals
         }
 
         // A single compact catch stamp lands with the icon, instead of a burst of rays.
-        if (age is > .24 and < .85)
+        if (age > CatchImpactSeconds && age < CatchImpactSeconds + .65)
         {
-            var p = (float)(age - .24) / .61f;
+            var p = (float)(age - CatchImpactSeconds) / .65f;
             draw.AddCircle(center, iconSize * (.47f + p * .15f),
                 Paint(accent with { W = (1 - p) * (intense ? .75f : .32f) }), 48, unit * (intense ? .1f : .06f));
         }
@@ -161,7 +174,7 @@ internal static class TrophyCatchVisuals
             // Two delayed waves separate the legendary entrance from the single ordinary catch stamp.
             for (var i = 0; i < 2; i++)
             {
-                var p = (float)(age - .18 - i * .24) / 1.2f;
+                var p = (float)(age - CatchImpactSeconds - i * .2) / .95f;
                 if (p is < 0 or > 1) continue;
                 draw.AddCircle(center, iconSize * (.28f + p * .25f),
                     Paint(accent with { W = (1 - p) * (intense ? .8f : .5f) }), 64, unit * (intense ? .11f : .075f));
@@ -202,7 +215,7 @@ internal static class TrophyCatchVisuals
         }
         for (var i = 0; i < 18; i++)
         {
-            var p = (float)(age - .12 - i % 6 * .08) / 1.65f;
+            var p = (float)(age - CatchImpactSeconds - i % 6 * .06) / 1.2f;
             if (p is < 0 or > 1) continue;
             var x = start.X + (end.X - start.X) * (.1f + .8f * (i / 2f) / 8.5f);
             var y = i % 2 == 0 ? start.Y + unit * .5f : end.Y - unit * .5f;
