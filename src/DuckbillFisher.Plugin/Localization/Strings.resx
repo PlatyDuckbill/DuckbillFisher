@@ -1331,8 +1331,9 @@ Change the shared notification channel and sound under Favorites management → 
   <data name="TrophyCatchPreviewPlayer" xml:space="preserve"><value>Angler</value></data>
   <data name="TrophyCatchFishTitle" xml:space="preserve"><value>{0}</value></data>
   <data name="TrophyCatchFishQuantity" xml:space="preserve"><value>{0} ×{1}</value></data>
-  <data name="TrophyCatchCatcher" xml:space="preserve"><value>Caught by {0}.</value></data>
-  <data name="TrophyCatcherPoetic" xml:space="preserve"><value>Caught by {0}.</value></data>
+  <data name="TrophyCatchCatcher" xml:space="preserve"><value>{0} landed “{2}” ({1})!</value></data>
+  <data name="TrophyCatchCatcherWithFinal" xml:space="preserve"><value>{0} landed “{2}” ({1})!</value></data>
+  <data name="TrophyCatchCatcherWithoutFinal" xml:space="preserve"><value>{0} landed “{2}” ({1})!</value></data>
   <data name="TrophyCatchElapsed" xml:space="preserve"><value>{0}m {1:00}s since appearance</value></data>
   <data name="TrophyCatchUnavailable" xml:space="preserve"><value>Some catch observations are unavailable ({0}). The position preview is still available.</value></data>
   <data name="TrophyStyle" xml:space="preserve"><value>Banner presentation</value></data>

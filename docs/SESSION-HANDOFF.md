@@ -28,7 +28,7 @@
 | upstream 컴파일 참조 | .cache/upstream-15.0.3.6/refs/ · build/dalamud-reference.json 고정 해시 |
 | SDK/대상 | global.json 최소 10.0.101(latestFeature, 이 PC 10.0.402) · Dalamud SDK15.0.0 · x64/net10.0-windows |
 | 정규 개발 DLL | DUCKBILL_ROOT/src/DuckbillFisher.Plugin/bin/Debug/DuckbillFisher.dll |
-| 최근 별도 Debug | .cache/trophy-copy-crown-kr-build/DuckbillFisher.dll · 글로벌 .cache/trophy-copy-crown-global-build/DuckbillFisher.dll (담백한 어획 문구·낚시 터주왕 노란 왕관) |
+| 최근 별도 Debug | .cache/trophy-grade-copy-kr-build/DuckbillFisher.dll · 글로벌 .cache/trophy-grade-copy-global-build/DuckbillFisher.dll (등급/어종명 포함 어획 문구·을/를 처리) |
 | 0.10.7.0 고정 Release | .cache/release-validation/0.10.7.0/DuckbillFisher.dll · artifacts/share/0.10.7.0/DuckbillFisher-0.10.7.0.zip · Release479265605 공개 |
 | 0.10.6.0 고정 Release | .cache/release-validation/0.10.6.0/DuckbillFisher.dll · artifacts/share/0.10.6.0/DuckbillFisher-0.10.6.0.zip · Release475507193 공개 |
 | 0.10.5.2 고정 Release | .cache/release-validation/0.10.5.2/DuckbillFisher.dll · artifacts/share/0.10.5.2/DuckbillFisher-0.10.5.2.zip · Release458075415 공개 |

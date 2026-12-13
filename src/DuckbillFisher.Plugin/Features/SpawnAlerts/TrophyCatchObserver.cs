@@ -232,7 +232,7 @@ internal sealed class TrophyCatchObserver : IDisposable
             elapsed is { } duration ? new(T.TrophyCatchElapsed, (int)duration.TotalMinutes, duration.Seconds) : null,
             clock.GetTimestamp(), quantity == 1 ? new(T.TrophyCatchFishTitle, fish.Name)
                 : new(T.TrophyCatchFishQuantity, fish.Name, quantity),
-            new(preferences.View.TrophyCatch.Style is TrophyCatchStyle.Fishing or TrophyCatchStyle.FishingIntense ? T.TrophyCatcherPoetic : T.TrophyCatchCatcher, angler));
+            TrophyCatchCopy.Catcher(fish.Grade, fish.Name, angler));
 
     public void Dispose()
     {
