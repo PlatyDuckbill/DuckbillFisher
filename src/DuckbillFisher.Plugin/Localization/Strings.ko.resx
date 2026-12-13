@@ -1335,7 +1335,7 @@
   <data name="TrophyStyleAchievement" xml:space="preserve"><value>금빛 업적</value></data>
   <data name="TrophyStyleFishing" xml:space="preserve"><value>낚시의 순간</value></data>
   <data name="TrophyStyleAchievementHint" xml:space="preserve"><value>금빛 테두리의 배너가 펼쳐지며 광택과 반짝임이 한 번 지나갑니다. 연출을 선택하면 바로 다시 재생합니다.</value></data>
-  <data name="TrophyStyleFishingHint" xml:space="preserve"><value>파란 배너 위로 해당 어종 아이콘이 낚싯줄에 끌려 올라와 나타납니다. 터주왕은 금빛 강조와 이중 테두리·왕관으로 구분합니다. 연출을 선택하면 한 번 재생하며 반복 재생을 직접 켜면 계속 재생합니다.</value></data>
+  <data name="TrophyStyleFishingHint" xml:space="preserve"><value>왼쪽에 해당 어종 아이콘을 표시하고 그 옆에서 물고기 실루엣이 낚싯줄에 끌려 올라옵니다. 터주왕은 밝은 하늘색 강조와 이중 테두리·왕관으로 구분합니다. 연출을 선택하면 한 번 재생하며 반복 재생을 직접 켜면 계속 재생합니다.</value></data>
   <data name="TrophyPreviewRepeat" xml:space="preserve"><value>미리보기 반복 재생</value></data>
   <data name="TrophyPreviewLegendary" xml:space="preserve"><value>터주왕으로 미리보기</value></data>
   <data name="TrophySoundEnabled" xml:space="preserve"><value>어획 축하 효과음 재생</value></data>
@@ -1349,7 +1349,7 @@
   <data name="TrophyStyleAchievementIntense" xml:space="preserve"><value>금빛 업적 · 강렬</value></data>
   <data name="TrophyStyleFishingIntense" xml:space="preserve"><value>낚시의 순간 · 강렬</value></data>
   <data name="TrophyStyleAchievementIntenseHint" xml:space="preserve"><value>선명한 금빛 섬광과 한 번 지나가는 빛띠·짧은 아이콘 강조로 표현합니다. 반복 재생을 직접 켜지 않으면 한 번만 재생합니다.</value></data>
-  <data name="TrophyStyleFishingIntenseHint" xml:space="preserve"><value>해당 어종 아이콘이 낚여 올라오며 선명한 포획 표시와 함께 자리 잡습니다. 터주는 파란색, 터주왕은 보랏빛 바탕과 금빛 강조·이중 테두리·왕관으로 구분합니다. 반복 재생을 직접 켜지 않으면 한 번만 재생합니다.</value></data>
+  <data name="TrophyStyleFishingIntenseHint" xml:space="preserve"><value>왼쪽에 해당 어종 아이콘을 표시하고 그 옆에서 물고기 실루엣이 크게 낚여 올라와 선명한 포획 표시와 함께 자리 잡습니다. 터주는 파란색, 터주왕은 깊은 남색 바탕과 밝은 하늘색 강조·이중 테두리·왕관으로 구분합니다. 반복 재생을 직접 켜지 않으면 한 번만 재생합니다.</value></data>
   <data name="TrophyScale" xml:space="preserve"><value>배너 크기</value></data>
   <data name="TrophyScaleReset" xml:space="preserve"><value>크기 기본값</value></data>
   <data name="ChangelogCatchCelebrationsTitle" xml:space="preserve"><value>어획 축하 알림</value></data>
